@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Einstein Baba">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Einstein Baba Classroom — Interactive 3D Class 10 Science tutor in English & Hindi with Assamese word support. Created by Sebabrat Das.">
+  <meta name="description" content="Einstein Baba Classroom — Interactive 3D Class 10 Science teacher in English & Hindi with live chalkboard explanations. Created by Sebabrat Das.">
   <title>Einstein Baba Classroom</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/icon.svg">
@@ -1873,6 +1873,106 @@
       left: calc((100vw - min(340px, 44vw)) / 2);
       width: min(420px, calc(100vw - min(340px, 44vw) - 24px));
     }
+    .soon-chip {
+      font-style: normal;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(244, 185, 66, 0.22);
+      color: #ffd87a;
+      border: 1px solid rgba(244, 185, 66, 0.45);
+      margin-left: 2px;
+    }
+    .dock-soon { opacity: 0.82; }
+    .voice-soon-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .soon-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(244, 185, 66, 0.24), rgba(217, 130, 43, 0.22));
+      border: 1px solid rgba(244, 185, 66, 0.5);
+      color: #ffe29a;
+    }
+    #btn-board-focus.active {
+      background: rgba(45, 165, 120, 0.34);
+      border-color: rgba(110, 232, 182, 0.65);
+      color: #e6fff4;
+      box-shadow: 0 0 12px rgba(72, 209, 152, 0.32);
+    }
+    #understand-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translate(-50%, 16px) scale(0.96);
+      z-index: 36;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: rgba(18, 36, 29, 0.92);
+      border: 1px solid rgba(244, 198, 104, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 22px rgba(244, 198, 104, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.2, 1);
+      max-width: min(92vw, 420px);
+    }
+    #understand-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .ub-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff6dc;
+      text-align: center;
+    }
+    .ub-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .ub-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .ub-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .ub-btn:active { transform: scale(0.96); }
+    .ub-btn.yes {
+      background: linear-gradient(135deg, #279c6d, #1c7b55);
+      color: #f4fff9;
+      border-color: rgba(132, 240, 194, 0.55);
+    }
+    .ub-btn.no {
+      background: linear-gradient(135deg, #e09c35, #c9771d);
+      color: #fffdf5;
+      border-color: rgba(255, 224, 148, 0.6);
+    }
   </style>
 </head>
 <body>
@@ -1997,19 +2097,24 @@
     <div id="caption-bar" aria-live="polite"></div>
 
     <div class="hud-bottom">
-      <div class="voice-dock" role="toolbar" aria-label="Voice controls">
-        <button id="btn-mic" class="dock-btn" type="button" aria-label="Speak question with microphone">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          <span id="mic-label">Mic</span>
+      <div class="voice-dock" role="toolbar" aria-label="Classroom controls">
+        <button id="btn-mic" class="dock-btn dock-soon" type="button" aria-label="Voice input coming soon" title="Voice & Mic — Coming Soon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span id="mic-label">Voice</span>
+          <em class="soon-chip">Soon</em>
         </button>
-        <button id="btn-speak" class="dock-btn" type="button" aria-label="Speak or stop Einstein Baba voice">
-          <svg id="speak-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <button id="btn-speak" class="dock-btn" type="button" aria-label="Stop current board action" title="Stop or clear">
+          <svg id="speak-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
           <svg id="speak-icon-stop" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-          <span id="speak-label">Speak</span>
+          <span id="speak-label">TTS Soon</span>
         </button>
-        <button id="btn-mute" class="dock-btn" type="button" aria-pressed="false" aria-label="Toggle voice mute (write-only chalkboard mode)" title="Mute voice (write-only mode)">
-          <svg id="mute-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <svg id="mute-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <button id="btn-board-focus" class="dock-btn" type="button" aria-pressed="false" aria-label="Focus camera on full chalkboard" title="Focus camera on full chalkboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+          <span id="board-focus-label">Board View</span>
+        </button>
+        <button id="btn-mute" class="dock-btn" type="button" style="display:none" aria-pressed="true" aria-label="Mute voice">
+          <svg id="mute-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+          <svg id="mute-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
           <span id="mute-label">Mute</span>
         </button>
         <div class="dock-status" aria-live="polite">
@@ -2017,6 +2122,14 @@
           <span id="dock-status-text">Ready</span>
         </div>
         <button id="btn-ask-shortcut" class="dock-btn hide-xs" type="button">Ask Baba</button>
+      </div>
+    </div>
+
+    <div id="understand-bar" role="dialog" aria-label="Comprehension Check" aria-hidden="true">
+      <div class="ub-title" id="ub-prompt">Did you understand that clearly? 🤔</div>
+      <div class="ub-actions">
+        <button id="btn-ub-yes" type="button" class="ub-btn yes">✅ Yes, got it!</button>
+        <button id="btn-ub-no" type="button" class="ub-btn no">🤔 Explain simpler</button>
       </div>
     </div>
 
@@ -2048,9 +2161,10 @@
       <button type="button" class="drawer-tab" data-dtab="notes" role="tab" aria-selected="false">Chapter Notes</button>
     </div>
 
-    <div class="voice-picker-row">
-      <label for="voice-select">🎙 Voice</label>
-      <select id="voice-select" class="voice-select" aria-label="Select Albert voice"></select>
+    <div class="voice-picker-row voice-soon-banner">
+      <span>🎙 Voice &amp; TTS Narration</span>
+      <span class="soon-badge">COMING SOON</span>
+      <select id="voice-select" class="voice-select" style="display:none" aria-label="Voice coming soon"></select>
     </div>
 
     <div class="drawer-body">
@@ -2146,364 +2260,220 @@
     const CHAPTERS = [
       {
         num: 1, subject: "chem", doodle: "reaction",
-        as: "ৰাসায়নিক বিক্ৰিয়া আৰু সমীকৰণ",
-        roman: "Raxayonik Bikriya aru Xomikoron",
         en: "Chemical Reactions and Equations",
         formula: "2Mg + O₂ → 2MgO  |  Zn + H₂SO₄ → ZnSO₄ + H₂↑",
-        summaryAs: "ৰাসায়নিক বিক্ৰিয়াত নতুন পদাৰ্থৰ সৃষ্টি হয়। সংযোজন, বিয়োজন, প্ৰতিস্থাপন, দ্বি-প্ৰতিস্থাপন আৰু জাৰণ-বিজাৰণ ইয়াৰ মূল প্ৰকাৰ। সমীকৰণ সদায় সমতুল কৰা উচিত।",
-        summaryRoman: "Raxayonik bikriyat notun podarthor sristi hoy. Xongjujon, bijujon, protisthapon, dwi-protisthapon aru jaron-bijaron iyar mul prokar. Xomikoron xoday xomotul kora usit.",
-        promptsAs: ["জাৰণ আৰু বিজাৰণ বিক্ৰিয়া কি?", "সমীকৰণ কেনেকৈ সমতুল কৰোঁ?"],
-        promptsRoman: ["Jaron aru bijaron bikriya ki?", "Xomikoron kenekoi xomotul koru?"]
       },
       {
         num: 2, subject: "chem", doodle: "acid",
-        as: "এছিড, ক্ষাৰক আৰু লৱণ",
-        roman: "Acid, Kharok aru Lobon",
         en: "Acids, Bases and Salts",
         formula: "Acid + Base → Salt + H₂O  |  pH = −log[H⁺]",
-        summaryAs: "এছিডে নীলা লিটমাছ ৰঙা কৰে (pH < 7) আৰু ক্ষাৰকে ৰঙা লিটমাছ নীলা কৰে (pH > 7)। দুয়োটা মিলি প্ৰশমন বিক্ৰিয়াত লৱণ আৰু পানী উৎপন্ন কৰে।",
-        summaryRoman: "Acide neela litmus ronga kore (pH < 7) aru kharoke ronga litmus neela kore (pH > 7). Duyota mili proxomon bikriyat lobon aru pani utponno kore.",
-        promptsAs: ["pH স্কেলৰ গুৰুত্ব বুজাই দিয়া।", "খোৱা ছ’ডাৰ ব্যৱহাৰ কি কি?"],
-        promptsRoman: ["pH scale-or gurutwo bujai diya.", "Khowa soda-r byowohar ki ki?"]
       },
       {
         num: 3, subject: "chem", doodle: "metal",
-        as: "ধাতু আৰু অধাতু",
-        roman: "Dhatu aru Odhatu",
         en: "Metals and Non-metals",
         formula: "K > Na > Ca > Mg > Al > Zn > Fe > Cu > Ag > Au",
-        summaryAs: "ধাতুবোৰ চিকচিকীয়া, ঘাতসহনীয়, নমনীয় আৰু তাপ-বিদ্যুতৰ সুপৰিবাহী। সক্ৰিয়তা শ্ৰেণী অনুসৰি ওপৰৰ ধাতুবোৰ অধিক সক্ৰিয়।",
-        summaryRoman: "Dhatubur siksikiya, ghatxohoniya, nomoniya aru tap-bidyutor xuporibahi. Xokriyota xreni onuxori oporor dhatubur odhik xokriyo.",
-        promptsAs: ["ধাতু আৰু অধাতুৰ পাৰ্থক্য কি?", "আয়নীয় যৌগৰ বৈশিষ্ট্য কি?"],
-        promptsRoman: ["Dhatu aru odhatur parthokyo ki?", "Ayoniyo jougor boixistyo ki?"]
       },
       {
         num: 4, subject: "chem", doodle: "carbon",
-        as: "কাৰ্বন আৰু তাৰ যৌগ",
-        roman: "Carbon aru Tar Jougo",
         en: "Carbon and its Compounds",
         formula: "Alkane: CₙH₂ₙ₊₂  |  Alkene: CₙH₂ₙ  |  Alkyne: CₙH₂ₙ₋₂",
-        summaryAs: "কাৰ্বনৰ চতুঃযোজ্যতা আৰু শৃংখলন (Catenation) গুণৰ বাবে ই অসংখ্য সহযোজী যৌগ গঠন কৰে। ইথানল আৰু ইথানয়িক এছিড গুৰুত্বপূৰ্ণ কাৰ্বন যৌগ।",
-        summaryRoman: "Carbonor sotujojyota aru xringkholon (Catenation) gunor babe i oxongkhyo xohojoji jougo gothon kore. Ethanol aru ethanoic acid gurutwopurno carbon jougo.",
-        promptsAs: ["শৃংখলন গুণ মানে কি?", "চাবোন কেনেকৈ মলি চাফা কৰে?"],
-        promptsRoman: ["Xringkholon gun mane ki?", "Sabon kenekoi moli safa kore?"]
       },
       {
         num: 5, subject: "chem", doodle: "periodic",
-        as: "মৌলৰ পৰ্যাবৃত্ত শ্ৰেণীবিভাজন",
-        roman: "Moulor Porjyabritto Shrenibibhajon",
         en: "Periodic Classification of Elements",
         formula: "7 Periods  •  18 Groups  •  Law: Atomic Number (Z)",
-        summaryAs: "আধুনিক পৰ্যাবৃত্ত তালিকাত মৌলবোৰক পাৰমাণৱিক সংখ্যাৰ বৰ্ধিত ক্ৰমত সজোৱা হৈছে। একে বৰ্গত থকা মৌলৰ যোজ্যতা ইলেক্ট্ৰন সমান।",
-        summaryRoman: "Adhunik porjyabritto talikat mouloburok paromanowik xongkhyar bordhito kromot xojowa hoise. Eke borgot thoka moulor jojyota electron xoman.",
-        promptsAs: ["আধুনিক পৰ্যাবৃত্ত সূত্ৰটো কি?", "পৰ্যাবৃত্তত পাৰমাণৱিক আকাৰ কেনেকৈ সলনি হয়?"],
-        promptsRoman: ["Adhunik porjyabritto xutroto ki?", "Porjyabrittot paromanowik akar kenekoi xoloni hoy?"]
       },
       {
         num: 6, subject: "bio", doodle: "leaf",
-        as: "জীৱন প্ৰক্ৰিয়া",
-        roman: "Jiwon Prokriya",
         en: "Life Processes",
         formula: "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O",
-        summaryAs: "পৰিৱেশৰ পৰা খাদ্য গ্ৰহণ, শ্বসন, পৰিবহণ আৰু ৰেচন হৈছে জীৱন বৰ্তাই ৰখাৰ চাৰিটা মূল প্ৰক্ৰিয়া। উদ্ভিদে সালোক সংশ্লেষণেৰে নিজৰ খাদ্য প্ৰস্তুত কৰে।",
-        summaryRoman: "Poriwexor pora khadyo grohon, xwoson, poribohon aru reson hoise jiwon bortai rokhar sarita mul prokriya. Udbhide xalok xongxlexonere nijor khadyo prostut kore.",
-        promptsAs: ["সালোক সংশ্লেষণ কেনেকৈ ঘটে?", "সবাত আৰু অবাত শ্বসনৰ পাৰ্থক্য কি?"],
-        promptsRoman: ["Xalok xongxlexon kenekoi ghote?", "Xobat aru obat xwosonor parthokyo ki?"]
       },
       {
         num: 7, subject: "bio", doodle: "brain",
-        as: "নিয়ন্ত্ৰণ আৰু সমন্বয়",
-        roman: "Niyontron aru Xomonwoy",
         en: "Control and Coordination",
         formula: "Stimulus → Receptor → CNS → Effector → Response",
-        summaryAs: "প্ৰাণীৰ দেহত স্নায়ুতন্ত্ৰ আৰু হৰম’নে নিয়ন্ত্ৰণ আৰু সমন্বয় সাধন কৰে। উদ্ভিদত অক্সিন, জিবাৰেলিন আদি হৰম’নে বৃদ্ধি নিয়ন্ত্ৰণ কৰে।",
-        summaryRoman: "Pranir dehot snayutontro aru hormone-e niyontron aru xomonwoy xadhon kore. Udbhidot auxin, gibberellin adi hormone-e briddhi niyontron kore.",
-        promptsAs: ["প্ৰতীপ ক্ৰিয়া কি উদাহৰণসহ কোৱা।", "নিউৰনৰ গঠন কেনেকুৱা?"],
-        promptsRoman: ["Protip kriya ki udahoronxoho kuwa.", "Neuronor gothon kenekuwa?"]
       },
       {
         num: 8, subject: "bio", doodle: "cell",
-        as: "জীৱই কেনেকৈ বংশবিস্তাৰ কৰে?",
-        roman: "Jiwoi Kenekoi Bongxobistar Kore?",
         en: "How do Organisms Reproduce?",
         formula: "Asexual (Fission, Budding)  •  Sexual (DNA + Gametes)",
-        summaryAs: "অযৌন প্ৰজননত এজন পিতৃ-মাতৃৰ পৰা জীৱ সৃষ্টি হয়, কিন্তু যৌন প্ৰজননত ভিন্নতা (Variation) বেছি হয় যাৰ বাবে ক্ৰমবিকাশ সম্ভৱ হয়।",
-        summaryRoman: "Ojouno projononot ejon pitri-matrir pora jiwon sristi hoy, kintu jouno projononot bhinnota (Variation) besi hoy jar babe kromobikax xombhob hoy.",
-        promptsAs: ["অযৌন আৰু যৌন প্ৰজননৰ পাৰ্থক্য কি?", "পৰাগযোগ আৰু নিষেচন কি?"],
-        promptsRoman: ["Ojouno aru jouno projononor parthokyo ki?", "Poragjog aru nixeson ki?"]
       },
       {
         num: 9, subject: "bio", doodle: "dna",
-        as: "বংশগতি আৰু ক্ৰমবিকাশ",
-        roman: "Bongxogoti aru Kromobikax",
         en: "Heredity and Evolution",
         formula: "Monohybrid F₂ Ratio = 3:1  |  Dihybrid F₂ = 9:3:3:1",
-        summaryAs: "পিতৃ-মাতৃৰ পৰা সন্তানলৈ বৈশিষ্ট্য যোৱা প্ৰক্ৰিয়াই বংশগতি। মেন্ডেলে মটৰমাহ গছত প্ৰভাৱী আৰু অপ্ৰভাৱী লক্ষণৰ সূত্ৰ আৱিষ্কাৰ কৰিছিল।",
-        summaryRoman: "Pitri-matrir pora xontanloi boixistyo jowa prokriyai bongxogoti. Mendel-e motormah gosot probhawi aru oprobbhawi lokhyonor xutro abiskar korisil.",
-        promptsAs: ["মেন্ডেলৰ প্ৰভাৱী লক্ষণ মানে কি?", "মানুহৰ লিংগ নিৰ্ধাৰণ কেনেকৈ হয়?"],
-        promptsRoman: ["Mendel-or probhawi lokhyon mane ki?", "Manuhor lingo nirdharon kenekoi hoy?"]
       },
       {
         num: 10, subject: "phys", doodle: "prism",
-        as: "পোহৰ – প্ৰতিফলন আৰু প্ৰতিসৰণ",
-        roman: "Pohor – Protifolon aru Protixoron",
         en: "Light – Reflection and Refraction",
         formula: "1/f = 1/v + 1/u (Mirror)  |  1/f = 1/v − 1/u (Lens)",
-        summaryAs: "পোহৰে সমতল বা গোলকীয় দাপোনত প্ৰতিফলিত হয় আৰু লেন্সেৰে পাৰ হওঁতে প্ৰতিসৰিত হয়। লেন্সৰ ক্ষমতা P = 1/f (মিটাৰত), একক ডায়প্টাৰ (D)।",
-        summaryRoman: "Pohore xomotol ba golokiyo daponot protifolito hoy aru lens-ere par houte protixorito hoy. Lensor khyomota P = 1/f (meter-ot), ekok Dioptre (D).",
-        promptsAs: ["স্নেলৰ সূত্ৰটো বুজাই দিয়া।", "উত্তল আৰু অৱতল লেন্সৰ ব্যৱহাৰ কি?"],
-        promptsRoman: ["Snell-or xutroto bujai diya.", "Uttol aru obotol lensor byowohar ki?"]
       },
       {
         num: 11, subject: "phys", doodle: "eye",
-        as: "মানুহৰ চকু আৰু বাৰেবৰণীয়া পৃথিৱী",
-        roman: "Manuhor Soku aru Bareboroniya Prithibi",
         en: "The Human Eye and the Colourful World",
         formula: "VIBGYOR Spectrum  |  Near point D ≈ 25 cm",
-        summaryAs: "মানুহৰ চকুৰ ৰেটিনাত প্ৰতিবিম্ব গঠিত হয়। মাঅ’পিয়া (নিকট দৃষ্টি) অৱতল লেন্সেৰে আৰু হাইপাৰমেট্ৰ’পিয়া (দূৰ দৃষ্টি) উত্তল লেন্সেৰে সংশোধন কৰা হয়।",
-        summaryRoman: "Manuhor sokur retinat protibimbo gothito hoy. Myopia obotol lens-ere aru hypermetropia uttol lens-ere xongxodhon kora hoy.",
-        promptsAs: ["আকাশ নীলা কিয় দেখা যায়?", "ৰামধেনু কেনেকৈ সৃষ্টি হয়?"],
-        promptsRoman: ["Akax neela kiyo dekha jay?", "Ramdhenu kenekoi sristi hoy?"]
       },
       {
         num: 12, subject: "phys", doodle: "circuit",
-        as: "বিদ্যুৎ",
-        roman: "Bidyut",
         en: "Electricity",
         formula: "V = I × R  |  P = V × I = I²R  |  H = I²Rt",
-        summaryAs: "ওমৰ সূত্ৰ অনুসৰি ধ্ৰুৱক উষ্ণতাত বিভৱ ভেদ প্ৰৱাহৰ সমানুপাতিক (V = IR)। শ্ৰেণীবদ্ধত R = R₁ + R₂ আৰু সমান্তৰালত 1/R = 1/R₁ + 1/R₂।",
-        summaryRoman: "Ohm-or xutro onuxori dhrubok uxnotat bibhob bhed probahor xomanupatik (V = IR). Xreniboddhot R = R₁ + R₂ aru xomantoralot 1/R = 1/R₁ + 1/R₂.",
-        promptsAs: ["ওমৰ সূত্ৰ সহজভাৱে বুজাই দিয়া।", "শ্ৰেণীবদ্ধ আৰু সমান্তৰাল সংযোগৰ পাৰ্থক্য কি?"],
-        promptsRoman: ["Ohm-or xutro xohojbhabe bujai diya.", "Xreniboddho aru xomantoral xongjogor parthokyo ki?"]
       },
       {
         num: 13, subject: "phys", doodle: "magnet",
-        as: "বিদ্যুৎ-প্ৰবাহৰ চুম্বকীয় ক্ৰিয়া",
-        roman: "Bidyut-Probahor Sumbokiyo Kriya",
         en: "Magnetic Effects of Electric Current",
         formula: "F = B·I·L  |  Fleming's Left & Right Hand Rules",
-        summaryAs: "বিদ্যুৎ প্ৰৱাহিত পৰিবাহীৰ চাৰিওফালে চুম্বকক্ষেত্ৰ সৃষ্টি হয়। ফ্লেমিঙৰ বাওঁহাতৰ নিয়মেৰে মটৰৰ গতি আৰু সোঁহাতৰ নিয়মেৰে আৱিষ্ট প্ৰৱাহ জনা যায়।",
-        summaryRoman: "Bidyut probahito poribahir sariofale sumbok-khetro sristi hoy. Fleming-or baohator niyomere motor-or goti aru xohator niyomere abisto probah jona jay.",
-        promptsAs: ["ফ্লেমিঙৰ বাওঁহাতৰ নিয়ম কি?", "বৈদ্যুতিক মটৰ আৰু জেনেৰেটৰৰ পাৰ্থক্য কি?"],
-        promptsRoman: ["Fleming-or baohator niyom ki?", "Boidyutik motor aru generator-or parthokyo ki?"]
       },
       {
         num: 14, subject: "phys", doodle: "sun",
-        as: "শক্তিৰ উৎসসমূহ",
-        roman: "Xoktir Utsoxomuh",
         en: "Sources of Energy",
         formula: "E = Δm·c²  |  Renewable: Solar, Wind, Hydro, Biomass",
-        summaryAs: "সৌৰ শক্তি, বায়ু শক্তি, জলবিদ্যুৎ আৰু জৈৱ গেছ নৱীকৰণযোগ্য শক্তিৰ উৎস। জীৱাশ্ম ইন্ধন সীমিত আৰু প্ৰদূষণ সৃষ্টি কৰে।",
-        summaryRoman: "Xouro xokti, bayu xokti, jolobidyut aru joibo gas nobikoronjogyo xoktir utso. Jibaxmo indhon ximito aru produson sristi kore.",
-        promptsAs: ["ভাল শক্তিৰ উৎসৰ বৈশিষ্ট্য কি?", "সৌৰ কোষ কেনেকৈ কাম কৰে?"],
-        promptsRoman: ["Bhal xoktir utsor boixistyo ki?", "Xouro kox kenekoi kam kore?"]
       },
       {
         num: 15, subject: "env", doodle: "eco",
-        as: "আমাৰ পৰিৱেশ",
-        roman: "Amar Poriwex",
         en: "Our Environment",
         formula: "10% Energy Law  |  O₂ + O → O₃ (Ozone Layer)",
-        summaryAs: "পৰিস্থিতিতন্ত্ৰত এটা পৌষ্টিক স্তৰৰ পৰা পৰৱৰ্তী স্তৰলৈ মাত্ৰ 10% শক্তিহে যায়। অ’জন স্তৰে সূৰ্যৰ ক্ষতিকৰ UV ৰশ্মিৰ পৰা আমাক ৰক্ষা কৰে।",
-        summaryRoman: "Poristhititontrot eta poustik storor pora poroborti storloi matro 10% xoktihe jay. Ozone store xurjor khyotikor UV rosmir pora amak rokhya kore.",
-        promptsAs: ["দহ শতাংশ (10%) শক্তিৰ নিয়ম কি?", "অ’জন স্তৰ কিয় ক্ষয় হৈছে?"],
-        promptsRoman: ["Doh xotangxo (10%) xoktir niyom ki?", "Ozone stor kiyo khoy hoise?"]
       },
       {
         num: 16, subject: "env", doodle: "tree",
-        as: "প্ৰাকৃতিক সম্পদৰ ব্যৱস্থাপনা",
-        roman: "Prakritik Xompodor Byowosthapona",
         en: "Management of Natural Resources",
         formula: "5 R's: Refuse • Reduce • Reuse • Repurpose • Recycle",
-        summaryAs: "অৰণ্য, পানী, কয়লা আৰু পেট্ৰ’লিয়াম বহনক্ষমভাৱে ব্যৱহাৰ কৰিব লাগে। কাজিৰঙাৰ দৰে অসমৰ অৰণ্য আৰু জলাশয় সংৰক্ষণ আমাৰ সকলোৰে দায়িত্ব।",
-        summaryRoman: "Oronyo, pani, koyla aru petrolium bohonkhyombhabe byowohar koribo lage. Kaziranga-r dore Oxomor oronyo aru jolaxoy xongrokhyon amar xokolore dayitwo.",
-        promptsAs: ["৫টা 'R' (Refuse, Reduce...) কি কি?", "অৰণ্য সংৰক্ষণ কিয় প্ৰয়োজন?"],
-        promptsRoman: ["5-ta 'R' (Refuse, Reduce...) ki ki?", "Oronyo xongrokhyon kiyo proyojon?"]
       }
     ];
 
     const QUIZ_BANK = [
       {
         ch: 1,
-        qAs: "তলৰ কোনটো বিক্ৰিয়া তাপবৰ্জী (Exothermic)?",
         qRoman: "Tolór kuntu bikriya tapborji (Exothermic)?",
-        optsAs: ["পানীৰ বিদ্যুৎ বিশ্লেষণ", "প্ৰাকৃতিক গেছ দহন (CH₄ + 2O₂)", "চূণশিলৰ তাপীয় বিয়োজন", "বৰফ গলা"],
         optsRoman: ["Panir bidyut bislexon", "Prakritik gas dohon (CH₄ + 2O₂)", "Sunxilor tapiyo bijujon", "Borof gola"],
         ans: 1,
-        expAs: "মিথেন (প্ৰাকৃতিক গেছ) জ্বলালে যথেষ্ট তাপ উৎপন্ন হয়, গতিকে ই তাপবৰ্জী বিক্ৰিয়া।",
         expRoman: "Methane (prakritik gas) jwolale jothesto tap utponno hoy, gotike i tapborji bikriya."
       },
       {
         ch: 2,
-        qAs: "বিশুদ্ধ পানীৰ pH মান কিমান?",
         qRoman: "Bixuddho panir pH man kiman?",
-        optsAs: ["1", "5", "7", "14"],
         optsRoman: ["1", "5", "7", "14"],
         ans: 2,
-        expAs: "বিশুদ্ধ পানী প্ৰশম (neutral), সেয়ে ইয়াৰ pH মান ঠিক 7।",
         expRoman: "Bixuddho pani proxom (neutral), xeye iyar pH man thik 7."
       },
       {
         ch: 3,
-        qAs: "সাধাৰণ উষ্ণতাত জুলীয়া অৱস্থাত থকা একমাত্ৰ ধাতুটো কি?",
         qRoman: "Xadharon uxnotat juliya obosthat thoka ekmatro dhatuto ki?",
-        optsAs: ["লো (Fe)", "পাৰা (Hg)", "তাম (Cu)", "ছ’ডিয়াম (Na)"],
         optsRoman: ["Lo (Fe)", "Para (Hg)", "Tam (Cu)", "Sodium (Na)"],
         ans: 1,
-        expAs: "পাৰা (Mercury, Hg) সাধাৰণ কোঠাৰ উষ্ণতাত জুলীয়া হৈ থাকে।",
         expRoman: "Para (Mercury, Hg) xadharon kothar uxnotat juliya hoi thake."
       },
       {
         ch: 4,
-        qAs: "মিথেন (CH₄) অণুত কেইটা সহযোজী বান্ধনী থাকে?",
         qRoman: "Methane (CH₄) onut keita xohojoji bandhoni thake?",
-        optsAs: ["2", "3", "4", "6"],
         optsRoman: ["2", "3", "4", "6"],
         ans: 2,
-        expAs: "কাৰ্বনৰ চাৰিটা যোজ্যতা ইলেক্ট্ৰনে চাৰিটা হাইড্ৰ’জেনৰ সৈতে ৪টা একক বান্ধনী গঠন কৰে।",
         expRoman: "Carbonor sarita jojyota electrone sarita hydrogen-or xoite 4-ta ekok bandhoni gothon kore."
       },
       {
         ch: 5,
-        qAs: "আধুনিক পৰ্যাবৃত্ত তালিকাত মুঠ কেইটা বৰ্গ (Groups) আছে?",
         qRoman: "Adhunik porjyabritto talikat muth keita borgo (Groups) ase?",
-        optsAs: ["7", "10", "16", "18"],
         optsRoman: ["7", "10", "16", "18"],
         ans: 3,
-        expAs: "আধুনিক পৰ্যাবৃত্ত তালিকাত ৭টা পৰ্যায় (Periods) আৰু ১৮টা বৰ্গ (Groups) আছে।",
         expRoman: "Adhunik porjyabritto talikat 7-ta porjyay (Periods) aru 18-ta borgo (Groups) ase."
       },
       {
         ch: 6,
-        qAs: "উদ্ভিদত পানী আৰু খনিজ লৱণ কঢ়িওৱা কলাবিধ কি?",
         qRoman: "Udbhidot pani aru khonij lobon korhiowa kolabidh ki?",
-        optsAs: ["ফ্ল’ৱেম", "জাইলেম", "পত্ৰৰন্ধ্ৰ", "ক্ল’ৰ’ফিল"],
         optsRoman: ["Phloem", "Xylem", "Stomata", "Chlorophyll"],
         ans: 1,
-        expAs: "জাইলেমে শিপাৰ পৰা পাতলৈ পানী আৰু খনিজ লৱণ কঢ়িয়ায়। ফ্ল’ৱেমে খাদ্য কঢ়িয়ায়।",
         expRoman: "Xylem-e xipar pora patloi pani aru khonij lobon korhiyay. Phloem-e khadyo korhiyay."
       },
       {
         ch: 7,
-        qAs: "দুটা নিউৰনৰ মাজৰ ক্ষুদ্ৰ ফাঁকটোক কি বোলে?",
         qRoman: "Duta neuron-or major khyudro faktok ki bole?",
-        optsAs: ["এক্সন", "চাইনেপ্স", "ডেনড্ৰাইট", "মস্তিষ্ক"],
         optsRoman: ["Axon", "Synapse", "Dendrite", "Brain"],
         ans: 1,
-        expAs: "দুটা স্নায়ুকোষ বা নিউৰনৰ সংযোগস্থলৰ ফাঁকটোক চাইনেপ্স (Synapse) বোলা হয়।",
         expRoman: "Duta snayukox ba neuron-or xongjogstholor faktok Synapse bola hoy."
       },
       {
         ch: 8,
-        qAs: "ইষ্টে (Yeast) কোন পদ্ধতিৰে অযৌন প্ৰজনন কৰে?",
         qRoman: "Yeast-e kun poddhotire ojouno projonon kore?",
-        optsAs: ["দ্বি-বিভাজন", "মুকুলোদ্গম (Budding)", "পুনৰোৎপত্তি", "ৰেণু গঠন"],
         optsRoman: ["Dwi-bibhajon", "Mukulodgom (Budding)", "Punarutpotti", "Renu gothon"],
         ans: 1,
-        expAs: "ইষ্ট আৰু হাইড্ৰাই মুকুলোদ্গম (Budding) পদ্ধতিৰে নতুন জীৱ সৃষ্টি কৰে।",
         expRoman: "Yeast aru Hydra-i mukulodgom (Budding) poddhotire notun jiwon sristi kore."
       },
       {
         ch: 9,
-        qAs: "মেন্ডেলৰ একসংকৰ ক্ৰছৰ F₂ জনুত ফিন’টাইপিক অনুপাত কিমান?",
         qRoman: "Mendel-or ekxongkor cross-or F₂ jonut phenotypic onupat kiman?",
-        optsAs: ["1:1", "3:1", "2:1", "9:3:3:1"],
         optsRoman: ["1:1", "3:1", "2:1", "9:3:3:1"],
         ans: 1,
-        expAs: "একসংকৰ ক্ৰছত ওখ আৰু চাপৰ গছৰ ফিন’টাইপিক অনুপাত ৩:১ হয়।",
         expRoman: "Ekxongkor cross-ot okho aru sapor gosor phenotypic onupat 3:1 hoy."
       },
       {
         ch: 10,
-        qAs: "লেন্সৰ ক্ষমতাৰ SI একক কি?",
         qRoman: "Lensor khyomotar SI ekok ki?",
-        optsAs: ["মিটাৰ", "ৱাট", "ডায়প্টাৰ (D)", "জুল"],
         optsRoman: ["Meter", "Watt", "Dioptre (D)", "Joule"],
         ans: 2,
-        expAs: "P = 1/f (মিটাৰত), গতিকে লেন্সৰ ক্ষমতাৰ SI একক ডায়প্টাৰ (Dioptre, D)।",
         expRoman: "P = 1/f (meter-ot), gotike lensor khyomotar SI ekok Dioptre (D)."
       },
       {
         ch: 11,
-        qAs: "স্বাভাৱিক চকুৰ বাবে স্পষ্ট দৃষ্টিৰ ন্যূনতম দূৰত্ব কিমান?",
         qRoman: "Xwabhabik sokur babe sposto dristir nyunotom durotwo kiman?",
-        optsAs: ["5 cm", "15 cm", "25 cm", "50 cm"],
         optsRoman: ["5 cm", "15 cm", "25 cm", "50 cm"],
         ans: 2,
-        expAs: "স্বাভাৱিক মানুহৰ চকুৰ নিকট বিন্দু প্ৰায় ২৫ চেণ্টিমিটাৰ (25 cm)।",
         expRoman: "Xwabhabik manuhor sokur nikot bindu pray 25 cm."
       },
       {
         ch: 12,
-        qAs: "বৈদ্যুতিক ৰোধৰ SI একক কি?",
         qRoman: "Boidyutik rodhor SI ekok ki?",
-        optsAs: ["ভল্ট (V)", "এম্পিয়াৰ (A)", "ওম (Ω)", "কুলম্ব (C)"],
         optsRoman: ["Volt (V)", "Ampere (A)", "Ohm (Ω)", "Coulomb (C)"],
         ans: 2,
-        expAs: "R = V/I, যাৰ একক ওম (Ohm, Ω)।",
         expRoman: "R = V/I, jar ekok Ohm (Ω)."
       },
       {
         ch: 13,
-        qAs: "কোন সঁজুলিৰে যান্ত্ৰিক শক্তিক বৈদ্যুতিক শক্তিলৈ ৰূপান্তৰ কৰা হয়?",
         qRoman: "Kun xonjulire jantrik xoktik boidyutik xoktiloi rupantor kora hoy?",
-        optsAs: ["বৈদ্যুতিক মটৰ", "জেনেৰেটৰ", "এমিটাৰ", "ভল্টমিটাৰ"],
         optsRoman: ["Boidyutik Motor", "Generator", "Ammeter", "Voltmeter"],
         ans: 1,
-        expAs: "বৈদ্যুতিক জেনেৰেটৰে চুম্বকীয় আৱেশেৰে যান্ত্ৰিক শক্তিক বিদ্যুৎ শক্তিলৈ বদলায়।",
         expRoman: "Boidyutik generatore sumbokiyo abexere jantrik xoktik bidyut xoktiloi bodlay."
       },
       {
         ch: 14,
-        qAs: "তলৰ কোনটো নৱীকৰণযোগ্য শক্তিৰ উৎস?",
         qRoman: "Tolór kuntu nobikoronjogyo xoktir utso?",
-        optsAs: ["কয়লা", "পেট্ৰ’লিয়াম", "সৌৰ শক্তি", "প্ৰাকৃতিক গেছ"],
         optsRoman: ["Koyla", "Petroleum", "Xouro xokti", "Prakritik gas"],
         ans: 2,
-        expAs: "সৌৰ শক্তি কেতিয়াও শেষ নহয় আৰু ই প্ৰদূষণমুক্ত নৱীকৰণযোগ্য উৎস।",
         expRoman: "Xouro xokti ketiyao xex nohoy aru i produsonmukto nobikoronjogyo utso."
       },
       {
         ch: 15,
-        qAs: "অ’জনৰ ৰাসায়নিক সংকেত কি?",
         qRoman: "Ozone-or raxayonik xongket ki?",
-        optsAs: ["O", "O₂", "O₃", "CO₂"],
         optsRoman: ["O", "O₂", "O₃", "CO₂"],
         ans: 2,
-        expAs: "অ’জন (O₃) তিনিটা অক্সিজেন পৰমাণুৰে গঠিত আৰু UV ৰশ্মি শোষণ কৰে।",
         expRoman: "Ozone (O₃) tinita oxygen poromanure gothito aru UV rosmi xoxon kore."
       },
       {
         ch: 16,
-        qAs: "পৰিৱেশ ৰক্ষাৰ ৫টা ‘R’ত কোনটো নপৰে?",
         qRoman: "Poriwex rokhyar 5-ta 'R'-ot kuntu nopore?",
-        optsAs: ["Refuse", "Reduce", "Recycle", "Replace-all-trees"],
         optsRoman: ["Refuse", "Reduce", "Recycle", "Replace-all-trees"],
         ans: 3,
-        expAs: "পাঁচটা ‘R’ হ’ল: Refuse, Reduce, Reuse, Repurpose আৰু Recycle।",
         expRoman: "Pasta 'R' hol: Refuse, Reduce, Reuse, Repurpose aru Recycle."
       }
     ];
 
     const FORMULAS = [
-      { subj: "phys", titleAs: "ওমৰ সূত্ৰ (Ohm's Law)", titleRoman: "Ohm's Law", expr: "V = I × R", descAs: "V = বিভৱ ভেদ (Volt), I = প্ৰৱাহ (Ampere), R = ৰোধ (Ohm Ω)।", descRoman: "V = Voltage (V), I = Current (A), R = Resistance (Ω)." },
-      { subj: "phys", titleAs: "বৈদ্যুতিক ক্ষমতা (Power)", titleRoman: "Electric Power", expr: "P = V·I = I²R = V²/R", descAs: "ক্ষমতাৰ SI একক ৱাট (W); ১ kWh = 3.6 × 10⁶ Joule।", descRoman: "SI unit: Watt (W). Commercial energy: 1 kWh = 3.6 × 10⁶ J." },
-      { subj: "phys", titleAs: "জুলৰ তাপীয় সূত্ৰ", titleRoman: "Joule's Law of Heating", expr: "H = I² × R × t", descAs: "ৰোধকত উৎপন্ন তাপ প্ৰৱাহৰ বৰ্গ, ৰোধ আৰু সময়ৰ সমানুপাতিক।", descRoman: "Heat produced in a resistor over time t (seconds)." },
-      { subj: "phys", titleAs: "শ্ৰেণী আৰু সমান্তৰাল ৰোধ", titleRoman: "Series & Parallel Resistance", expr: "Rₛ = R₁+R₂  |  1/Rₚ = 1/R₁+1/R₂", descAs: "শ্ৰেণীত মুঠ ৰোধ বাঢ়ে, সমান্তৰালত মুঠ ৰোধ কমে।", descRoman: "Total R increases in series, decreases in parallel." },
-      { subj: "phys", titleAs: "দাপোনৰ সূত্ৰ (Mirror)", titleRoman: "Mirror Formula", expr: "1/f = 1/v + 1/u", descAs: "f = ফ’কাছ দৈৰ্ঘ্য, v = প্ৰতিবিম্ব দূৰত্ব, u = লক্ষ্যবস্তু দূৰত্ব।", descRoman: "f = focal length, v = image distance, u = object distance." },
-      { subj: "phys", titleAs: "লেন্সৰ সূত্ৰ (Lens)", titleRoman: "Lens Formula", expr: "1/f = 1/v − 1/u", descAs: "বিবৰ্ধন m = h′/h = v/u (লেন্সৰ বাবে)।", descRoman: "Magnification m = h′/h = v/u for thin lenses." },
-      { subj: "phys", titleAs: "লেন্সৰ ক্ষমতা (Power)", titleRoman: "Power of a Lens", expr: "P = 1 / f (in metres)", descAs: "SI একক ডায়প্টাৰ (D)। উত্তল লেন্সৰ বাবে P ধনাত্মক।", descRoman: "SI unit: Dioptre (D). Positive for convex, negative for concave." },
-      { subj: "phys", titleAs: "স্নেলৰ সূত্ৰ (Refraction)", titleRoman: "Snell's Law", expr: "n = sin i / sin r", descAs: "আপতন কোণৰ ছাইন আৰু প্ৰতিসৰণ কোণৰ ছাইনৰ অনুপাত ধ্ৰুৱক।", descRoman: "Refractive index n = speed of light in vacuum / medium." },
-      { subj: "chem", titleAs: "প্ৰশমন বিক্ৰিয়া", titleRoman: "Neutralisation Reaction", expr: "Acid + Base → Salt + H₂O", descAs: "যেনে: HCl + NaOH → NaCl + H₂O।", descRoman: "Example: HCl + NaOH → NaCl + H₂O." },
-      { subj: "chem", titleAs: "চূণপানী পৰীক্ষা", titleRoman: "Lime Water Test for CO₂", expr: "Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O", descAs: "CO₂ পাৰ কৰিলে চূণপানী গাখীৰৰ দৰে বগা হৈ পৰে।", descRoman: "CO₂ turns lime water milky due to white CaCO₃ precipitate." },
-      { subj: "chem", titleAs: "খোৱা ছ’ডা প্ৰস্তুতি", titleRoman: "Baking Soda Decomposition", expr: "2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑", descAs: "তাপ দিলে CO₂ গেছ ওলাই পিঠা-কেক ফুলাই তোলে।", descRoman: "On heating releases CO₂ gas that makes cakes fluffy." },
-      { subj: "chem", titleAs: "প্লাষ্টাৰ অৱ পেৰিছ", titleRoman: "Plaster of Paris", expr: "CaSO₄·½H₂O + 1½H₂O → CaSO₄·2H₂O", descAs: "পানী মিহলালে কঠিন জিপছামলৈ (Gypsum) ৰূপান্তৰিত হয়।", descRoman: "Mixes with water to set into hard solid Gypsum." },
-      { subj: "chem", titleAs: "হাইড্ৰ’কাৰ্বন শ্ৰেণী", titleRoman: "Hydrocarbon General Formulas", expr: "CₙH₂ₙ₊₂  |  CₙH₂ₙ  |  CₙH₂ₙ₋₂", descAs: "ক্ৰমে এলকেন (একক), এলকিন (দ্বি) আৰু এলকাইন (ত্ৰি-বান্ধনী)।", descRoman: "Alkane (single), Alkene (double), Alkyne (triple bond)." },
-      { subj: "chem", titleAs: "ইথানলৰ দহন", titleRoman: "Combustion of Ethanol", expr: "C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O + Heat", descAs: "কাৰ্বন যৌগ জ্বলিলে CO₂, পানী আৰু তাপ-পোহৰ উৎপন্ন হয়।", descRoman: "Clean blue flame producing CO₂, water vapour, heat & light." },
-      { subj: "bio", titleAs: "সালোক সংশ্লেষণ", titleRoman: "Photosynthesis", expr: "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O", descAs: "সূৰ্যৰ পোহৰ আৰু ক্ল’ৰ’ফিলৰ উপস্থিতিত গ্লুক’জ প্ৰস্তুত হয়।", descRoman: "Occurs in chloroplasts using sunlight and chlorophyll." },
-      { subj: "bio", titleAs: "সবাত শ্বসন (Aerobic)", titleRoman: "Aerobic Respiration", expr: "Glucose → Pyruvate → 6CO₂ + 6H₂O + 38 ATP", descAs: "মাইট’কণ্ড্ৰিয়াত অক্সিজেনৰ উপস্থিতিত অধিক শক্তি উৎপন্ন হয়।", descRoman: "Happens inside mitochondria yielding maximum energy." },
-      { subj: "bio", titleAs: "অ’জন সৃষ্টি", titleRoman: "Ozone Formation", expr: "O₂ →(UV) O + O  ;  O + O₂ → O₃", descAs: "স্ট্ৰেট’স্ফিয়াৰত UV ৰশ্মিৰ প্ৰভাৱত অ’জন স্তৰ গঠিত হয়।", descRoman: "Protects Earth from harmful ultraviolet radiation." },
-      { subj: "bio", titleAs: "১০% শক্তি নিয়ম", titleRoman: "10% Energy Transfer Law", expr: "Eₙ₊₁ = 0.10 × Eₙ", descAs: "প্ৰতিটো পৌষ্টিক স্তৰত মাত্ৰ ১০% শক্তিহে পৰৱৰ্তী স্তৰলৈ যায়।", descRoman: "Only ~10% of energy passes to the next trophic level." }
+      { subj: "phys", titleAs: "  (Ohm's Law)", titleRoman: "Ohm's Law", expr: "V = I × R", descAs: "V =   (Volt), I =  (Ampere), R =  (Ohm Ω)।", descRoman: "V = Voltage (V), I = Current (A), R = Resistance (Ω)." },
+      { subj: "phys", titleAs: "  (Power)", titleRoman: "Electric Power", expr: "P = V·I = I²R = V²/R", descAs: " SI   (W);  kWh = 3.6 × 10⁶ Joule।", descRoman: "SI unit: Watt (W). Commercial energy: 1 kWh = 3.6 × 10⁶ J." },
+      { subj: "phys", titleAs: "  ", titleRoman: "Joule's Law of Heating", expr: "H = I² × R × t", descAs: "    ,    ।", descRoman: "Heat produced in a resistor over time t (seconds)." },
+      { subj: "phys", titleAs: "   ", titleRoman: "Series & Parallel Resistance", expr: "Rₛ = R₁+R₂  |  1/Rₚ = 1/R₁+1/R₂", descAs: "   ,    ।", descRoman: "Total R increases in series, decreases in parallel." },
+      { subj: "phys", titleAs: "  (Mirror)", titleRoman: "Mirror Formula", expr: "1/f = 1/v + 1/u", descAs: "f = ’ , v =  , u =  ।", descRoman: "f = focal length, v = image distance, u = object distance." },
+      { subj: "phys", titleAs: "  (Lens)", titleRoman: "Lens Formula", expr: "1/f = 1/v − 1/u", descAs: " m = h′/h = v/u ( )।", descRoman: "Magnification m = h′/h = v/u for thin lenses." },
+      { subj: "phys", titleAs: "  (Power)", titleRoman: "Power of a Lens", expr: "P = 1 / f (in metres)", descAs: "SI   (D)।    P ।", descRoman: "SI unit: Dioptre (D). Positive for convex, negative for concave." },
+      { subj: "phys", titleAs: "  (Refraction)", titleRoman: "Snell's Law", expr: "n = sin i / sin r", descAs: "        ।", descRoman: "Refractive index n = speed of light in vacuum / medium." },
+      { subj: "chem", titleAs: " ", titleRoman: "Neutralisation Reaction", expr: "Acid + Base → Salt + H₂O", descAs: ": HCl + NaOH → NaCl + H₂O।", descRoman: "Example: HCl + NaOH → NaCl + H₂O." },
+      { subj: "chem", titleAs: " ", titleRoman: "Lime Water Test for CO₂", expr: "Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O", descAs: "CO₂        ।", descRoman: "CO₂ turns lime water milky due to white CaCO₃ precipitate." },
+      { subj: "chem", titleAs: " ’ ", titleRoman: "Baking Soda Decomposition", expr: "2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑", descAs: "  CO₂   -  ।", descRoman: "On heating releases CO₂ gas that makes cakes fluffy." },
+      { subj: "chem", titleAs: "  ", titleRoman: "Plaster of Paris", expr: "CaSO₄·½H₂O + 1½H₂O → CaSO₄·2H₂O", descAs: "    (Gypsum)  ।", descRoman: "Mixes with water to set into hard solid Gypsum." },
+      { subj: "chem", titleAs: "’ ", titleRoman: "Hydrocarbon General Formulas", expr: "CₙH₂ₙ₊₂  |  CₙH₂ₙ  |  CₙH₂ₙ₋₂", descAs: "  (),  ()   (-)।", descRoman: "Alkane (single), Alkene (double), Alkyne (triple bond)." },
+      { subj: "chem", titleAs: " ", titleRoman: "Combustion of Ethanol", expr: "C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O + Heat", descAs: "   CO₂,   -  ।", descRoman: "Clean blue flame producing CO₂, water vapour, heat & light." },
+      { subj: "bio", titleAs: " ", titleRoman: "Photosynthesis", expr: "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O", descAs: "   ’’  ’  ।", descRoman: "Occurs in chloroplasts using sunlight and chlorophyll." },
+      { subj: "bio", titleAs: "  (Aerobic)", titleRoman: "Aerobic Respiration", expr: "Glucose → Pyruvate → 6CO₂ + 6H₂O + 38 ATP", descAs: "’      ।", descRoman: "Happens inside mitochondria yielding maximum energy." },
+      { subj: "bio", titleAs: "’ ", titleRoman: "Ozone Formation", expr: "O₂ →(UV) O + O  ;  O + O₂ → O₃", descAs: "’ UV   ’   ।", descRoman: "Protects Earth from harmful ultraviolet radiation." },
+      { subj: "bio", titleAs: "%  ", titleRoman: "10% Energy Transfer Law", expr: "Eₙ₊₁ = 0.10 × Eₙ", descAs: "    %    ।", descRoman: "Only ~10% of energy passes to the next trophic level." }
     ];
 
     /* ------------------------------------------------------------------
@@ -2752,27 +2722,6 @@
           .replace(/\s*\+\s*/g, " plus ")
           .replace(/\s+-\s+/g, " minus ");
 
-        // Romanized Assamese science & greeting pronunciation smoothing
-        if (state.mode === "assamese_roman") {
-          const romanMap = [
-            [/\bNomoskar\b/gi, "Nohmoskaar"],
-            [/\bXabax\b/gi, "Shaabaash"],
-            [/\bXohojbhabe\b/gi, "Shohoj bhaabe"],
-            [/\bxohoj\b/gi, "shohoj"],
-            [/\bxudhiba\b/gi, "shudhiba"],
-            [/\bxikim\b/gi, "shikim"],
-            [/\bxutro\b/gi, "shutro"],
-            [/\bxutra\b/gi, "shutro"],
-            [/\bobhyax\b/gi, "obhyaash"],
-            [/\budahoronxoho\b/gi, "udaahoron shoho"],
-            [/\budahoron\b/gi, "udaahoron"],
-            [/\brashayanik\b/gi, "raashaayonik"],
-            [/\bbigyan\b/gi, "bigyaan"],
-            [/\bmoromór\b/gi, "moromor"]
-          ];
-          for (const [re, rep] of romanMap) s = s.replace(re, rep);
-        }
-
         return s.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
       }
 
@@ -2780,7 +2729,7 @@
     }
 
     /* ------------------------------------------------------------------
-       THREE.JS 3D CLASSROOM & ASSAMESE EINSTEIN BABA
+       THREE.JS 3D CLASSROOM & EINSTEIN BABA
     ------------------------------------------------------------------ */
     let renderer = null;
     let scene = null;
@@ -3025,7 +2974,7 @@
       sg.addColorStop(1, "rgba(255,230,150,0)");
       ctx.fillStyle = sg;
       ctx.fillRect(0, 0, 256, 300);
-      // Soft rolling Assam hills & tea bush silhouette
+      // Soft rolling hills & distant trees
       ctx.fillStyle = "rgba(48, 92, 58, 0.72)";
       ctx.beginPath();
       ctx.moveTo(0, 390);
@@ -4326,64 +4275,161 @@
       });
       scene.add(shelf);
 
-      // Decorative Authentic Woven Assamese Phulam Jaapi on Back-Left
-      const jc = document.createElement("canvas");
-      jc.width = 256; jc.height = 256;
-      const jx = jc.getContext("2d");
-      jx.fillStyle = "#dfb362";
-      jx.fillRect(0, 0, 256, 256);
-      // Bamboo radial weave ribs
-      jx.strokeStyle = "#9c6d2c";
-      jx.lineWidth = 3;
-      for (let i = 0; i < 24; i++) {
-        const ang = (i / 24) * Math.PI * 2;
-        jx.beginPath();
-        jx.moveTo(128, 128);
-        jx.lineTo(128 + Math.cos(ang) * 128, 128 + Math.sin(ang) * 128);
-        jx.stroke();
-      }
-      // Woven crimson decorative ring + black/gold floral triangles
-      jx.strokeStyle = "#a81d24";
-      jx.lineWidth = 14;
-      jx.beginPath(); jx.arc(128, 128, 92, 0, Math.PI * 2); jx.stroke();
-      jx.strokeStyle = "#1f1812";
-      jx.lineWidth = 4;
-      jx.beginPath(); jx.arc(128, 128, 104, 0, Math.PI * 2); jx.stroke();
-      jx.beginPath(); jx.arc(128, 128, 80, 0, Math.PI * 2); jx.stroke();
-      for (let i = 0; i < 12; i++) {
-        const ang = (i / 12) * Math.PI * 2;
-        const px = 128 + Math.cos(ang) * 92;
-        const py = 128 + Math.sin(ang) * 92;
-        jx.fillStyle = "#faf2dd";
-        jx.beginPath(); jx.arc(px, py, 5, 0, Math.PI * 2); jx.fill();
-      }
-      jx.fillStyle = "#a81d24";
-      jx.beginPath(); jx.arc(128, 128, 22, 0, Math.PI * 2); jx.fill();
-      jx.fillStyle = "#f4cb70";
-      jx.beginPath(); jx.arc(128, 128, 9, 0, Math.PI * 2); jx.fill();
-      const jaapiTex = new THREE.CanvasTexture(jc);
-      jaapiTex.colorSpace = THREE.SRGBColorSpace;
+      // 1) Framed Wall Credits Plaque (Created by Sebabrat Das)
+      const plaqueCanvas = document.createElement("canvas");
+      plaqueCanvas.width = 512; plaqueCanvas.height = 256;
+      const px = plaqueCanvas.getContext("2d");
+      const pg = px.createLinearGradient(0, 0, 512, 256);
+      pg.addColorStop(0, "#1c3329");
+      pg.addColorStop(1, "#12211b");
+      px.fillStyle = pg;
+      px.fillRect(0, 0, 512, 256);
+      px.strokeStyle = "#e8bc5c";
+      px.lineWidth = 8;
+      px.strokeRect(14, 14, 484, 228);
+      px.strokeStyle = "rgba(232, 188, 92, 0.45)";
+      px.lineWidth = 2;
+      px.strokeRect(24, 24, 464, 208);
+      px.textAlign = "center";
+      px.fillStyle = "#f7d47c";
+      px.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+      px.fillText("EINSTEIN BABA CLASSROOM", 256, 78);
+      px.fillStyle = "rgba(244, 238, 220, 0.78)";
+      px.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+      px.fillText("CREATED WITH PASSION BY", 256, 122);
+      px.fillStyle = "#fff4cf";
+      px.font = "800 40px 'Plus Jakarta Sans', sans-serif";
+      px.fillText("Sebabrat Das", 256, 174);
+      px.fillStyle = "rgba(182, 232, 208, 0.78)";
+      px.font = "600 15px 'Plus Jakarta Sans', sans-serif";
+      px.fillText("Class 10 Science • Interactive 3D", 256, 208);
+      const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
+      plaqueTex.colorSpace = THREE.SRGBColorSpace;
 
-      const jaapi = new THREE.Group();
-      jaapi.position.set(-2.72, 2.22, -2.11);
-      const brimDisc = new THREE.Mesh(
-        new THREE.CircleGeometry(0.45, 32),
-        new THREE.MeshStandardMaterial({ map: jaapiTex, roughness: 0.72 })
+      const creditsPlaque = new THREE.Group();
+      creditsPlaque.position.set(-2.78, 1.98, -2.13);
+      const cpFrame = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.64, 0.05), darkWoodMat);
+      const cpFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.04, 0.52),
+        new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.45, metalness: 0.1 })
       );
-      jaapi.add(brimDisc);
-      const brimRim = new THREE.Mesh(
-        new THREE.TorusGeometry(0.45, 0.018, 8, 32),
-        new THREE.MeshStandardMaterial({ color: 0xa81d24, roughness: 0.65 })
+      cpFace.position.z = 0.028;
+      creditsPlaque.add(cpFrame, cpFace);
+      scene.add(creditsPlaque);
+
+      // 2) Live Brass Classroom Wall Clock (ticks in real time!)
+      const clkCanvas = document.createElement("canvas");
+      clkCanvas.width = 256; clkCanvas.height = 256;
+      const cx = clkCanvas.getContext("2d");
+      cx.fillStyle = "#faf4e4";
+      cx.beginPath(); cx.arc(128, 128, 124, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = "#5c3d1e"; cx.lineWidth = 8; cx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        cx.strokeStyle = "#2b1d12";
+        cx.lineWidth = i % 3 === 0 ? 6 : 3;
+        cx.beginPath();
+        cx.moveTo(128 + Math.sin(a) * 90, 128 - Math.cos(a) * 90);
+        cx.lineTo(128 + Math.sin(a) * 108, 128 - Math.cos(a) * 108);
+        cx.stroke();
+      }
+      const clkTex = new THREE.CanvasTexture(clkCanvas);
+      clkTex.colorSpace = THREE.SRGBColorSpace;
+      const wallClock = new THREE.Group();
+      wallClock.position.set(-2.78, 2.78, -2.13);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 10, 32), brassMat);
+      const dial = new THREE.Mesh(new THREE.CircleGeometry(0.27, 32), new THREE.MeshStandardMaterial({ map: clkTex, roughness: 0.5 }));
+      dial.position.z = 0.005;
+      const hHand = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.13, 0.008), new THREE.MeshBasicMaterial({ color: 0x1d1a16 }));
+      hHand.geometry.translate(0, 0.05, 0);
+      hHand.position.z = 0.015;
+      const mHand = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.19, 0.008), new THREE.MeshBasicMaterial({ color: 0x26221c }));
+      mHand.geometry.translate(0, 0.08, 0);
+      mHand.position.z = 0.018;
+      const sHand = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.21, 0.008), new THREE.MeshBasicMaterial({ color: 0xc8372d }));
+      sHand.geometry.translate(0, 0.09, 0);
+      sHand.position.z = 0.021;
+      wallClock.add(rim, dial, hHand, mHand, sHand);
+      window._wallClockHands = { hHand, mHand, sHand };
+      scene.add(wallClock);
+
+      // 3) Framed Golden Science Poster (E = mc²) above Bookshelf / Right Wall
+      const posterCanvas = document.createElement("canvas");
+      posterCanvas.width = 256; posterCanvas.height = 320;
+      const pc = posterCanvas.getContext("2d");
+      pc.fillStyle = "#f2e5c6";
+      pc.fillRect(0, 0, 256, 320);
+      pc.strokeStyle = "#3c5448"; pc.lineWidth = 10; pc.strokeRect(10, 10, 236, 300);
+      pc.textAlign = "center";
+      pc.fillStyle = "#1b3a2e";
+      pc.font = "800 54px Georgia, serif";
+      pc.fillText("E=mc²", 128, 128);
+      pc.fillStyle = "#8a5a18";
+      pc.font = "italic 22px Georgia, serif";
+      pc.fillText("Imagination is", 128, 192);
+      pc.fillText("more important", 128, 224);
+      pc.fillText("than knowledge.", 128, 256);
+      pc.fillStyle = "#3a4a42";
+      pc.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+      pc.fillText("— A. EINSTEIN", 128, 286);
+      const posterTex = new THREE.CanvasTexture(posterCanvas);
+      posterTex.colorSpace = THREE.SRGBColorSpace;
+      const poster = new THREE.Group();
+      poster.position.set(2.95, 2.72, -2.13);
+      poster.add(
+        new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.84, 0.04), darkWoodMat),
+        (() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.76), new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.7 })); m.position.z = 0.023; return m; })()
       );
-      jaapi.add(brimRim);
-      const boss = new THREE.Mesh(
-        new THREE.ConeGeometry(0.11, 0.08, 18),
-        new THREE.MeshStandardMaterial({ color: 0xa81d24, roughness: 0.5 })
+      scene.add(poster);
+
+      // 4) Cozy Potted Classroom Plant (Left Corner)
+      const plantGroup = new THREE.Group();
+      plantGroup.position.set(-2.95, 0, -1.68);
+      const pot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.16, 0.36, 16),
+        new THREE.MeshStandardMaterial({ color: 0xa65336, roughness: 0.82 })
       );
-      boss.rotation.x = Math.PI / 2;
-      boss.position.z = 0.035;
-      jaapi.add(boss);
-      scene.add(jaapi);
+      pot.position.y = 0.18;
+      pot.castShadow = true;
+      plantGroup.add(pot);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f754c, roughness: 0.68 });
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), leafMat);
+        leaf.scale.set(0.55, 1.85, 0.25);
+        leaf.position.set(Math.cos(ang) * 0.12, 0.56 + (i % 2) * 0.10, Math.sin(ang) * 0.12);
+        leaf.rotation.set(Math.sin(ang) * 0.45, -ang, -Math.cos(ang) * 0.45);
+        plantGroup.add(leaf);
+      }
+      scene.add(plantGroup);
+
+      // 5) Hanging Glowing Atom Mobile (Gentle spin from ceiling!)
+      const mobile = new THREE.Group();
+      mobile.position.set(2.15, 3.08, -1.35);
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.0, 6), brassMat);
+      wire.position.y = 0.52;
+      mobile.add(wire);
+      const nucleus = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 16, 14),
+        new THREE.MeshStandardMaterial({ color: 0xffd26a, emissive: 0xffa726, emissiveIntensity: 0.65, roughness: 0.3 })
+      );
+      mobile.add(nucleus);
+      [0, Math.PI / 3, (2 * Math.PI) / 3].forEach((rx, idx) => {
+        const orbit = new THREE.Mesh(
+          new THREE.TorusGeometry(0.24, 0.007, 8, 36),
+          new THREE.MeshBasicMaterial({ color: 0x9de6d1, transparent: true, opacity: 0.72 })
+        );
+        orbit.rotation.set(rx, idx * 0.7, 0.2);
+        const electron = new THREE.Mesh(
+          new THREE.SphereGeometry(0.022, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfff5d6 })
+        );
+        electron.position.set(0.24, 0, 0);
+        orbit.add(electron);
+        mobile.add(orbit);
+      });
+      window._atomMobile = mobile;
+      scene.add(mobile);
 
       // Teacher's Wooden Desk (top at y = 0.83)
       const desk = new THREE.Group();
@@ -4567,7 +4613,7 @@
       dustPoints.geometry.setDrawRange(0, state.quality === "high" ? 160 : 50);
       scene.add(dustPoints);
 
-      // Build Assamese Einstein Baba & Floating Textbook
+      // Build Einstein Baba & Floating Textbook
       createBaba();
       createFloatingTextbook();
 
@@ -4593,15 +4639,22 @@
 
     function updateCameraGoal() {
       const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      const boardActive = state.boardFocus || (state.screen === "classroom" && (state.boardWrite.active || state.boardWipe.active || state.awaitingUnderstand));
       if (state.screen === "menu") {
-        camPosTarget.set(0.1, 1.56, aspect < 1.55 ? 4.4 : 3.92);
-        camLookTarget.set(-0.92, 1.48, -0.45);
+        camPosTarget.set(0.1, 1.58, aspect < 1.55 ? 4.4 : 3.92);
+        camLookTarget.set(-0.92, 1.52, -0.45);
+      } else if (state.drawerOpen && boardActive) {
+        camPosTarget.set(0.28, 1.76, aspect < 1.55 ? 3.25 : 2.95);
+        camLookTarget.set(0.62, 1.74, -2.08);
       } else if (state.drawerOpen) {
-        camPosTarget.set(0.05, 1.56, aspect < 1.55 ? 4.05 : 3.55);
-        camLookTarget.set(0.82, 1.48, -0.25);
+        camPosTarget.set(0.05, 1.62, aspect < 1.55 ? 4.05 : 3.55);
+        camLookTarget.set(0.82, 1.56, -0.35);
+      } else if (boardActive) {
+        camPosTarget.set(0.0, 1.76, aspect < 1.55 ? 2.65 : 2.28);
+        camLookTarget.set(0.0, 1.75, -2.10);
       } else {
-        camPosTarget.set(0.0, 1.56, aspect < 1.55 ? 3.85 : 3.35);
-        camLookTarget.set(0.08, 1.48, -0.35);
+        camPosTarget.set(0.0, 1.60, aspect < 1.55 ? 3.80 : 3.28);
+        camLookTarget.set(0.0, 1.56, -0.55);
       }
     }
 
@@ -4636,7 +4689,10 @@
       idea: "💡 Eureka! Great Idea!",
       solution: "✅ Solution Unlocked!",
       laugh: "😄 Ha ha! Fun Science!",
-      wave: "👋 Namaste! Hello!"
+      clap: "🙌 Bravo! Well Done!",
+      wow: "😲 Mind Blown!",
+      think: "🤔 Hmm... Let's Think!",
+      wave: "👋 Hello! Ready to Learn!"
     };
     let emotionBannerTimer = null;
 
@@ -4645,9 +4701,9 @@
       state.babaEmotion = type;
       state.babaEmotionDuration = duration;
       state.babaEmotionTimer = duration;
-      if (type === "wave") state.waveTimer = Math.max(state.waveTimer, 2.2);
-      if (type === "solution") state.celebrateTimer = Math.max(state.celebrateTimer, 2.4);
-      if (type === "laugh") state.encourageTimer = Math.max(state.encourageTimer, 2.2);
+      if (type === "wave") state.waveTimer = Math.max(state.waveTimer, 2.4);
+      if (type === "solution" || type === "clap") state.celebrateTimer = Math.max(state.celebrateTimer, 2.6);
+      if (type === "laugh") state.encourageTimer = Math.max(state.encourageTimer, 2.4);
 
       document.querySelectorAll(".emo-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.emo === type);
@@ -4665,10 +4721,10 @@
 
     function detectEmotionFromText(text) {
       const s = String(text || "").toLowerCase();
-      if (/\b(haha|ha ha|hehe|smile|laugh|funny|joke|joy|मज़ा|हँस|हंस|মুচকি|হাঁহি)\b/i.test(s)) return "laugh";
+      if (/\b(haha|ha ha|hehe|smile|laugh|funny|joke|joy|मज़ा|हँस|हंस)\b/i.test(s)) return "laugh";
       if (/\b(aha|eureka|idea|remember|tip|trick|secret|imagine|विचार|याद|आइडिया)\b/i.test(s)) return "idea";
-      if (/\b(solution|therefore|answer|result|proved|solved|formula|equation|उत्तर|हल|सूत्र|সমাধান)\b/i.test(s)) return "solution";
-      if (/\b(why|how|think|concept|law|theory|quantum|relativity|energy|atom|क्यों|कैसे|সিদ্ধান্ত|কিয়)\b/i.test(s)) return "iq";
+      if (/\b(solution|therefore|answer|result|proved|solved|formula|equation|उत्तर|हल|सूत्र)\b/i.test(s)) return "solution";
+      if (/\b(why|how|think|concept|law|theory|quantum|relativity|energy|atom|क्यों|कैसे)\b/i.test(s)) return "iq";
       return "solution";
     }
 
@@ -4819,7 +4875,26 @@
           }
         }
 
-        // Assamese Einstein Baba continuous animations
+        // Live ticking brass classroom wall clock
+        if (window._wallClockHands) {
+          const now = new Date();
+          const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+          const min = now.getMinutes() + sec / 60;
+          const hr = (now.getHours() % 12) + min / 60;
+          window._wallClockHands.sHand.rotation.z = -sec * (Math.PI / 30);
+          window._wallClockHands.mHand.rotation.z = -min * (Math.PI / 30);
+          window._wallClockHands.hHand.rotation.z = -hr * (Math.PI / 6);
+        }
+
+        // Gentle hanging glowing atom mobile rotation
+        if (window._atomMobile) {
+          window._atomMobile.rotation.y = t * 0.38;
+          window._atomMobile.children.forEach((child, idx) => {
+            if (idx >= 2) child.rotation.z = t * (0.9 + idx * 0.25);
+          });
+        }
+
+        // Einstein Baba continuous animations
         if (babaRoot && torsoPivot && headPivot) {
           const isWiping = Boolean(state.boardWipe && state.boardWipe.active);
           const isWriting = Boolean(state.boardWrite && state.boardWrite.active && state.boardWrite.lines.length > 0 && !isWiping);
@@ -4839,6 +4914,23 @@
           }
           const emo = state.babaEmotion;
 
+          // Random funny Einstein teacher quirks (hair scratch, sneeze wiggle, cheeky wink, happy shimmy!)
+          if (state.quirkTimer > 0) {
+            state.quirkTimer = Math.max(0, state.quirkTimer - dt);
+            if (state.quirkTimer <= 0) state.quirkType = null;
+          } else if (state.screen === "classroom" && !isWiping && !emo) {
+            state.nextQuirkCooldown -= dt;
+            if (state.nextQuirkCooldown <= 0) {
+              const pool = isWriting
+                ? ["wink_nod", "happy_shimmy"]
+                : ["hair_scratch", "sneeze_wiggle", "wink_nod", "happy_shimmy"];
+              state.quirkType = pool[Math.floor(Math.random() * pool.length)];
+              state.quirkTimer = state.quirkType === "sneeze_wiggle" ? 1.4 : 2.1;
+              state.nextQuirkCooldown = 7.5 + Math.random() * 6.5;
+            }
+          }
+          const quirk = state.quirkType;
+
           // Swap chalk stick vs felt duster & shelf eraser
           if (pointerChalkMesh) pointerChalkMesh.visible = !isWiping;
           if (heldDusterMesh) heldDusterMesh.visible = isWiping;
@@ -4854,18 +4946,20 @@
             const p = Math.min(1, state.boardWipe.progress);
             const sweep = getDusterPose(p);
             activeBoardWorld = boardCanvasToWorld(sweep.x, sweep.y);
-            // Align Baba's chalk/duster shoulder right beside the active wipe spot!
             targetRootX = Math.max(-1.68, Math.min(1.75, activeBoardWorld.x + 0.28));
             targetRootZ = -1.76;
             targetRootYaw = Math.PI * 0.86;
           } else if (isWriting) {
             activeBoardWorld = boardCanvasToWorld(state.boardWrite.tipX, state.boardWrite.tipY);
-            // Stand to the right of the chalk arm so written text stays clearly visible on the left!
             targetRootX = Math.max(-1.68, Math.min(1.75, activeBoardWorld.x + 0.28));
             targetRootZ = -1.76;
             targetRootYaw = Math.PI * 0.86;
+          } else if (state.awaitingUnderstand || state.boardFocus) {
+            // Step cleanly aside so 100% of the chalkboard is completely unobstructed!
+            targetRootX = -1.92;
+            targetRootZ = -1.18;
+            targetRootYaw = 0.56;
           } else if (state.isAsking) {
-            // Subtle curious lean while thinking
             targetRootYaw = -0.18;
           }
 
@@ -5101,28 +5195,71 @@
             leftForearmPivot.rotation.x += ((isWiping ? -0.92 : -0.78) - leftForearmPivot.rotation.x) * Math.min(1, dt * 8);
           } else if (emo === "idea") {
             // Finger raised up Eureka pose!
-            rightArmPivot.rotation.set(-0.95, 0, 0.72);
-            rightForearmPivot.rotation.set(-1.35 + Math.sin(t * 6) * 0.06, 0, 0.25);
+            rightArmPivot.rotation.set(-0.98, 0, 0.72);
+            rightForearmPivot.rotation.set(-1.35 + Math.sin(t * 6) * 0.08, 0, 0.25);
             leftArmPivot.rotation.set(-0.25, 0, -0.22);
             leftForearmPivot.rotation.set(-0.62, 0, 0.16);
-          } else if (emo === "iq" || state.isAsking) {
+          } else if (emo === "iq" || emo === "think" || state.isAsking) {
             // Hand touching chin in deep genius thought!
-            rightArmPivot.rotation.set(-0.82, 0, 0.28);
-            rightForearmPivot.rotation.set(-1.58 + Math.sin(t * 2.5) * 0.04, 0, -0.45);
+            rightArmPivot.rotation.set(-0.84, 0, 0.28);
+            rightForearmPivot.rotation.set(-1.60 + Math.sin(t * 2.8) * 0.05, 0, -0.45);
             leftArmPivot.rotation.set(-0.35, 0, -0.28);
             leftForearmPivot.rotation.set(-0.95, 0, 0.35);
           } else if (emo === "laugh") {
-            // Joyful laughing arms!
-            rightArmPivot.rotation.set(-0.48 + Math.sin(t * 14) * 0.12, 0, 0.62);
-            rightForearmPivot.rotation.set(-1.15 + Math.cos(t * 14) * 0.16, 0, -0.25);
-            leftArmPivot.rotation.set(-0.48 + Math.cos(t * 14) * 0.12, 0, -0.62);
-            leftForearmPivot.rotation.set(-1.15 + Math.sin(t * 14) * 0.16, 0, 0.25);
+            // Big joyful belly laugh! Shoulders & arms shaking happily!
+            rightArmPivot.rotation.set(-0.52 + Math.sin(t * 16) * 0.18, 0, 0.68 + Math.cos(t * 16) * 0.12);
+            rightForearmPivot.rotation.set(-1.22 + Math.cos(t * 16) * 0.20, 0, -0.28);
+            leftArmPivot.rotation.set(-0.52 + Math.cos(t * 16) * 0.18, 0, -0.68 - Math.sin(t * 16) * 0.12);
+            leftForearmPivot.rotation.set(-1.22 + Math.sin(t * 16) * 0.20, 0, 0.28);
+          } else if (emo === "clap") {
+            // Rhythmic applause clapping!
+            const clapSwing = Math.sin(t * 14.0);
+            rightArmPivot.rotation.set(-0.88, -0.25, 0.36 + clapSwing * 0.18);
+            rightForearmPivot.rotation.set(-0.78, 0, -0.42 + clapSwing * 0.14);
+            leftArmPivot.rotation.set(-0.88, 0.25, -0.36 - clapSwing * 0.18);
+            leftForearmPivot.rotation.set(-0.78, 0, 0.42 - clapSwing * 0.14);
+          } else if (emo === "wow") {
+            // Mind-blown hands near wild white hair!
+            const bob = Math.sin(t * 10.0) * 0.08;
+            rightArmPivot.rotation.set(-1.28 + bob, 0, 0.92);
+            rightForearmPivot.rotation.set(-1.42, 0, -0.52);
+            leftArmPivot.rotation.set(-1.28 - bob, 0, -0.92);
+            leftForearmPivot.rotation.set(-1.42, 0, 0.52);
           } else if (state.waveTimer > 0 || state.celebrateTimer > 0 || emo === "solution") {
             // Warm joyful wave / celebration!
-            rightArmPivot.rotation.set(-0.58, 0, 1.38 + Math.sin(t * 9.5) * 0.20);
-            rightForearmPivot.rotation.set(-0.35, 0, 0.36 + Math.sin(t * 9.5) * 0.35);
+            rightArmPivot.rotation.set(-0.58, 0, 1.38 + Math.sin(t * 9.5) * 0.22);
+            rightForearmPivot.rotation.set(-0.35, 0, 0.36 + Math.sin(t * 9.5) * 0.36);
             leftArmPivot.rotation.set(emo === "solution" ? -0.58 : -0.28, 0, emo === "solution" ? -1.18 : -0.28);
             leftForearmPivot.rotation.set(-0.45, 0, -0.25);
+          } else if (quirk === "hair_scratch") {
+            // Playfully scratching his wild white Einstein hair!
+            leftArmPivot.rotation.set(-1.35, 0, -0.68);
+            leftForearmPivot.rotation.set(-1.55 + Math.sin(t * 14) * 0.18, 0, 0.42);
+            rightArmPivot.rotation.set(-0.34, 0, 0.26);
+            rightForearmPivot.rotation.set(-0.72, 0, -0.18);
+          } else if (quirk === "sneeze_wiggle") {
+            // Cute chalk-dust sneeze wiggle!
+            const sneez = Math.sin(t * 18);
+            torsoPivot.rotation.x += 0.18 + Math.abs(sneez) * 0.08;
+            headPivot.rotation.x += 0.22 + sneez * 0.12;
+            rightArmPivot.rotation.set(-0.72, 0, 0.55);
+            rightForearmPivot.rotation.set(-1.25, 0, -0.45);
+            leftArmPivot.rotation.set(-0.42, 0, -0.48);
+            leftForearmPivot.rotation.set(-0.88, 0, 0.25);
+          } else if (quirk === "happy_shimmy") {
+            // Proud little teacher shoulder shimmy!
+            const sh = Math.sin(t * 12);
+            torsoPivot.rotation.z = sh * 0.055;
+            rightArmPivot.rotation.set(-0.44 + sh * 0.10, 0, 0.42);
+            rightForearmPivot.rotation.set(-0.84, 0, -0.22);
+            leftArmPivot.rotation.set(-0.44 - sh * 0.10, 0, -0.42);
+            leftForearmPivot.rotation.set(-0.84, 0, 0.22);
+          } else if (state.awaitingUnderstand) {
+            // Friendly open-palm teacher pose inviting "Got it or Explain simpler?"
+            rightArmPivot.rotation.set(-0.52, 0.15, 0.58 + Math.sin(t * 2.5) * 0.06);
+            rightForearmPivot.rotation.set(-0.82, 0, -0.12);
+            leftArmPivot.rotation.set(-0.46, -0.15, -0.48 - Math.sin(t * 2.5) * 0.06);
+            leftForearmPivot.rotation.set(-0.76, 0, 0.12);
           } else if (state.isSpeaking) {
             // Expressive professor explanation gestures
             rightArmPivot.rotation.set(-0.58 + Math.sin(t * 3.4) * 0.16, 0, 0.42 + Math.cos(t * 2.8) * 0.14);
@@ -5130,7 +5267,8 @@
             leftArmPivot.rotation.set(-0.48 + Math.cos(t * 2.9) * 0.15, 0, -0.34 - Math.sin(t * 2.6) * 0.12);
             leftForearmPivot.rotation.set(-0.84 + Math.cos(t * 3.8) * 0.18, 0, 0.22);
           } else {
-            // Calm breathing idle
+            // Calm breathing idle (reset shimmy tilt gently)
+            torsoPivot.rotation.z *= 0.88;
             rightArmPivot.rotation.set(-0.32 + Math.sin(t * 1.1) * 0.03, 0, 0.24);
             rightForearmPivot.rotation.set(-0.68 + Math.sin(t * 1.4) * 0.04, 0, -0.18);
             leftArmPivot.rotation.set(-0.22 - Math.sin(t * 1.1) * 0.03, 0, -0.20);
@@ -5191,7 +5329,7 @@
             }
           }
 
-          // Live chalkboard writing progression + auto page-turn duster wipe when board fills!
+          // Live chalkboard writing progression + interactive Comprehension Check pause!
           if (isWriting) {
             const bw = state.boardWrite;
             const charsPerSec = 32;
@@ -5210,10 +5348,12 @@
                 bw.charIndex = 0;
                 if (bw.visibleCount >= bw.lines.length) {
                   bw.active = false;
-                  // Check if there is another page queued because the board filled up!
-                  if (state.boardPages && state.boardPageIndex + 1 < state.boardPages.length) {
-                    pageHoldTimer = 1.15;
+                  // Pause after writing a page and ask the student if they understood!
+                  if (typeof showUnderstandPrompt === "function") {
+                    const hasMore = Boolean(state.boardPages && state.boardPageIndex + 1 < state.boardPages.length);
+                    showUnderstandPrompt(hasMore);
                   }
+                  updateCameraGoal();
                   updateDockStatus();
                 }
               }
@@ -5602,8 +5742,40 @@
       }
     }
 
+    function showUnderstandPrompt(hasMore = false) {
+      state.awaitingUnderstand = true;
+      const bar = document.getElementById("understand-bar");
+      const promptEl = document.getElementById("ub-prompt");
+      const yesBtn = document.getElementById("btn-ub-yes");
+      if (promptEl) {
+        promptEl.textContent = hasMore
+          ? (state.mode === "hindi" ? "क्या यह भाग समझ आया? आगे बढ़ें? 🤔" : "Did you understand this part? Ready for the next board? 🤔")
+          : (state.mode === "hindi" ? "क्या आपको पूरा विषय समझ आया? 🤔" : "Did you understand that clearly? 🤔");
+      }
+      if (yesBtn) {
+        yesBtn.textContent = hasMore
+          ? (state.mode === "hindi" ? "✅ हाँ, अगला भाग लिखें!" : "✅ Yes, next part!")
+          : (state.mode === "hindi" ? "✅ हाँ, समझ गया!" : "✅ Yes, got it!");
+      }
+      if (bar) {
+        bar.classList.add("show");
+        bar.setAttribute("aria-hidden", "false");
+      }
+      updateCameraGoal();
+    }
+
+    function hideUnderstandPrompt() {
+      state.awaitingUnderstand = false;
+      const bar = document.getElementById("understand-bar");
+      if (bar) {
+        bar.classList.remove("show");
+        bar.setAttribute("aria-hidden", "true");
+      }
+    }
+
     function stopAllBabaActivity(opts = {}) {
       const animateWipe = Boolean(opts && opts.animateWipe);
+      hideUnderstandPrompt();
       const hadBoardText = Boolean(state.boardWrite && state.boardWrite.lines && state.boardWrite.lines.length > 0);
       const wasWiping = Boolean(state.boardWipe && state.boardWipe.active);
       const wasAsking = state.isAsking;
@@ -5804,6 +5976,10 @@
 
     let speechQueueToken = 0;
     function speakText(rawText) {
+      // TTS narration is marked Coming Soon — keep focus on the crisp animated chalkboard!
+      state.isSpeaking = false;
+      updateDockStatus();
+      return;
       if (state.voiceMuted) {
         updateDockStatus();
         return;
@@ -6005,7 +6181,7 @@
       state.micLang = next;
       try { localStorage.setItem("eb_mic_lang", next); } catch {}
       syncRecLangChip();
-      showToast(`Mic language: ${next === "as-IN" ? "Assamese (as-IN)" : next === "hi-IN" ? "Hindi (hi-IN)" : "English (en-IN)"}`);
+      showToast("Voice & Mic are coming soon!");
       if (state.isListening) {
         cancelRecording();
         setTimeout(() => toggleMic(), 180);
@@ -6013,6 +6189,10 @@
     }
 
     function toggleMic() {
+      showToast("🎙 Voice & Mic are coming soon! Type your question in Ask Baba.");
+      setDrawerOpen(true);
+      if (chatInput) setTimeout(() => chatInput.focus(), 160);
+      return;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         showToast("Voice mic isn't supported here. Please type your question in Textbook!");
@@ -6295,6 +6475,7 @@
       if (!question) return;
 
       stopAllBabaActivity();
+      state.lastQuestion = question;
 
       chatInput.value = "";
       pushMessage("user", question);
@@ -6397,7 +6578,7 @@
           <div class="credits-name-hero">Sebabrat Das</div>
           <div class="credits-role-pill">✨ Creator • Einstein Baba 3D Classroom</div>
           <p style="margin:0 auto;max-width:440px;font-size:12.5px;line-height:1.5;color:var(--ink-muted);">
-            Bringing Class 10 General Science to life with an expressive 3D Albert Einstein Baba, live chalkboard writing, natural male English &amp; Hindi speech, and seamless Assamese question understanding.
+            Bringing Class 10 General Science to life with an expressive 3D Albert Einstein Baba, live full-board chalk writing, interactive check-ins, and playful teacher animations.
           </p>
           <div class="credits-cards-grid">
             <div class="credits-mini-card">
@@ -6410,7 +6591,7 @@
             </div>
             <div class="credits-mini-card">
               <strong>🎙 Natural Voice &amp; Mic</strong>
-              Male EN/HI voice tuning, Assamese-aware answers, and Record → Stop → Send mic bar.
+              Voice &amp; TTS narration (Coming Soon!) — crystal-clear chalkboard explanations right now.
             </div>
           </div>
         </div>
@@ -6478,8 +6659,7 @@
         return (
           String(ch.num).includes(q) ||
           ch.en.toLowerCase().includes(q) ||
-          ch.roman.toLowerCase().includes(q) ||
-          ch.as.toLowerCase().includes(q) ||
+          ch.formula.toLowerCase().includes(q) ||
           ch.subject.toLowerCase().includes(q)
         );
       });
@@ -6685,14 +6865,54 @@
 
     btnMic.addEventListener("click", toggleMic);
     btnSpeak.addEventListener("click", () => {
-      if (state.isSpeaking || state.isAsking || (state.boardWrite && state.boardWrite.active) || (state.boardWipe && state.boardWipe.active)) {
+      if (state.isAsking || (state.boardWrite && state.boardWrite.active) || (state.boardWipe && state.boardWipe.active)) {
         stopAllBabaActivity({ animateWipe: true });
-      } else if (state.voiceMuted) {
-        showToast("Voice is muted (write-only mode). Tap Muted to enable voice.");
       } else {
-        speakText(state.lastBabaReply || welcomeMessage());
+        showToast("🎙 Voice & TTS narration are coming soon! Focus on the live chalkboard.");
       }
     });
+
+    const btnBoardFocus = document.getElementById("btn-board-focus");
+    if (btnBoardFocus) {
+      btnBoardFocus.addEventListener("click", () => {
+        state.boardFocus = !state.boardFocus;
+        btnBoardFocus.classList.toggle("active", state.boardFocus);
+        btnBoardFocus.setAttribute("aria-pressed", String(state.boardFocus));
+        const lbl = document.getElementById("board-focus-label");
+        if (lbl) lbl.textContent = state.boardFocus ? "Room View" : "Board View";
+        updateCameraGoal();
+        showToast(state.boardFocus ? "Board View focused — full chalkboard visible!" : "Returned to classroom view.");
+      });
+    }
+
+    const btnUbYes = document.getElementById("btn-ub-yes");
+    if (btnUbYes) {
+      btnUbYes.addEventListener("click", () => {
+        hideUnderstandPrompt();
+        const hasMore = Boolean(state.boardPages && state.boardPageIndex + 1 < state.boardPages.length);
+        if (hasMore) {
+          triggerBabaEmotion("clap", 2.0, false);
+          beginBoardWipe("", false, 0.96, state.boardPages, state.boardPageIndex + 1);
+        } else {
+          triggerBabaEmotion("clap", 2.8, false);
+          showToast(state.mode === "hindi" ? "शाबाश! बहुत बढ़िया!" : "🙌 Bravo! You nailed it!");
+          updateCameraGoal();
+        }
+      });
+    }
+
+    const btnUbNo = document.getElementById("btn-ub-no");
+    if (btnUbNo) {
+      btnUbNo.addEventListener("click", () => {
+        hideUnderstandPrompt();
+        triggerBabaEmotion("idea", 2.8, false);
+        const topic = state.lastQuestion ? `"${state.lastQuestion}"` : "the topic you just explained";
+        const followUp = state.mode === "hindi"
+          ? `मुझे ${topic} अच्छे से समझ नहीं आया। कृपया इसे और भी सरल हिंदी में, एक मजेदार रोजमर्रा के उदाहरण और छोटे-छोटे बिंदुओं में फिर से समझाओ।`
+          : `I didn't fully understand ${topic}. Please explain it again much more simply using a fun everyday analogy and tiny step-by-step points.`;
+        askBaba(followUp);
+      });
+    }
     if (btnMute) {
       btnMute.addEventListener("click", () => {
         state.voiceMuted = !state.voiceMuted;
@@ -6742,8 +6962,9 @@
 
     document.getElementById("btn-notes-read").addEventListener("click", () => {
       const ch = getActiveChapter();
-      const text = state.mode === "hindi" ? ch.en + ". " + ch.formula : ch.summaryRoman ? ch.en + ". " + ch.formula : ch.en;
-      speakText(`${chapterTitle(ch)}. ${text}`);
+      showToast("🎙 Voice & TTS coming soon! Writing chapter summary on the board.");
+      setDrawerOpen(false);
+      startBoardWriting(`Chapter ${ch.num}: ${ch.en}\nKey Formula: ${ch.formula}`);
     });
     document.getElementById("btn-notes-ask").addEventListener("click", () => {
       const ch = getActiveChapter();
