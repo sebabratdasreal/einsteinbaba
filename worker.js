@@ -1,8 +1,14 @@
-const DEFAULT_MODEL = "gemini-4-hydrogen";
-const FALLBACK_MODELS = ["gemini-3.1-flash", "gemini-2.5-flash"];
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash-lite",
+];
 const MAX_QUESTION_LENGTH = 2000;
 const MAX_CHAPTER_LENGTH = 160;
 const REQUEST_TIMEOUT_MS = 28000;
+const PER_MODEL_TIMEOUT_MS = 10000;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -97,13 +103,15 @@ function extractGeminiReply(data) {
 }
 
 function getModelChain(env) {
-  const primary =
+  const configured =
     typeof env?.GEMINI_MODEL === "string" && env.GEMINI_MODEL.trim()
       ? env.GEMINI_MODEL.trim()
-      : DEFAULT_MODEL;
+      : "";
+  // Prefer fast free-tier default first; if user explicitly set a different model, try it first.
+  const ordered = configured ? [configured, DEFAULT_MODEL, ...FALLBACK_MODELS] : [DEFAULT_MODEL, ...FALLBACK_MODELS];
   const seen = new Set();
   const chain = [];
-  for (const candidate of [primary, ...FALLBACK_MODELS]) {
+  for (const candidate of ordered) {
     if (candidate && !seen.has(candidate)) {
       seen.add(candidate);
       chain.push(candidate);
@@ -112,12 +120,71 @@ function getModelChain(env) {
   return chain;
 }
 
+function buildGenerationConfig(model, safeMinimal = false) {
+  const cfg = { maxOutputTokens: 1024 };
+  if (safeMinimal) return cfg;
+
+  if (/^gemini-3\.5-flash-lite/i.test(model)) {
+    cfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
+  } else if (/^(gemini-4|gemini-helium|gemini-3)/i.test(model)) {
+    cfg.thinkingConfig = { thinkingLevel: "LOW" };
+  } else {
+    cfg.temperature = 0.7;
+  }
+  return cfg;
+}
+
 function shouldFallbackForModelError(status, message) {
-  if (status === 404) return true;
-  if (status === 400 || status === 503) {
-    return /not found|unavailable|not supported|does not exist|unknown model|deprecated/i.test(message || "");
+  if (status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504) {
+    return true;
+  }
+  if (status === 400) {
+    return /not found|unavailable|not supported|does not exist|unknown model|deprecated|thinking|quota|overloaded/i.test(
+      message || ""
+    );
   }
   return false;
+}
+
+async function callGeminiOnce(model, apiKey, mode, chapter, userPrompt, timeoutMs, safeMinimal) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const requestPayload = {
+    systemInstruction: {
+      parts: [{ text: buildSystemPrompt(mode, chapter) }],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: userPrompt }],
+      },
+    ],
+    generationConfig: buildGenerationConfig(model, safeMinimal),
+  };
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const upstream = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(requestPayload),
+      signal: controller.signal,
+    });
+    let data = null;
+    try {
+      data = await upstream.json();
+    } catch {
+      data = null;
+    }
+    return { ok: true, upstream, data };
+  } catch (err) {
+    return { ok: false, isTimeout: Boolean(err && err.name === "AbortError") };
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 async function handleAsk(request, env) {
@@ -157,7 +224,7 @@ async function handleAsk(request, env) {
     return jsonResponse(
       {
         error:
-          "GEMINI_API_KEY secret is not configured on this Worker yet. Set it with: npx wrangler secret put GEMINI_API_KEY",
+          "GEMINI_API_KEY secret is not configured on this Worker yet. Set it in Cloudflare Workers Settings → Variables and Secrets (or: npx wrangler secret put GEMINI_API_KEY).",
       },
       500
     );
@@ -175,69 +242,41 @@ async function handleAsk(request, env) {
   for (let i = 0; i < models.length; i++) {
     const model = models[i];
     const remainingMs = deadline - Date.now();
-    if (remainingMs <= 1000) {
+    if (remainingMs <= 1200) {
       return jsonResponse(
         { error: "Einstein Baba is taking a little too long to respond. Please try asking again." },
         504
       );
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const generationConfig = {
-      maxOutputTokens: 2048,
-    };
+    const attemptTimeout = Math.min(remainingMs, PER_MODEL_TIMEOUT_MS);
+    let result = await callGeminiOnce(model, apiKey, mode, chapter, userPrompt, attemptTimeout, false);
 
-    if (/^(gemini-4|gemini-helium)/i.test(model)) {
-      generationConfig.thinkingConfig = { thinkingLevel: "LOW" };
-    } else {
-      generationConfig.temperature = 0.7;
-    }
-
-    const requestPayload = {
-      systemInstruction: {
-        parts: [{ text: buildSystemPrompt(mode, chapter) }],
-      },
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: userPrompt }],
-        },
-      ],
-      generationConfig,
-    };
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), Math.min(remainingMs, REQUEST_TIMEOUT_MS));
-
-    let upstream;
-    try {
-      upstream = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestPayload),
-        signal: controller.signal,
-      });
-    } catch (err) {
-      const isTimeout = err && err.name === "AbortError";
-      lastError = isTimeout
+    // If the model timed out, try the next fallback model instead of hanging until 504 immediately
+    if (!result.ok) {
+      lastError = result.isTimeout
         ? "Einstein Baba is taking a little too long to respond. Please try asking again."
         : "Could not reach the Gemini API service. Please try again in a moment.";
-      lastStatus = isTimeout ? 504 : 502;
-      clearTimeout(timeoutId);
-      if (isTimeout) {
-        return jsonResponse({ error: lastError }, 504);
-      }
+      lastStatus = result.isTimeout ? 504 : 502;
       if (i < models.length - 1) continue;
       return jsonResponse({ error: lastError }, lastStatus);
-    } finally {
-      clearTimeout(timeoutId);
     }
 
-    let data = null;
-    try {
-      data = await upstream.json();
-    } catch {
-      data = null;
+    let { upstream, data } = result;
+
+    // Retry once on same model without thinkingConfig/temperature if Google rejects an unsupported field
+    if (!upstream.ok && upstream.status === 400) {
+      const msg400 = (data && data.error && typeof data.error.message === "string" && data.error.message) || "";
+      if (/thinking|temperature|top_p|top_k|generation_config/i.test(msg400)) {
+        const retryBudget = Math.min(deadline - Date.now(), PER_MODEL_TIMEOUT_MS);
+        if (retryBudget > 1500) {
+          const retry = await callGeminiOnce(model, apiKey, mode, chapter, userPrompt, retryBudget, true);
+          if (retry.ok) {
+            upstream = retry.upstream;
+            data = retry.data;
+          }
+        }
+      }
     }
 
     if (!upstream.ok) {
@@ -247,6 +286,15 @@ async function handleAsk(request, env) {
       const safeMsg = scrubSecret(rawMsg, apiKey).slice(0, 320);
       lastError = safeMsg;
       lastStatus = upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502;
+
+      if (upstream.status === 401 || upstream.status === 403) {
+        return jsonResponse(
+          {
+            error: `API key issue (HTTP ${upstream.status}): ${safeMsg} Check your free Google AI Studio key and GEMINI_API_KEY secret.`,
+          },
+          upstream.status
+        );
+      }
 
       if (i < models.length - 1 && shouldFallbackForModelError(upstream.status, rawMsg)) {
         continue;
@@ -259,6 +307,7 @@ async function handleAsk(request, env) {
       const message = blockReason
         ? `Unable to generate an answer (${blockReason}). Please rephrase your question.`
         : "Einstein Baba returned an empty answer. Please try asking again.";
+      if (i < models.length - 1 && !blockReason) continue;
       return jsonResponse({ error: message }, 502);
     }
 
