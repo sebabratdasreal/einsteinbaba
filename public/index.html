@@ -2808,6 +2808,8 @@
     let leftForearmPivot = null;
     let rightArmPivot = null;
     let rightForearmPivot = null;
+    let leftLegPivot = null;
+    let rightLegPivot = null;
     let mouthGroup = null;
     let upperLip = null;
     let lowerLip = null;
@@ -3294,23 +3296,23 @@
           drawChalkLines(state.boardWrite);
         }
 
-        // Exact pass-by-pass clean wipe trailing strictly behind the moving felt duster pad
+        // Exact pass-by-pass clean wipe trailing strictly behind the moving 3D felt duster pad
         ctx.save();
-        const bandH = 112;
-        const padW = 54;
+        const bandH = 126;
+        const padW = 68;
         for (let r = 0; r <= duster.passIdx; r++) {
-          const bandCenterY = r === duster.passIdx ? duster.y : (148 + r * 102);
+          const bandCenterY = r === duster.passIdx ? duster.y : (165 + r * 110);
           const bandTop = Math.max(82, bandCenterY - bandH * 0.56);
-          const bandBot = Math.min(h - 48, bandCenterY + bandH * 0.56);
+          const bandBot = Math.min(h - 46, bandCenterY + bandH * 0.56);
           const actualH = Math.max(0, bandBot - bandTop);
           if (r < duster.passIdx) {
             // Previously completed pass — clean slate
             ctx.fillStyle = "rgba(24, 56, 44, 0.985)";
             ctx.fillRect(30, bandTop, w - 60, actualH);
           } else {
-            // Active pass — erase strictly behind the duster in its sweep direction!
+            // Active pass — erase strictly behind the 3D duster in its sweep direction!
             if (duster.dir >= 0) {
-              const edgeX = Math.max(30, Math.min(w - 30, duster.x + padW * 0.2));
+              const edgeX = Math.max(30, Math.min(w - 30, duster.x + padW * 0.25));
               const grad = ctx.createLinearGradient(edgeX - 42, 0, edgeX + 12, 0);
               grad.addColorStop(0, "rgba(24, 56, 44, 0.985)");
               grad.addColorStop(0.75, "rgba(24, 56, 44, 0.90)");
@@ -3318,7 +3320,7 @@
               ctx.fillStyle = grad;
               ctx.fillRect(30, bandTop, Math.max(0, edgeX + 12 - 30), actualH);
             } else {
-              const edgeX = Math.max(30, Math.min(w - 30, duster.x - padW * 0.2));
+              const edgeX = Math.max(30, Math.min(w - 30, duster.x - padW * 0.25));
               const grad = ctx.createLinearGradient(edgeX + 42, 0, edgeX - 12, 0);
               grad.addColorStop(0, "rgba(24, 56, 44, 0.985)");
               grad.addColorStop(0.75, "rgba(24, 56, 44, 0.90)");
@@ -3334,7 +3336,7 @@
           ctx.fillRect(30, 84, w - 60, h - 134);
         }
 
-        // Soft chalk-smudge trail behind the duster
+        // Soft chalk-smudge trail behind the 3D duster
         ctx.fillStyle = "rgba(248, 246, 232, 0.16)";
         for (const puff of wp.dustPuffs) {
           if (puff.alpha <= 0.01) continue;
@@ -3345,39 +3347,24 @@
         }
         ctx.globalAlpha = 1;
 
-        // Animated wooden-backed felt duster
+        // Subtle felt contact dust halo directly under Baba's 3D held duster
         ctx.save();
         ctx.translate(duster.x, duster.y);
-        ctx.rotate(Math.sin(p * Math.PI * 4) * 0.14);
-        // Dust-halo
-        const halo = ctx.createRadialGradient(0, 6, 8, 0, 6, 68);
-        halo.addColorStop(0, "rgba(255, 252, 238, 0.38)");
+        const halo = ctx.createRadialGradient(0, 0, 6, 0, 0, 56);
+        halo.addColorStop(0, "rgba(255, 252, 238, 0.34)");
+        halo.addColorStop(0.55, "rgba(244, 240, 224, 0.14)");
         halo.addColorStop(1, "rgba(255, 252, 238, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(0, 6, 68, 0, Math.PI * 2);
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
         ctx.fill();
-        // Felt pad
-        ctx.fillStyle = "#ece6d6";
-        ctx.fillRect(-46, 2, 92, 16);
-        ctx.fillStyle = "#d5cbb5";
-        ctx.fillRect(-46, 12, 92, 6);
-        // Wooden handle block
-        ctx.fillStyle = "#7a4a2a";
-        ctx.fillRect(-48, -16, 96, 20);
-        ctx.strokeStyle = "#4d2d18";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-48, -16, 96, 20);
-        // Specular highlight
-        ctx.fillStyle = "rgba(255, 224, 180, 0.28)";
-        ctx.fillRect(-42, -13, 84, 5);
         ctx.restore();
 
         // Status tag on board while wiping
         ctx.fillStyle = "rgba(255, 224, 130, 0.85)";
         ctx.font = "600 12px 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(state.mode === "hindi" ? "🧽 बोर्ड साफ़ हो रहा है..." : "🧽 WIPING BOARD...", 48, 96);
+        ctx.fillText(state.mode === "hindi" ? "🧽 बोर्ड साफ़ हो रहा है..." : "🧽 WIPING BOARD...", 48, 98);
         ctx.restore();
       }
 
@@ -3436,6 +3423,7 @@
     function createBaba() {
       babaRoot = new THREE.Group();
       babaRoot.position.set(0, 0, -0.22);
+      babaRoot.scale.setScalar(1.10);
 
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99c72, roughness: 0.66, metalness: 0.02 });
       const cheekMat = new THREE.MeshStandardMaterial({ color: 0xd9736a, roughness: 0.78, transparent: true, opacity: 0.36 });
@@ -3454,17 +3442,23 @@
         side: THREE.DoubleSide
       });
 
-      // Legs & Shoes (grounded at y = 0)
-      [-0.12, 0.12].forEach((lx) => {
+      // Articulated Legs & Shoes (grounded firmly at y = 0 with hip pivots for natural walking)
+      [-0.12, 0.12].forEach((lx, idx) => {
+        const legPivot = new THREE.Group();
+        legPivot.position.set(lx, 0.80, 0);
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.74, 14), pantMat);
-        leg.position.set(lx, 0.44, 0);
+        leg.position.set(0, -0.36, 0);
         leg.castShadow = true;
-        babaRoot.add(leg);
+        legPivot.add(leg);
 
         const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.24), shoeMat);
-        shoe.position.set(lx, 0.045, 0.05);
+        shoe.position.set(0, -0.755, 0.05);
         shoe.castShadow = true;
-        babaRoot.add(shoe);
+        legPivot.add(shoe);
+
+        babaRoot.add(legPivot);
+        if (idx === 0) leftLegPivot = legPivot;
+        else rightLegPivot = legPivot;
       });
 
       // Torso pivot (breathes warmly)
@@ -3801,86 +3795,87 @@
       leftArmPivot.position.set(-0.285, 0.505, 0.0);
       torsoPivot.add(leftArmPivot);
 
-      const lUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.28, 12), coatMat);
-      lUpper.position.set(0, -0.14, 0);
+      const lUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.33, 12), coatMat);
+      lUpper.position.set(0, -0.165, 0);
       lUpper.castShadow = true;
       leftArmPivot.add(lUpper);
 
       leftForearmPivot = new THREE.Group();
-      leftForearmPivot.position.set(0, -0.28, 0);
+      leftForearmPivot.position.set(0, -0.33, 0);
       leftArmPivot.add(leftForearmPivot);
 
       const lElbow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), coatMat);
       leftForearmPivot.add(lElbow);
 
-      const lFore = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.044, 0.24, 12), coatMat);
-      lFore.position.set(0, -0.12, 0);
+      const lFore = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.044, 0.29, 12), coatMat);
+      lFore.position.set(0, -0.145, 0);
       lFore.castShadow = true;
       leftForearmPivot.add(lFore);
 
       const lCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.032, 12), shirtMat);
-      lCuff.position.set(0, -0.24, 0);
+      lCuff.position.set(0, -0.29, 0);
       leftForearmPivot.add(lCuff);
 
       const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), skinMat);
-      lHand.position.set(0, -0.285, 0.008);
+      lHand.position.set(0, -0.335, 0.008);
       lHand.scale.set(0.92, 1.15, 0.65);
       leftForearmPivot.add(lHand);
 
       const lThumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.032, 5, 8), skinMat);
-      lThumb.position.set(0.04, -0.27, 0.018);
+      lThumb.position.set(0.04, -0.32, 0.018);
       lThumb.rotation.z = -0.6;
       leftForearmPivot.add(lThumb);
 
-      // Articulated Right Arm (holds chalk pointer!)
+      // Articulated Right Arm (holds chalk pointer / felt duster aligned to exact IK tip!)
       rightArmPivot = new THREE.Group();
       rightArmPivot.position.set(0.285, 0.505, 0.0);
       torsoPivot.add(rightArmPivot);
 
-      const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.28, 12), coatMat);
-      rUpper.position.set(0, -0.14, 0);
+      const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.33, 12), coatMat);
+      rUpper.position.set(0, -0.165, 0);
       rUpper.castShadow = true;
       rightArmPivot.add(rUpper);
 
       rightForearmPivot = new THREE.Group();
-      rightForearmPivot.position.set(0, -0.28, 0);
+      rightForearmPivot.position.set(0, -0.33, 0);
       rightArmPivot.add(rightForearmPivot);
 
       const rElbow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), coatMat);
       rightForearmPivot.add(rElbow);
 
-      const rFore = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.044, 0.24, 12), coatMat);
-      rFore.position.set(0, -0.12, 0);
+      const rFore = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.044, 0.29, 12), coatMat);
+      rFore.position.set(0, -0.145, 0);
       rFore.castShadow = true;
       rightForearmPivot.add(rFore);
 
       const rCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.032, 12), shirtMat);
-      rCuff.position.set(0, -0.24, 0);
+      rCuff.position.set(0, -0.29, 0);
       rightForearmPivot.add(rCuff);
 
       const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), skinMat);
-      rHand.position.set(0, -0.285, 0.008);
+      rHand.position.set(0, -0.335, 0.008);
       rHand.scale.set(0.92, 1.15, 0.65);
       rightForearmPivot.add(rHand);
 
       pointerChalkMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.010, 0.010, 0.145, 10),
-        new THREE.MeshStandardMaterial({ color: 0xfffdf5, emissive: 0xfff1c4, emissiveIntensity: 0.35, roughness: 0.8 })
+        new THREE.CylinderGeometry(0.011, 0.010, 0.14, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfffdf5, emissive: 0xfff1c4, emissiveIntensity: 0.4, roughness: 0.8 })
       );
-      pointerChalkMesh.position.set(0.012, -0.325, 0.068);
-      pointerChalkMesh.rotation.x = Math.PI * 0.42;
+      // Aligned along the forearm reach axis so IK target meets the exact chalk tip!
+      pointerChalkMesh.position.set(0.008, -0.39, 0.022);
+      pointerChalkMesh.rotation.x = 0.24;
       rightForearmPivot.add(pointerChalkMesh);
 
       // 3D Wooden Felt Duster held in Baba's right hand while erasing!
       heldDusterMesh = new THREE.Group();
-      heldDusterMesh.position.set(0.01, -0.305, 0.065);
-      heldDusterMesh.rotation.set(Math.PI * 0.48, 0, 0);
+      heldDusterMesh.position.set(0.006, -0.38, 0.024);
+      heldDusterMesh.rotation.set(Math.PI * 0.5, 0, 0);
       const dusterWood = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.042, 0.068),
+        new THREE.BoxGeometry(0.20, 0.044, 0.078),
         new THREE.MeshStandardMaterial({ color: 0x7c4926, roughness: 0.65 })
       );
       const dusterFelt = new THREE.Mesh(
-        new THREE.BoxGeometry(0.178, 0.032, 0.066),
+        new THREE.BoxGeometry(0.198, 0.034, 0.076),
         new THREE.MeshStandardMaterial({ color: 0xeae2cf, roughness: 0.96 })
       );
       dusterFelt.position.set(0, 0.034, 0);
@@ -4211,9 +4206,9 @@
       updateChalkboardTexture();
 
       const boardGroup = new THREE.Group();
-      boardGroup.position.set(0, 2.02, -2.12);
+      boardGroup.position.set(0, 1.78, -2.12);
       boardPlaneMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.1, 2.05),
+        new THREE.PlaneGeometry(4.1, 1.78),
         new THREE.MeshStandardMaterial({
           map: boardTex,
           emissive: 0x265946,
@@ -4227,10 +4222,10 @@
 
       // Chalkboard teak frame
       const frameTop = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.10, 0.10), woodMat);
-      frameTop.position.set(0, 1.06, 0.02);
+      frameTop.position.set(0, 0.94, 0.02);
       const frameBot = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.10, 0.18), woodMat);
-      frameBot.position.set(0, -1.06, 0.06);
-      const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.22, 0.10), woodMat);
+      frameBot.position.set(0, -0.94, 0.06);
+      const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.98, 0.10), woodMat);
       frameL.position.set(-2.09, 0, 0.02);
       const frameR = frameL.clone(); frameR.position.x = 2.09;
       boardGroup.add(frameTop, frameBot, frameL, frameR);
@@ -4242,11 +4237,11 @@
           new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 })
         );
         stick.rotation.z = Math.PI / 2;
-        stick.position.set(cx, -0.995, 0.11);
+        stick.position.set(cx, -0.875, 0.11);
         boardGroup.add(stick);
       });
       shelfEraserMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.048, 0.065), darkWoodMat);
-      shelfEraserMesh.position.set(0.68, -0.985, 0.11);
+      shelfEraserMesh.position.set(0.68, -0.865, 0.11);
       boardGroup.add(shelfEraserMesh);
 
       scene.add(boardGroup);
@@ -4614,10 +4609,10 @@
     const clock = new THREE.Clock();
 
     function boardCanvasToWorld(cx, cy) {
-      // Matches boardGroup at (0, 2.02, -2.12), PlaneGeometry(4.1, 2.05), canvas 1024x512
+      // Matches boardGroup at (0, 1.78, -2.12), PlaneGeometry(4.1, 1.78), canvas 1024x512
       const wx = -2.05 + (Math.max(0, Math.min(1024, cx)) / 1024) * 4.1;
-      const wy = 3.045 - (Math.max(0, Math.min(512, cy)) / 512) * 2.05;
-      return { x: wx, y: wy, z: -2.09 };
+      const wy = 2.67 - (Math.max(0, Math.min(512, cy)) / 512) * 1.78;
+      return { x: wx, y: wy, z: -2.10 };
     }
 
     let dustSpawnIdx = 0;
@@ -4698,10 +4693,10 @@
       // Ensure parent matrix reflects Baba's current walk/turn stance
       babaRoot.updateMatrixWorld(true);
 
-      const L1 = 0.28; // upper arm length (matches rUpper)
-      const L2 = 0.34; // forearm + hand + chalk/duster tip length
-      const maxReach = L1 + L2 - 0.015;
-      const minReach = 0.14;
+      const L1 = 0.33; // upper arm length (matches rUpper)
+      const L2 = 0.42; // forearm + hand + chalk/duster tip length
+      const maxReach = L1 + L2 - 0.01;
+      const minReach = 0.16;
 
       // Convert desired world-space board point into torsoPivot local space
       _ikTargetLocal.copy(worldTarget);
@@ -4713,8 +4708,8 @@
       _ikDir.copy(_ikDelta).divideScalar(dist);
       dist = Math.max(minReach, Math.min(maxReach, dist));
 
-      // Natural human teacher elbow pole: slightly downward and outward to right
-      _ikPole.set(0.55, -0.82, -0.18).normalize();
+      // Natural human teacher elbow pole: outward to right, downward, slightly behind
+      _ikPole.set(0.62, -0.74, -0.26).normalize();
       _ikPlaneNormal.crossVectors(_ikDir, _ikPole);
       if (_ikPlaneNormal.lengthSq() < 1e-5) {
         _ikPlaneNormal.set(1, 0, 0);
@@ -4852,7 +4847,6 @@
           // Compute board target in 3D world space when writing or wiping
           let activeBoardWorld = null;
           let targetRootX = 0;
-          let targetRootY = 0;
           let targetRootZ = -0.22;
           let targetRootYaw = 0;
 
@@ -4860,45 +4854,57 @@
             const p = Math.min(1, state.boardWipe.progress);
             const sweep = getDusterPose(p);
             activeBoardWorld = boardCanvasToWorld(sweep.x, sweep.y);
-            targetRootX = Math.max(-1.72, Math.min(1.50, activeBoardWorld.x - 0.14));
-            targetRootZ = -1.72;
-            // Gentle teacher reach when wiping upper rows so felt pad touches squarely
-            targetRootY = Math.max(0, Math.min(0.46, activeBoardWorld.y - 1.66));
-            // 3/4 teacher stance facing the board with right shoulder pushed forward toward the slate
-            targetRootYaw = Math.PI * 0.80;
+            // Align Baba's chalk/duster shoulder right beside the active wipe spot!
+            targetRootX = Math.max(-1.68, Math.min(1.75, activeBoardWorld.x + 0.28));
+            targetRootZ = -1.76;
+            targetRootYaw = Math.PI * 0.86;
           } else if (isWriting) {
             activeBoardWorld = boardCanvasToWorld(state.boardWrite.tipX, state.boardWrite.tipY);
-            targetRootX = Math.max(-1.72, Math.min(1.50, activeBoardWorld.x - 0.16));
-            targetRootZ = -1.72;
-            // Subtle natural reach lift for higher lines so chalk tip meets the exact text!
-            targetRootY = Math.max(0, Math.min(0.54, activeBoardWorld.y - 1.64));
-            targetRootYaw = Math.PI * 0.78;
+            // Stand to the right of the chalk arm so written text stays clearly visible on the left!
+            targetRootX = Math.max(-1.68, Math.min(1.75, activeBoardWorld.x + 0.28));
+            targetRootZ = -1.76;
+            targetRootYaw = Math.PI * 0.86;
           } else if (state.isAsking) {
             // Subtle curious lean while thinking
             targetRootYaw = -0.18;
           }
 
-          // Smoothly walk, rise slightly to reach high lines, & rotate Baba between student and board!
-          const walkBlend = Math.min(1, dt * (atBoard ? 6.2 : 3.4));
+          // Smoothly walk & rotate Baba between student-facing and board-facing teacher poses!
+          // Feet stay firmly grounded at y = 0 (never flying!).
+          const prevX = babaRoot.position.x;
+          const prevZ = babaRoot.position.z;
+          const walkBlend = Math.min(1, dt * (atBoard ? 7.2 : 3.8));
           babaRoot.position.x += (targetRootX - babaRoot.position.x) * walkBlend;
-          babaRoot.position.y += (targetRootY - babaRoot.position.y) * Math.min(1, dt * 5.2);
+          babaRoot.position.y = 0;
           babaRoot.position.z += (targetRootZ - babaRoot.position.z) * walkBlend;
-          babaRoot.rotation.y += (targetRootYaw - babaRoot.rotation.y) * Math.min(1, dt * 5.6);
+          babaRoot.rotation.y += (targetRootYaw - babaRoot.rotation.y) * Math.min(1, dt * 6.5);
 
-          // Breathing + cheerful bounce when laughing/celebrating
+          // Natural human walking leg swing driven by actual horizontal movement speed
+          const moveSpeed = Math.hypot(babaRoot.position.x - prevX, babaRoot.position.z - prevZ) / Math.max(dt, 0.001);
+          if (leftLegPivot && rightLegPivot) {
+            const strideAmp = Math.min(0.42, moveSpeed * 0.26);
+            const stride = Math.sin(t * 11.5) * strideAmp;
+            leftLegPivot.rotation.x += (stride - leftLegPivot.rotation.x) * Math.min(1, dt * 12);
+            rightLegPivot.rotation.x += (-stride - rightLegPivot.rotation.x) * Math.min(1, dt * 12);
+          }
+
+          // Breathing + cheerful bounce + subtle human teacher reach stretch for high lines
           const breath = Math.sin(t * 1.9);
           let torsoBounce = breath * 0.008;
           let torsoPitch = 0;
+          let reachStretch = 0;
           if (emo === "laugh") {
             torsoBounce += Math.abs(Math.sin(t * 14.5)) * 0.032;
             torsoPitch = -0.08 + Math.sin(t * 14.5) * 0.05;
           } else if (emo === "solution") {
             torsoBounce += Math.abs(Math.sin(t * 8.0)) * 0.018;
           } else if (atBoard && activeBoardWorld) {
-            torsoPitch = 0.06;
+            torsoPitch = 0.08;
+            // Very subtle upper-body upward stretch (feet remain grounded at y = 0!)
+            reachStretch = Math.max(0, Math.min(0.032, (activeBoardWorld.y - 1.95) * 0.12));
           }
-          torsoPivot.scale.y = 1 + breath * 0.014;
-          torsoPivot.position.y = 0.82 + torsoBounce;
+          torsoPivot.scale.y = 1 + breath * 0.014 + reachStretch * 0.65;
+          torsoPivot.position.y = 0.82 + torsoBounce + reachStretch;
           torsoPivot.rotation.x += (torsoPitch - torsoPivot.rotation.x) * Math.min(1, dt * 8);
 
           // Gamusa flowing breeze / flying cloth wave animation (strictly clear of coat!)
@@ -5069,30 +5075,30 @@
           }
 
           // Hand & arm teaching gestures
-          const blend = Math.min(1, dt * 11.5);
+          const blend = Math.min(1, dt * 13.5);
           if (atBoard && activeBoardWorld) {
             // Exact 2-bone IK target on the board surface with realistic teacher micro-motion!
             shoulderWorld.set(activeBoardWorld.x, activeBoardWorld.y, activeBoardWorld.z);
             if (isWriting) {
-              // Subtle cursive figure-8 chalk writing stroke so hand looks genuinely alive!
-              shoulderWorld.x += Math.sin(t * 28.0) * 0.014;
-              shoulderWorld.y += Math.sin(t * 56.0) * 0.012 + Math.cos(t * 19.0) * 0.008;
-              shoulderWorld.z += 0.018;
+              // Live cursive figure-8 chalk writing stroke synced to letter progression
+              shoulderWorld.x += Math.sin(t * 26.0) * 0.016;
+              shoulderWorld.y += Math.sin(t * 52.0) * 0.014 + Math.cos(t * 17.0) * 0.008;
+              shoulderWorld.z += 0.012;
             } else if (isWiping) {
-              // Press felt duster flat against slate with rhythmic scrubbing wobble
-              shoulderWorld.x += Math.sin(t * 18.0) * 0.022;
-              shoulderWorld.y += Math.cos(t * 24.0) * 0.018;
-              shoulderWorld.z += 0.015;
+              // Press felt duster squarely against slate with rhythmic scrubbing wobble
+              shoulderWorld.x += Math.sin(t * 20.0) * 0.025;
+              shoulderWorld.y += Math.cos(t * 26.0) * 0.016;
+              shoulderWorld.z += 0.016;
               if (heldDusterMesh) {
-                heldDusterMesh.rotation.set(Math.PI * 0.48, Math.sin(t * 18.0) * 0.14, 0);
+                heldDusterMesh.rotation.set(Math.PI * 0.5, Math.sin(t * 20.0) * 0.16, 0);
               }
             }
             solveRightArmToWorld(shoulderWorld, blend);
 
             // Left hand provides natural human teacher counterbalance while writing/wiping
-            leftArmPivot.rotation.x += ((isWiping ? -0.34 : -0.24) - leftArmPivot.rotation.x) * Math.min(1, dt * 8);
-            leftArmPivot.rotation.z += ((isWiping ? -0.32 : -0.22) - leftArmPivot.rotation.z) * Math.min(1, dt * 8);
-            leftForearmPivot.rotation.x += ((isWiping ? -0.96 : -0.82) - leftForearmPivot.rotation.x) * Math.min(1, dt * 8);
+            leftArmPivot.rotation.x += ((isWiping ? -0.34 : -0.22) - leftArmPivot.rotation.x) * Math.min(1, dt * 8);
+            leftArmPivot.rotation.z += ((isWiping ? -0.30 : -0.20) - leftArmPivot.rotation.z) * Math.min(1, dt * 8);
+            leftForearmPivot.rotation.x += ((isWiping ? -0.92 : -0.78) - leftForearmPivot.rotation.x) * Math.min(1, dt * 8);
           } else if (emo === "idea") {
             // Finger raised up Eureka pose!
             rightArmPivot.rotation.set(-0.95, 0, 0.72);
@@ -5348,13 +5354,13 @@
     let recognition = null;
 
     const BOARD_SAFE_X = 48;
-    const BOARD_SAFE_Y = 112;
-    const BOARD_LINE_HEIGHT = 24;
-    const BOARD_MAX_WIDTH = 928;
-    const BOARD_MAX_LINES = 24;
+    const BOARD_SAFE_Y = 128;
+    const BOARD_LINE_HEIGHT = 26;
+    const BOARD_MAX_WIDTH = 926;
+    const BOARD_MAX_LINES = 16;
 
     function getDusterPose(progress) {
-      // Smooth 3-pass horizontal zig-zag sweep covering the full usable slate area
+      // Smooth 3-pass horizontal zig-zag sweep matching the exact written text bands
       const p = Math.max(0, Math.min(1, progress));
       const passes = 3;
       const scaled = p * passes;
@@ -5366,7 +5372,7 @@
       const x = dir > 0
         ? xStart + (xEnd - xStart) * eased
         : xEnd - (xEnd - xStart) * eased;
-      const y = 148 + passIdx * 102 + Math.sin(eased * Math.PI * 2) * 5;
+      const y = 165 + passIdx * 110 + Math.sin(eased * Math.PI * 2) * 6;
       return { x, y, passIdx, local, eased, dir };
     }
 
@@ -5381,20 +5387,11 @@
     }
 
     function buildBoardSlots(fontSize) {
-      const lineH = Math.round(fontSize * 1.38);
+      const lineH = Math.round(fontSize * 1.42);
       const slots = [];
-      // Zone A: Full-width upper slate banner above Baba's head & book
-      for (let y = 110; y <= 184; y += lineH) {
+      // Clean full-width teacher chalkboard lines right inside grounded Baba's reach (y=128..446)
+      for (let y = 128; y <= 446; y += lineH) {
         slots.push({ x: 48, y, maxW: 926, fontSize, lineH });
-      }
-      // Zone B: Full-height left column (always clear of Baba, book, and open drawer)
-      const colStartY = Math.max(198, slots.length ? slots[slots.length - 1].y + lineH + 10 : 198);
-      for (let y = colStartY; y <= 452; y += lineH) {
-        slots.push({ x: 48, y, maxW: 356, fontSize, lineH });
-      }
-      // Zone C: Upper-right column clear of Baba & floating textbook
-      for (let y = colStartY; y <= 338; y += lineH) {
-        slots.push({ x: 616, y, maxW: 358, fontSize, lineH });
       }
       return slots;
     }
