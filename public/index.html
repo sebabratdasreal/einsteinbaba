@@ -3556,34 +3556,49 @@
 
       const buildGamusaEnd = (side) => {
         const pivot = new THREE.Group();
-        pivot.position.set(side * 0.155, 0.57, 0.125);
-        // Contoured strip curving smoothly down front of chest
-        const stripGeo = new THREE.PlaneGeometry(0.118, 0.54, 4, 14);
+        // Anchored high on shoulder/collar, forward of coat lapels so cloth never clips chest
+        pivot.position.set(side * 0.152, 0.578, 0.172);
+
+        // Contoured strip curving gracefully OUTWARD over chest, coat, and flared skirt
+        const stripGeo = new THREE.PlaneGeometry(0.118, 0.52, 6, 18);
         const pos = stripGeo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-          const y = pos.getY(i); // +0.27 top to -0.27 bottom
-          const t = (0.27 - y) / 0.54; // 0 top, 1 bottom
-          const bulgeZ = Math.sin(t * Math.PI * 0.82) * 0.092 + t * 0.015;
-          const flareX = Math.sin(t * Math.PI) * side * 0.012;
+          const y = pos.getY(i); // +0.26 top to -0.26 bottom
+          const t = (0.26 - y) / 0.52; // 0 top, 1 bottom
+          // Smooth drape clearance: always strictly in front of torso (0.19) & skirt (0.217)
+          const bulgeZ = 0.036 + Math.sin(t * Math.PI * 0.65) * 0.052 + t * 0.048;
+          const flareX = t * side * 0.022 + Math.sin(t * Math.PI) * side * 0.012;
           pos.setZ(i, bulgeZ);
           pos.setX(i, pos.getX(i) + flareX);
         }
         stripGeo.computeVertexNormals();
+        const basePos = new Float32Array(pos.array);
+
         const strip = new THREE.Mesh(stripGeo, gamusaMat);
-        strip.position.set(0, -0.25, 0.01);
-        strip.rotation.y = side * 0.14;
+        strip.position.set(0, -0.26, 0.0);
+        strip.rotation.y = side * 0.08;
         strip.castShadow = true;
         pivot.add(strip);
 
-        // Delicate white/red fringes at tip
+        // Tassel group anchored at the flowing bottom tip so fringes ride with the cloth!
+        const tasselGroup = new THREE.Group();
+        tasselGroup.position.set(side * 0.022, -0.52, 0.125);
         for (let f = -2; f <= 2; f++) {
           const tassel = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.005, 0.004, 0.055, 5),
+            new THREE.CylinderGeometry(0.005, 0.004, 0.062, 5),
             f % 2 === 0 ? gamusaMat : new THREE.MeshStandardMaterial({ color: 0xb81d24, roughness: 0.9 })
           );
-          tassel.position.set(f * 0.022 + side * 0.008, -0.545, 0.068);
-          pivot.add(tassel);
+          tassel.position.set(f * 0.022, -0.028, 0);
+          tasselGroup.add(tassel);
         }
+        pivot.add(tasselGroup);
+
+        pivot.userData = {
+          side,
+          stripGeo,
+          basePos,
+          tasselGroup
+        };
         return pivot;
       };
 
@@ -4886,12 +4901,42 @@
           torsoPivot.position.y = 0.82 + torsoBounce;
           torsoPivot.rotation.x += (torsoPitch - torsoPivot.rotation.x) * Math.min(1, dt * 8);
 
-          // Gamusa gentle sway
+          // Gamusa flowing breeze / flying cloth wave animation (strictly clear of coat!)
           if (gamusaLeft && gamusaRight) {
-            gamusaLeft.rotation.x = 0.03 + breath * 0.018 + (emo === "laugh" ? Math.sin(t * 14) * 0.05 : 0);
-            gamusaRight.rotation.x = 0.03 - breath * 0.015 + (emo === "laugh" ? Math.cos(t * 14) * 0.05 : 0);
-            gamusaLeft.rotation.z = -0.02 + Math.sin(t * 1.5) * 0.012;
-            gamusaRight.rotation.z = 0.02 - Math.sin(t * 1.5) * 0.012;
+            const energy = (emo === "laugh" || emo === "solution" || atBoard) ? 1.85 : 1.0;
+            [gamusaLeft, gamusaRight].forEach((gm, idx) => {
+              const ud = gm.userData;
+              const side = ud && ud.side ? ud.side : (idx === 0 ? -1 : 1);
+              const phase = idx * 1.15;
+              // Negative rotation.x lifts cloth FORWARD away from coat (never into body!)
+              gm.rotation.x = -0.055 - Math.abs(Math.sin(t * 1.3 + phase)) * 0.032 * energy;
+              gm.rotation.z = side * (0.04 + Math.sin(t * 1.7 + phase) * 0.025 * energy);
+
+              if (ud && ud.stripGeo && ud.basePos) {
+                const pos = ud.stripGeo.attributes.position;
+                const base = ud.basePos;
+                for (let i = 0; i < pos.count; i++) {
+                  const bx = base[i * 3];
+                  const by = base[i * 3 + 1];
+                  const bz = base[i * 3 + 2];
+                  const u = (0.26 - by) / 0.52; // 0 shoulder, 1 flying tip
+                  const weight = u * u; // anchored neatly at shoulder, flowing freely below
+                  const waveZ = (Math.sin(t * 3.1 - u * 4.4 + phase) * 0.022 + 0.012) * weight * energy;
+                  const waveX = Math.cos(t * 2.2 - u * 3.5 + phase) * 0.018 * weight * energy;
+                  // Clamp strictly forward so cloth NEVER intersects coat/skirt
+                  pos.setXYZ(i, bx + waveX, by, Math.max(bz, bz + waveZ));
+                }
+                pos.needsUpdate = true;
+
+                if (ud.tasselGroup) {
+                  const tipWaveZ = Math.max(0, (Math.sin(t * 3.1 - 4.4 + phase) * 0.022 + 0.012) * energy);
+                  const tipWaveX = Math.cos(t * 2.2 - 3.5 + phase) * 0.018 * energy;
+                  ud.tasselGroup.position.set(side * 0.022 + tipWaveX, -0.52, 0.136 + tipWaveZ);
+                  ud.tasselGroup.rotation.x = -0.14 - Math.abs(Math.sin(t * 3.1 + phase)) * 0.10 * energy;
+                  ud.tasselGroup.rotation.z = tipWaveX * 3.2;
+                }
+              }
+            });
           }
 
           // Head nodding / tilt / watching exact chalk spot on board
