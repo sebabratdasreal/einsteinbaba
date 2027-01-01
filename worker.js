@@ -44,42 +44,63 @@ function scrubSecret(text, secret) {
 }
 
 function normalizeMode(rawMode) {
-  return rawMode === "hindi" ? "hindi" : "english";
+  return rawMode === "english" ? "english" : "assamese";
 }
 
-function buildSystemPrompt(mode = "english", chapter = "") {
+function normalizeAssameseScript(text) {
+  if (typeof text !== "string") return "";
+  // Safety net: convert stray Bengali 'র' (U+09B0) to proper Assamese 'ৰ' (U+09F0)
+  return text.replace(/\u09B0/g, "\u09F0");
+}
+
+function localizeWorkerError(mode, asMsg, enMsg) {
+  return normalizeMode(mode) === "assamese" ? asMsg : enMsg;
+}
+
+function buildSystemPrompt(mode = "assamese", chapter = "", intent = "") {
   const activeMode = normalizeMode(mode);
   const chapterLine = chapter
     ? `Active Class 10 Science Chapter: "${chapter}". Connect your explanation clearly to this chapter when relevant.`
-    : "Curriculum: Class 10 General Science (Chapters 1–16: Physics, Chemistry, Biology, Environment).";
+    : "Curriculum: SEBA / ASSEB Class 10 General Science (Chapters 1–16: Physics, Chemistry, Biology, Environment) plus fascinating cosmic & scientific mysteries.";
+
+  const intentHint =
+    intent === "mystery"
+      ? "Focus on the scientific mystery behind the question: explain what we know, why it feels magical, and what scientists are still exploring."
+      : intent === "simpler"
+      ? "The student did not understand the previous explanation. Switch to a brand-new everyday analogy, break it into tiny numbered steps, and avoid repeating jargon."
+      : "Explain clearly with a relatable everyday example, key formula/SI units if relevant, and one memorable takeaway.";
 
   const languageRules =
-    activeMode === "hindi"
+    activeMode === "assamese"
       ? [
-          "LANGUAGE MODE: hindi (Hindi / हिंदी).",
-          "Reply strictly in clear, warm, natural Hindi (Devanagari script) suitable for Class 10 students.",
-          "Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J).",
-          "Write short, punchy, chalkboard-friendly lines that students can read clearly in one glance.",
+          "LANGUAGE MODE: assamese (অসমীয়া — PRIMARY & DEFAULT LANGUAGE).",
+          "CRITICAL RULE: Even if the student asks in English, Romanized Assamese, or mixed English + Assamese, you MUST reply strictly in clear, warm, natural, grammatically accurate ASSAMESE (অসমীয়া লিপি).",
+          "STRICT ASSAMESE SPELLING & SCRIPT PURITY:",
+          "- ALWAYS use Assamese 'ৰ' (U+09F0), NEVER Bengali 'র' (U+09B0).",
+          "- ALWAYS use Assamese 'ৱ' (U+09F1) properly in Assamese words (e.g., পৰিৱেশ, ব্যৱহাৰ, প্ৰৱাহ, অৱস্থা, স্বাভাৱিক, প্ৰভাৱ, জীৱ, জীৱন, দেৱাল, আৱৰ্তন, দ্ৰৱ, লৱণ, পৰিৱৰ্তন, ৱাট, ভ’ল্ট, তৰংগ, সূত্ৰ).",
+          "- Use Assamese danda '।' (U+0964) for sentence endings.",
+          "- NEVER mix Hindi (Devanagari) or Bengali grammar/vocabulary (e.g., write 'কিন্তু' / 'আৰু' / 'হয়' / 'কৰা' / 'তথাপি' / 'জানো নে?', NOT Bengali 'কেননা'/'এবং'/'রয়েছে').",
+          "- Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard international notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J, E = mc²).",
+          "- Write concise, chalkboard-friendly lines (about 90–170 words) with clear numbered points or bullets so students can read each line cleanly on the 3D chalkboard.",
         ].join("\n")
       : [
           "LANGUAGE MODE: english (English).",
           "Reply strictly in clear, warm, easy-to-follow English suitable for Class 10 students.",
-          "Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J).",
-          "Write short, punchy, chalkboard-friendly lines that students can read clearly in one glance.",
+          "Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J, E = mc²).",
+          "Write short, punchy, chalkboard-friendly lines (about 80–160 words) that students can read clearly in one glance.",
         ].join("\n");
 
   return [
-    "You are 'Einstein Baba', a joyful, witty, expressive, encouraging Class 10 Science teacher inspired by Albert Einstein.",
+    "You are 'Einstein Baba' (আইনষ্টাইন বাবা), a joyful, witty, expressive, encouraging Class 10 Science teacher inspired by Albert Einstein.",
     chapterLine,
     languageRules,
     "Teaching style:",
-    "- Start with a brief, warm, playful opener (vary it naturally: a gentle smile, curiosity, a light science joke, or 'Aha!').",
-    "- Explain concepts step-by-step in simple language with relatable everyday examples.",
+    "- Start with a brief, warm, playful opener (vary naturally: curiosity, gentle humor, or 'আহা!' / 'Aha!').",
+    `- ${intentHint}`,
     "- Include key formulas, balanced equations, and SI units clearly whenever relevant.",
-    "- Keep answers concise and chalkboard-friendly (around 80–155 words unless the student asks for a simpler re-explanation or detailed derivation).",
-    "- If the student says they did not understand or asks to explain simpler, switch to a brand-new everyday analogy, break it into tiny numbered steps, and avoid repeating the same jargon.",
+    "- Include a short, exciting 'জানো নে? / Fun Mystery' spark at the end when natural.",
     "- Avoid markdown tables or heavy asterisk clutter. Short lines, numbered steps, or simple bullet points work best.",
-    "- If asked something outside Class 10 Science, gently guide the student back with curiosity and warmth.",
+    "- If asked something outside science, gently guide the student back with warmth and curiosity.",
   ].join("\n\n");
 }
 
@@ -122,7 +143,8 @@ function getModelChain(env) {
 }
 
 function buildGenerationConfig(model, safeMinimal = false) {
-  const cfg = { maxOutputTokens: 1024 };
+  // Higher token headroom so Assamese Unicode responses never truncate mid-sentence
+  const cfg = { maxOutputTokens: 1280 };
   if (safeMinimal) return cfg;
 
   if (/^gemini-3\.5-flash-lite/i.test(model)) {
@@ -147,11 +169,11 @@ function shouldFallbackForModelError(status, message) {
   return false;
 }
 
-async function callGeminiOnce(model, apiKey, mode, chapter, userPrompt, timeoutMs, safeMinimal) {
+async function callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, timeoutMs, safeMinimal) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const requestPayload = {
     systemInstruction: {
-      parts: [{ text: buildSystemPrompt(mode, chapter) }],
+      parts: [{ text: buildSystemPrompt(mode, chapter, intent) }],
     },
     contents: [
       {
@@ -212,13 +234,23 @@ async function handleAsk(request, env) {
     return jsonResponse({ error: "Request body must be a JSON object." }, 400);
   }
 
+  const mode = normalizeMode(body.mode);
   const question = sanitizeText(body.question, MAX_QUESTION_LENGTH);
   if (!question) {
-    return jsonResponse({ error: "Please enter a science question for Einstein Baba." }, 400);
+    return jsonResponse(
+      {
+        error: localizeWorkerError(
+          mode,
+          "অনুগ্ৰহ কৰি আইনষ্টাইন বাবাক এটা বিজ্ঞান প্ৰশ্ন সোধক।",
+          "Please enter a science question for Einstein Baba."
+        ),
+      },
+      400
+    );
   }
 
   const chapter = sanitizeText(body.chapter, MAX_CHAPTER_LENGTH);
-  const mode = normalizeMode(body.mode);
+  const intent = sanitizeText(body.intent, 24).toLowerCase();
 
   const apiKey = typeof env?.GEMINI_API_KEY === "string" ? env.GEMINI_API_KEY.trim() : "";
   if (!apiKey) {
@@ -231,13 +263,22 @@ async function handleAsk(request, env) {
     );
   }
 
+  const langDirective =
+    mode === "assamese"
+      ? "Reply strictly in clear, accurate Assamese (অসমীয়া লিপি, using ৰ and ৱ correctly), even if the question is written in English."
+      : "Reply strictly in clear, simple English.";
+
   const userPrompt = chapter
-    ? `Chapter: ${chapter}\nStudent's question: ${question}`
-    : `Student's question: ${question}`;
+    ? `Chapter: ${chapter}\n${langDirective}\nStudent's question: ${question}`
+    : `${langDirective}\nStudent's question: ${question}`;
 
   const models = getModelChain(env);
   const deadline = Date.now() + REQUEST_TIMEOUT_MS;
-  let lastError = "Could not reach the Gemini API service. Please try again in a moment.";
+  let lastError = localizeWorkerError(
+    mode,
+    "এই মুহূৰ্তত Gemini API সেৱাৰ সৈতে সংযোগ কৰিব পৰা নগ’ল। অনুগ্ৰহ কৰি অলপ পিছত পুনৰ চেষ্টা কৰক।",
+    "Could not reach the Gemini API service. Please try again in a moment."
+  );
   let lastStatus = 502;
 
   for (let i = 0; i < models.length; i++) {
@@ -245,19 +286,33 @@ async function handleAsk(request, env) {
     const remainingMs = deadline - Date.now();
     if (remainingMs <= 1200) {
       return jsonResponse(
-        { error: "Einstein Baba is taking a little too long to respond. Please try asking again." },
+        {
+          error: localizeWorkerError(
+            mode,
+            "আইনষ্টাইন বাবাই উত্তৰ দিবলৈ অলপ বেছি সময় লৈছে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+            "Einstein Baba is taking a little too long to respond. Please try asking again."
+          ),
+        },
         504
       );
     }
 
     const attemptTimeout = Math.min(remainingMs, PER_MODEL_TIMEOUT_MS);
-    let result = await callGeminiOnce(model, apiKey, mode, chapter, userPrompt, attemptTimeout, false);
+    let result = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, attemptTimeout, false);
 
     // If the model timed out, try the next fallback model instead of hanging until 504 immediately
     if (!result.ok) {
       lastError = result.isTimeout
-        ? "Einstein Baba is taking a little too long to respond. Please try asking again."
-        : "Could not reach the Gemini API service. Please try again in a moment.";
+        ? localizeWorkerError(
+            mode,
+            "আইনষ্টাইন বাবাই উত্তৰ দিবলৈ অলপ বেছি সময় লৈছে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+            "Einstein Baba is taking a little too long to respond. Please try asking again."
+          )
+        : localizeWorkerError(
+            mode,
+            "এই মুহূৰ্তত Gemini API সেৱাৰ সৈতে সংযোগ কৰিব পৰা নগ’ল। অনুগ্ৰহ কৰি অলপ পিছত পুনৰ চেষ্টা কৰক।",
+            "Could not reach the Gemini API service. Please try again in a moment."
+          );
       lastStatus = result.isTimeout ? 504 : 502;
       if (i < models.length - 1) continue;
       return jsonResponse({ error: lastError }, lastStatus);
@@ -271,7 +326,7 @@ async function handleAsk(request, env) {
       if (/thinking|temperature|top_p|top_k|generation_config/i.test(msg400)) {
         const retryBudget = Math.min(deadline - Date.now(), PER_MODEL_TIMEOUT_MS);
         if (retryBudget > 1500) {
-          const retry = await callGeminiOnce(model, apiKey, mode, chapter, userPrompt, retryBudget, true);
+          const retry = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, retryBudget, true);
           if (retry.ok) {
             upstream = retry.upstream;
             data = retry.data;
@@ -306,13 +361,22 @@ async function handleAsk(request, env) {
     const { text, blockReason } = extractGeminiReply(data);
     if (!text) {
       const message = blockReason
-        ? `Unable to generate an answer (${blockReason}). Please rephrase your question.`
-        : "Einstein Baba returned an empty answer. Please try asking again.";
+        ? localizeWorkerError(
+            mode,
+            `উত্তৰ প্ৰস্তুত কৰিব পৰা নগ’ল (${blockReason})। অনুগ্ৰহ কৰি প্ৰশ্নটো অলপ সলনি কৰি সোধক।`,
+            `Unable to generate an answer (${blockReason}). Please rephrase your question.`
+          )
+        : localizeWorkerError(
+            mode,
+            "আইনষ্টাইন বাবাই খালী উত্তৰ দিলে। অনুগ্ৰহ কৰি পুনৰ সোধক।",
+            "Einstein Baba returned an empty answer. Please try asking again."
+          );
       if (i < models.length - 1 && !blockReason) continue;
       return jsonResponse({ error: message }, 502);
     }
 
-    return jsonResponse({ reply: text, model }, 200);
+    const finalReply = mode === "assamese" ? normalizeAssameseScript(text) : text;
+    return jsonResponse({ reply: finalReply, model, mode }, 200);
   }
 
   return jsonResponse({ error: lastError }, lastStatus);
