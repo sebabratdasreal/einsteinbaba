@@ -1,0 +1,4335 @@
+<!DOCTYPE html>
+<html lang="as">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#182720">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Assamese Einstein Baba Classroom — Interactive 3D Class 10 Science tutor in Assamese Script and Romanized Assamese. Credits: Sebabrat Das.">
+  <title>Assamese Einstein Baba Classroom</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e3d31'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23e8a838'/%3E%3Cpath d='M16 48c4-6 28-6 32 0' fill='none' stroke='%23c8282b' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='32' r='4' fill='none' stroke='%23201810' stroke-width='2.5'/%3E%3Ccircle cx='38' cy='32' r='4' fill='none' stroke='%23201810' stroke-width='2.5'/%3E%3Cline x1='30' y1='32' x2='34' y2='32' stroke='%23201810' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+
+      --bg-deep: #141f1a;
+      --surface-glass: rgba(19, 28, 24, 0.72);
+      --surface-glass-strong: rgba(18, 27, 23, 0.88);
+      --surface-soft: rgba(255, 246, 224, 0.08);
+      --surface-hover: rgba(255, 246, 224, 0.14);
+      --border-soft: rgba(255, 242, 212, 0.17);
+      --border-strong: rgba(255, 242, 212, 0.28);
+
+      --ink: #faf5ea;
+      --ink-muted: rgba(247, 238, 220, 0.74);
+      --ink-dim: rgba(247, 238, 220, 0.56);
+
+      --amber: #e6a83c;
+      --amber-bright: #f4be59;
+      --amber-ink: #1d1409;
+      --gamusa-red: #c62e2e;
+      --gamusa-red-soft: rgba(198, 46, 46, 0.2);
+      --chalk-green: #2c6e55;
+      --chalk-green-soft: rgba(66, 165, 127, 0.22);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --shadow-panel: 0 18px 46px rgba(0, 0, 0, 0.42);
+      --font-display: "Fraunces", "Noto Sans Bengali", Georgia, serif;
+      --font-ui: "Plus Jakarta Sans", "Noto Sans Bengali", "Kohinoor Bangla", "Lohit Assamese", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 28%, rgba(232, 178, 86, 0.24), transparent 46%),
+        radial-gradient(circle at 75% 65%, rgba(44, 110, 85, 0.28), transparent 55%),
+        linear-gradient(160deg, #1b2a23 0%, #141c18 55%, #1d1510 100%);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.45;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    input, textarea, .selectable {
+      user-select: text;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 2px;
+    }
+
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    /* Fallback 2D artwork when WebGL unavailable */
+    #fallback-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      padding: max(20px, var(--safe-top)) max(40px, var(--safe-right)) max(20px, var(--safe-bottom)) max(20px, var(--safe-left));
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 224, 148, 0.35), transparent 42%),
+        linear-gradient(165deg, #2d4c3e 0%, #1f332a 55%, #3c2618 100%);
+    }
+    #fallback-scene.visible { display: flex; }
+    .fallback-note {
+      position: fixed;
+      left: max(18px, var(--safe-left));
+      bottom: max(14px, var(--safe-bottom));
+      font-size: 11px;
+      color: var(--ink-dim);
+      z-index: 2;
+    }
+
+    /* Portrait rotation lock overlay */
+    #rotate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      padding: max(24px, var(--safe-top)) max(24px, var(--safe-right)) max(24px, var(--safe-bottom)) max(24px, var(--safe-left));
+      background:
+        radial-gradient(circle at 50% 25%, rgba(230, 168, 60, 0.22), transparent 52%),
+        linear-gradient(175deg, #1a2a23 0%, #111815 65%, #1d140e 100%);
+    }
+
+    @media (orientation: portrait) {
+      #rotate-overlay {
+        display: flex;
+      }
+      #menu-overlay,
+      #classroom-hud,
+      #chat-drawer,
+      #modal-overlay,
+      #caption-bar {
+        display: none !important;
+      }
+    }
+
+    .rotate-phone-stage {
+      width: 118px;
+      height: 118px;
+      display: grid;
+      place-items: center;
+      border-radius: 28px;
+      background: rgba(255, 245, 220, 0.06);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .rotate-phone-svg {
+      width: 68px;
+      height: 68px;
+      color: var(--amber-bright);
+      animation: rotateHint 2.6s ease-in-out infinite;
+    }
+
+    @keyframes rotateHint {
+      0%, 16% { transform: rotate(0deg); }
+      48%, 74% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .rotate-title-as {
+      margin: 0;
+      font-size: clamp(19px, 5vw, 24px);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rotate-title-en {
+      margin: 0;
+      font-size: clamp(14px, 3.8vw, 17px);
+      color: var(--ink-muted);
+      max-width: 280px;
+    }
+
+    .rotate-gamusa-bar {
+      width: 120px;
+      height: 6px;
+      border-radius: 99px;
+      background: repeating-linear-gradient(
+        90deg,
+        #faf5ea 0 12px,
+        #c62e2e 12px 24px
+      );
+      opacity: 0.9;
+    }
+
+    .rotate-credits {
+      margin-top: 8px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+    }
+
+    /* Main Menu Overlay */
+    #menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(14px, var(--safe-top)) max(18px, var(--safe-right)) max(14px, var(--safe-bottom)) max(22px, var(--safe-left));
+      background: linear-gradient(
+        96deg,
+        rgba(15, 22, 18, 0.86) 0%,
+        rgba(15, 22, 18, 0.62) 38%,
+        rgba(15, 22, 18, 0.16) 66%,
+        rgba(15, 22, 18, 0.06) 100%
+      );
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+    }
+
+    #menu-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .menu-panel {
+      width: min(440px, 52vw);
+      max-height: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px 26px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-panel);
+      position: relative;
+    }
+
+    .menu-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 3px;
+      border-radius: 0 0 6px 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--gamusa-red) 0 18px,
+        #faf5ea 18px 28px
+      );
+      opacity: 0.9;
+    }
+
+    .menu-eyebrow {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber-bright);
+    }
+
+    .menu-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3.1vw, 38px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .menu-subtitle {
+      margin: -6px 0 0;
+      font-size: clamp(13px, 1.4vw, 15px);
+      color: var(--ink-muted);
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, var(--amber-bright) 0%, var(--amber) 100%);
+      color: var(--amber-ink);
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 8px 22px rgba(230, 168, 60, 0.28);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0) scale(0.985); }
+
+    .menu-secondary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+    }
+
+    .btn-glass:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-glass:active { transform: scale(0.97); }
+
+    .btn-glass.active {
+      background: rgba(230, 168, 60, 0.2);
+      border-color: rgba(244, 190, 89, 0.55);
+      color: var(--amber-bright);
+    }
+
+    .menu-settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-soft);
+    }
+
+    .segmented button {
+      min-height: 30px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .segmented button.active {
+      background: var(--amber);
+      color: var(--amber-ink);
+    }
+
+    .setting-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .setting-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dim);
+    }
+
+    .menu-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-top: 4px;
+    }
+
+    .credits-badge {
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .menu-chapter-hint {
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 55%;
+    }
+
+    /* Classroom HUD */
+    #classroom-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.36s ease, visibility 0.36s ease;
+    }
+
+    #classroom-hud.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: max(10px, var(--safe-top)) max(14px, var(--safe-right)) 8px max(14px, var(--safe-left));
+      pointer-events: none;
+      transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.drawer-open .hud-top {
+      right: min(390px, 46vw);
+    }
+
+    .hud-cluster {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: auto;
+      min-width: 0;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+    }
+
+    .hud-pill:hover {
+      background: var(--surface-glass-strong);
+      border-color: var(--border-strong);
+    }
+
+    .hud-pill:active { transform: scale(0.96); }
+
+    .hud-pill.chapter-pill {
+      max-width: min(290px, 34vw);
+      overflow: hidden;
+    }
+
+    .hud-pill.chapter-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-pill.accent {
+      background: linear-gradient(180deg, var(--amber-bright) 0%, var(--amber) 100%);
+      color: var(--amber-ink);
+      border-color: transparent;
+    }
+
+    .hud-pill.accent:hover {
+      filter: brightness(1.06);
+      background: linear-gradient(180deg, var(--amber-bright) 0%, var(--amber) 100%);
+    }
+
+    .hud-segmented {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+
+    .hud-segmented button {
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .hud-segmented button.active {
+      background: var(--amber);
+      color: var(--amber-ink);
+    }
+
+    /* Caption bubble while speaking */
+    #caption-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(12px, var(--safe-bottom)) + 64px);
+      transform: translateX(-50%);
+      max-width: min(560px, 72vw);
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      z-index: 21;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    #caption-bar.visible { opacity: 1; }
+    body.drawer-open #caption-bar { display: none; }
+
+    /* Bottom Dock */
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 8px max(14px, var(--safe-right)) max(12px, var(--safe-bottom)) max(14px, var(--safe-left));
+      pointer-events: none;
+      transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.drawer-open .hud-bottom {
+      right: min(390px, 46vw);
+    }
+
+    .voice-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+    }
+
+    .dock-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .dock-btn:active { transform: scale(0.95); }
+
+    .dock-btn.listening {
+      background: var(--gamusa-red);
+      border-color: #f38888;
+      color: #fff;
+      animation: micPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(198, 46, 46, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(198, 46, 46, 0); }
+    }
+
+    .dock-btn.speaking {
+      background: var(--chalk-green);
+      border-color: #66cfa6;
+      color: #fff;
+    }
+
+    .dock-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px 0 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      min-width: 82px;
+      justify-content: center;
+    }
+
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .eq-bars.active { display: inline-flex; }
+
+    .eq-bars i {
+      display: block;
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--amber-bright);
+      animation: eqBounce 0.72s ease-in-out infinite;
+    }
+
+    .eq-bars i:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bars i:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    .hud-credits-chip {
+      position: fixed;
+      left: max(14px, var(--safe-left));
+      bottom: max(14px, var(--safe-bottom));
+      font-size: 11px;
+      color: var(--ink-dim);
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Textbook / Chat Drawer */
+    #chat-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(390px, 46vw);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, var(--safe-top)) max(14px, var(--safe-right)) max(12px, var(--safe-bottom)) 14px;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border-soft);
+      box-shadow: -16px 0 42px rgba(0, 0, 0, 0.38);
+      transform: translateX(104%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #chat-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .drawer-title-wrap { min-width: 0; }
+    .drawer-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drawer-subtitle {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); }
+
+    .drawer-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0;
+    }
+
+    .drawer-tab {
+      flex: 1;
+      min-height: 32px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .drawer-tab.active {
+      color: var(--amber-ink);
+      background: var(--amber);
+    }
+
+    .drawer-quick-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-pane {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+    }
+    .drawer-pane.active { display: flex; }
+
+    #chat-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 2px 10px;
+    }
+
+    .chat-msg {
+      max-width: 92%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      user-select: text;
+    }
+
+    .chat-msg.baba {
+      align-self: flex-start;
+      background: rgba(255, 246, 224, 0.1);
+      border: 1px solid var(--border-soft);
+      border-bottom-left-radius: 5px;
+      color: var(--ink);
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: rgba(230, 168, 60, 0.22);
+      border: 1px solid rgba(244, 190, 89, 0.36);
+      border-bottom-right-radius: 5px;
+      color: var(--ink);
+    }
+
+    .chat-msg.error {
+      align-self: flex-start;
+      background: var(--gamusa-red-soft);
+      border: 1px solid rgba(235, 110, 110, 0.45);
+      color: #ffdcd8;
+    }
+
+    .chat-msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--amber-bright);
+    }
+
+    .chat-msg.user .chat-msg-meta { color: var(--ink-muted); }
+
+    .speak-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 246, 224, 0.08);
+      border: 1px solid var(--border-soft);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .speak-mini:hover { background: rgba(255, 246, 224, 0.16); }
+
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 0 7px;
+    }
+
+    .chip-btn {
+      flex: 1 1 auto;
+      max-width: 100%;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(44, 110, 85, 0.34);
+      border: 1px solid rgba(114, 198, 165, 0.32);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: left;
+      line-height: 1.3;
+      transition: background 0.15s ease;
+    }
+    .chip-btn:hover { background: rgba(44, 110, 85, 0.56); }
+
+    #chat-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    #chat-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    #chat-input::placeholder { color: var(--ink-dim); }
+
+    .send-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(180deg, var(--amber-bright) 0%, var(--amber) 100%);
+      color: var(--amber-ink);
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .send-btn:hover:not(:disabled) { filter: brightness(1.06); }
+
+    /* Textbook Notes pane inside drawer */
+    #notes-pane {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 10px;
+      padding: 4px 2px 8px;
+    }
+
+    .notes-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 246, 224, 0.07);
+      border: 1px solid var(--border-soft);
+    }
+
+    .notes-formula-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(31, 71, 57, 0.65);
+      border: 1px solid rgba(132, 204, 174, 0.3);
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #fff6dc;
+      margin-top: 8px;
+      text-align: center;
+      user-select: text;
+    }
+
+    .notes-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    /* Modals (16 Chapters, Quick Quiz, Formulas) */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, var(--safe-top)) max(16px, var(--safe-right)) max(12px, var(--safe-bottom)) max(16px, var(--safe-left));
+      background: rgba(8, 13, 10, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: min(860px, 100%);
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-lg);
+      background: rgba(20, 30, 26, 0.94);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.2vw, 22px);
+      color: var(--ink);
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-search {
+      min-height: 34px;
+      width: min(210px, 34vw);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+    .modal-search::placeholder { color: var(--ink-dim); }
+
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 18px 18px;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .chapter-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 4px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .chapter-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+    .chapter-card.selected {
+      background: rgba(44, 110, 85, 0.35);
+      border-color: rgba(114, 214, 174, 0.65);
+    }
+
+    .chapter-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber-bright);
+    }
+
+    .subj-tag {
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 246, 224, 0.1);
+      color: var(--ink-muted);
+    }
+
+    .chapter-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .chapter-card-en {
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      line-height: 1.25;
+    }
+
+    .chapter-card-formula {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #c8efe0;
+      opacity: 0.9;
+    }
+
+    /* Quick Quiz styles */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .quiz-progress {
+      flex: 1;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 246, 224, 0.12);
+      overflow: hidden;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--chalk-green), var(--amber-bright));
+      transition: width 0.28s ease;
+    }
+
+    .quiz-question {
+      margin: 0 0 12px;
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.14s ease;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .quiz-opt.correct {
+      background: rgba(44, 130, 92, 0.42);
+      border-color: #6ce0ad;
+      color: #fff;
+    }
+    .quiz-opt.wrong {
+      background: rgba(198, 46, 46, 0.36);
+      border-color: #f38888;
+      color: #fff;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 246, 224, 0.08);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .quiz-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    /* Formulas Grid */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .formulas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 10px;
+    }
+
+    .formula-card {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .formula-expr {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(31, 71, 57, 0.56);
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff8e2;
+      user-select: text;
+    }
+
+    .formula-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber-bright);
+    }
+
+    .formula-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.38;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: calc(max(12px, var(--safe-top)) + 48px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 60;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(18, 27, 23, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-panel);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: min(460px, 84vw);
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Typing dots */
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber-bright);
+      animation: typingPulse 1.1s ease-in-out infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes typingPulse {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Mobile short-height landscape optimization */
+    @media (max-height: 460px) {
+      #menu-overlay {
+        padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) max(8px, var(--safe-bottom)) max(16px, var(--safe-left));
+      }
+      .menu-panel {
+        width: min(390px, 54vw);
+        padding: 14px 18px;
+        gap: 8px;
+      }
+      .menu-title { font-size: clamp(20px, 3vw, 26px); }
+      .menu-subtitle { font-size: 12px; margin-top: -4px; }
+      .btn-primary { min-height: 38px; padding: 7px 14px; font-size: 13.5px; }
+      .btn-glass { min-height: 34px; padding: 5px 8px; font-size: 11.5px; }
+      .menu-settings-row { padding-top: 6px; gap: 6px; }
+      .segmented button { min-height: 26px; padding: 2px 9px; font-size: 11px; }
+      .menu-footer { font-size: 11px; padding-top: 2px; }
+      .hud-top { padding: max(6px, var(--safe-top)) max(10px, var(--safe-right)) 4px max(10px, var(--safe-left)); }
+      .hud-pill { min-height: 32px; padding: 4px 10px; font-size: 11.5px; }
+      .hud-segmented button { min-height: 26px; padding: 2px 8px; font-size: 11px; }
+      .hud-bottom { padding: 4px max(10px, var(--safe-right)) max(6px, var(--safe-bottom)) max(10px, var(--safe-left)); }
+      .voice-dock { padding: 4px 6px; gap: 6px; }
+      .dock-btn { min-height: 34px; padding: 0 11px; font-size: 12px; }
+      .dock-status { min-width: 68px; font-size: 11px; }
+      .hud-credits-chip { display: none; }
+      .modal-header { padding: 9px 14px; }
+      .modal-body { padding: 10px 14px 12px; }
+      .quiz-options { gap: 6px; }
+      .quiz-opt { padding: 8px 10px; font-size: 12.5px; }
+      #chat-drawer { width: min(350px, 48vw); padding: max(8px, var(--safe-top)) max(10px, var(--safe-right)) max(8px, var(--safe-bottom)) 10px; }
+      body.drawer-open .hud-top,
+      body.drawer-open .hud-bottom { right: min(350px, 48vw); }
+    }
+
+    @media (max-width: 720px) {
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene-canvas" aria-label="3D Assamese Einstein Baba Classroom"></canvas>
+
+  <!-- Graceful fallback SVG illustration if WebGL fails -->
+  <div id="fallback-scene" aria-hidden="true">
+    <svg viewBox="0 0 360 360" width="320" height="320" style="max-height:78vh">
+      <rect x="20" y="30" width="320" height="170" rx="12" fill="#1d4436" stroke="#8a5a36" stroke-width="10"/>
+      <text x="180" y="96" text-anchor="middle" fill="#f7e8b6" font-size="22" font-weight="700">E = mc²   V = IR</text>
+      <text x="180" y="132" text-anchor="middle" fill="#eaf5ee" font-size="16">দশম শ্ৰেণীৰ বিজ্ঞান</text>
+      <circle cx="180" cy="222" r="56" fill="#f4f2ec"/>
+      <circle cx="145" cy="206" r="28" fill="#f4f2ec"/>
+      <circle cx="215" cy="206" r="28" fill="#f4f2ec"/>
+      <circle cx="180" cy="226" r="38" fill="#d89b72"/>
+      <circle cx="165" cy="222" r="10" fill="none" stroke="#d4a24c" stroke-width="3.5"/>
+      <circle cx="195" cy="222" r="10" fill="none" stroke="#d4a24c" stroke-width="3.5"/>
+      <line x1="175" y1="222" x2="185" y2="222" stroke="#d4a24c" stroke-width="3.5"/>
+      <circle cx="165" cy="222" r="3" fill="#231811"/>
+      <circle cx="195" cy="222" r="3" fill="#231811"/>
+      <path d="M158 242 Q180 232 202 242 Q180 250 158 242 Z" fill="#f5f3ee"/>
+      <path d="M126 320 Q180 260 234 320 Z" fill="#3d332c"/>
+      <path d="M148 272 L160 320 M212 272 L200 320" stroke="#faf5ea" stroke-width="16" stroke-linecap="round"/>
+      <path d="M148 272 L160 320 M212 272 L200 320" stroke="#c62e2e" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+      <rect x="40" y="308" width="280" height="24" rx="5" fill="#704425"/>
+    </svg>
+    <div class="fallback-note">2D view active (WebGL unavailable)</div>
+  </div>
+
+  <!-- Portrait Orientation Overlay -->
+  <div id="rotate-overlay" role="dialog" aria-modal="true" aria-label="Rotate device to landscape">
+    <div class="rotate-phone-stage">
+      <svg class="rotate-phone-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="18" y="8" width="28" height="48" rx="6"/>
+        <line x1="28" y1="14" x2="36" y2="14"/>
+        <circle cx="32" cy="49" r="2" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="rotate-gamusa-bar"></div>
+    <h2 class="rotate-title-as">অনুগ্ৰহ কৰি ফোনটো পথালিকৈ ঘূৰাওক</h2>
+    <p class="rotate-title-en">Please rotate your phone horizontally into <strong>Landscape mode</strong> to enter Assamese Einstein Baba Classroom.</p>
+    <div class="rotate-credits">Credits: Sebabrat Das</div>
+  </div>
+
+  <!-- Main Menu Overlay -->
+  <main id="menu-overlay" aria-label="Main Menu">
+    <section class="menu-panel">
+      <p class="menu-eyebrow">ASSEB / SEBA • Class 10 Science</p>
+      <h1 class="menu-title">Assamese Einstein Baba</h1>
+      <p class="menu-subtitle">অসমীয়া আইনষ্টাইন বাবা • 3D Interactive Classroom</p>
+
+      <div class="menu-actions">
+        <button id="btn-enter-classroom" class="btn-primary" type="button">
+          <span>Enter Classroom</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+        </button>
+        <div class="menu-secondary-grid">
+          <button id="btn-open-chapters" class="btn-glass" type="button">16 Science<br>Chapters</button>
+          <button id="btn-open-quiz" class="btn-glass" type="button">Quick<br>Quiz</button>
+          <button id="btn-open-formulas" class="btn-glass" type="button">Formulas</button>
+        </div>
+      </div>
+
+      <div class="menu-settings-row">
+        <div class="setting-group">
+          <span class="setting-label">Script</span>
+          <div class="segmented" role="group" aria-label="Assamese script mode">
+            <button type="button" data-mode="assamese_script" class="mode-btn active">অসমীয়া</button>
+            <button type="button" data-mode="assamese_roman" class="mode-btn">Roman</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <span class="setting-label">Quality</span>
+          <div class="segmented" role="group" aria-label="Graphics quality">
+            <button type="button" data-quality="high" class="quality-btn active">High</button>
+            <button type="button" data-quality="low" class="quality-btn">Low</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <span class="credits-badge">Credits: Sebabrat Das</span>
+        <span id="menu-chapter-preview" class="menu-chapter-hint"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Classroom HUD -->
+  <div id="classroom-hud" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-cluster">
+        <button id="btn-back-menu" class="hud-pill" type="button" aria-label="Back to Menu">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Menu</span>
+        </button>
+        <button id="btn-hud-chapter" class="hud-pill chapter-pill" type="button" title="Switch chapter">
+          <span id="hud-chapter-label">Ch 1 • ৰাসায়নিক বিক্ৰিয়া</span>
+        </button>
+      </div>
+
+      <div class="hud-cluster">
+        <div class="hud-segmented" role="group" aria-label="Script toggle">
+          <button type="button" data-mode="assamese_script" class="mode-btn active">অসমীয়া</button>
+          <button type="button" data-mode="assamese_roman" class="mode-btn">Roman</button>
+        </div>
+        <button id="btn-hud-quality" class="hud-pill hide-xs" type="button" title="Toggle 3D quality">HQ</button>
+        <button id="btn-toggle-drawer" class="hud-pill accent" type="button" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Textbook</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="caption-bar" aria-live="polite"></div>
+
+    <div class="hud-bottom">
+      <div class="voice-dock" role="toolbar" aria-label="Voice controls">
+        <button id="btn-mic" class="dock-btn" type="button" aria-label="Speak question with microphone">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span id="mic-label">Mic</span>
+        </button>
+        <button id="btn-speak" class="dock-btn" type="button" aria-label="Speak or stop Einstein Baba voice">
+          <svg id="speak-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="speak-icon-stop" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span id="speak-label">Speak</span>
+        </button>
+        <div class="dock-status" aria-live="polite">
+          <span id="eq-bars" class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="dock-status-text">Ready</span>
+        </div>
+        <button id="btn-ask-shortcut" class="dock-btn hide-xs" type="button">Ask Baba</button>
+      </div>
+    </div>
+
+    <div class="hud-credits-chip">Credits: Sebabrat Das</div>
+  </div>
+
+  <!-- Textbook / Chat Drawer -->
+  <aside id="chat-drawer" aria-label="Textbook and Ask Baba Chat" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h2 id="drawer-chapter-title" class="drawer-title">Chapter 1</h2>
+        <p id="drawer-chapter-sub" class="drawer-subtitle">Class 10 General Science</p>
+      </div>
+      <div class="drawer-quick-links">
+        <button id="btn-drawer-quiz" class="icon-btn" type="button" title="Quick Quiz" aria-label="Open Quick Quiz">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button id="btn-drawer-formulas" class="icon-btn" type="button" title="Formulas" aria-label="Open Formulas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg>
+        </button>
+        <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Close Textbook drawer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-dtab="chat" role="tab" aria-selected="true">Ask Baba</button>
+      <button type="button" class="drawer-tab" data-dtab="notes" role="tab" aria-selected="false">Chapter Notes</button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="chat-pane" class="drawer-pane active">
+        <div id="chat-messages" class="selectable" role="log" aria-live="polite"></div>
+        <div id="starter-chips" class="starter-chips"></div>
+        <form id="chat-form" autocomplete="off">
+          <input id="chat-input" type="text" maxlength="1000" placeholder="Ask Einstein Baba..." aria-label="Type your science question">
+          <button id="btn-send-chat" class="send-btn" type="submit">Ask</button>
+        </form>
+      </div>
+
+      <div id="notes-pane" class="drawer-pane">
+        <div class="notes-card">
+          <div id="notes-title" style="font-weight:700;font-size:14.5px;color:var(--amber-bright)"></div>
+          <div id="notes-en" style="font-size:12px;color:var(--ink-dim);margin-top:2px"></div>
+          <p id="notes-summary" class="selectable" style="margin:9px 0 0;font-size:13px;line-height:1.5;color:var(--ink)"></p>
+          <div id="notes-formula" class="notes-formula-box"></div>
+          <div class="notes-actions">
+            <button id="btn-notes-read" class="btn-glass" type="button">🔊 Read Notes Aloud</button>
+            <button id="btn-notes-ask" class="btn-primary" type="button" style="min-height:38px;font-size:13px">Ask Baba to Explain This Chapter</button>
+            <button id="btn-notes-switch" class="btn-glass" type="button">Switch Chapter (1–16)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Overlay (Chapters / Quiz / Formulas) -->
+  <div id="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">16 Science Chapters</h2>
+        <div class="modal-controls">
+          <input id="modal-search" class="modal-search" type="search" placeholder="Search chapter..." style="display:none">
+          <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Close modal">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+
+    /* ------------------------------------------------------------------
+       CURRICULUM DATA: SEBA / ASSEB Class 10 General Science (16 Chapters)
+    ------------------------------------------------------------------ */
+    const CHAPTERS = [
+      {
+        num: 1, subject: "chem", doodle: "reaction",
+        as: "ৰাসায়নিক বিক্ৰিয়া আৰু সমীকৰণ",
+        roman: "Raxayonik Bikriya aru Xomikoron",
+        en: "Chemical Reactions and Equations",
+        formula: "2Mg + O₂ → 2MgO  |  Zn + H₂SO₄ → ZnSO₄ + H₂↑",
+        summaryAs: "ৰাসায়নিক বিক্ৰিয়াত নতুন পদাৰ্থৰ সৃষ্টি হয়। সংযোজন, বিয়োজন, প্ৰতিস্থাপন, দ্বি-প্ৰতিস্থাপন আৰু জাৰণ-বিজাৰণ ইয়াৰ মূল প্ৰকাৰ। সমীকৰণ সদায় সমতুল কৰা উচিত।",
+        summaryRoman: "Raxayonik bikriyat notun podarthor sristi hoy. Xongjujon, bijujon, protisthapon, dwi-protisthapon aru jaron-bijaron iyar mul prokar. Xomikoron xoday xomotul kora usit.",
+        promptsAs: ["জাৰণ আৰু বিজাৰণ বিক্ৰিয়া কি?", "সমীকৰণ কেনেকৈ সমতুল কৰোঁ?"],
+        promptsRoman: ["Jaron aru bijaron bikriya ki?", "Xomikoron kenekoi xomotul koru?"]
+      },
+      {
+        num: 2, subject: "chem", doodle: "acid",
+        as: "এছিড, ক্ষাৰক আৰু লৱণ",
+        roman: "Acid, Kharok aru Lobon",
+        en: "Acids, Bases and Salts",
+        formula: "Acid + Base → Salt + H₂O  |  pH = −log[H⁺]",
+        summaryAs: "এছিডে নীলা লিটমাছ ৰঙা কৰে (pH < 7) আৰু ক্ষাৰকে ৰঙা লিটমাছ নীলা কৰে (pH > 7)। দুয়োটা মিলি প্ৰশমন বিক্ৰিয়াত লৱণ আৰু পানী উৎপন্ন কৰে।",
+        summaryRoman: "Acide neela litmus ronga kore (pH < 7) aru kharoke ronga litmus neela kore (pH > 7). Duyota mili proxomon bikriyat lobon aru pani utponno kore.",
+        promptsAs: ["pH স্কেলৰ গুৰুত্ব বুজাই দিয়া।", "খোৱা ছ’ডাৰ ব্যৱহাৰ কি কি?"],
+        promptsRoman: ["pH scale-or gurutwo bujai diya.", "Khowa soda-r byowohar ki ki?"]
+      },
+      {
+        num: 3, subject: "chem", doodle: "metal",
+        as: "ধাতু আৰু অধাতু",
+        roman: "Dhatu aru Odhatu",
+        en: "Metals and Non-metals",
+        formula: "K > Na > Ca > Mg > Al > Zn > Fe > Cu > Ag > Au",
+        summaryAs: "ধাতুবোৰ চিকচিকীয়া, ঘাতসহনীয়, নমনীয় আৰু তাপ-বিদ্যুতৰ সুপৰিবাহী। সক্ৰিয়তা শ্ৰেণী অনুসৰি ওপৰৰ ধাতুবোৰ অধিক সক্ৰিয়।",
+        summaryRoman: "Dhatubur siksikiya, ghatxohoniya, nomoniya aru tap-bidyutor xuporibahi. Xokriyota xreni onuxori oporor dhatubur odhik xokriyo.",
+        promptsAs: ["ধাতু আৰু অধাতুৰ পাৰ্থক্য কি?", "আয়নীয় যৌগৰ বৈশিষ্ট্য কি?"],
+        promptsRoman: ["Dhatu aru odhatur parthokyo ki?", "Ayoniyo jougor boixistyo ki?"]
+      },
+      {
+        num: 4, subject: "chem", doodle: "carbon",
+        as: "কাৰ্বন আৰু তাৰ যৌগ",
+        roman: "Carbon aru Tar Jougo",
+        en: "Carbon and its Compounds",
+        formula: "Alkane: CₙH₂ₙ₊₂  |  Alkene: CₙH₂ₙ  |  Alkyne: CₙH₂ₙ₋₂",
+        summaryAs: "কাৰ্বনৰ চতুঃযোজ্যতা আৰু শৃংখলন (Catenation) গুণৰ বাবে ই অসংখ্য সহযোজী যৌগ গঠন কৰে। ইথানল আৰু ইথানয়িক এছিড গুৰুত্বপূৰ্ণ কাৰ্বন যৌগ।",
+        summaryRoman: "Carbonor sotujojyota aru xringkholon (Catenation) gunor babe i oxongkhyo xohojoji jougo gothon kore. Ethanol aru ethanoic acid gurutwopurno carbon jougo.",
+        promptsAs: ["শৃংখলন গুণ মানে কি?", "চাবোন কেনেকৈ মলি চাফা কৰে?"],
+        promptsRoman: ["Xringkholon gun mane ki?", "Sabon kenekoi moli safa kore?"]
+      },
+      {
+        num: 5, subject: "chem", doodle: "periodic",
+        as: "মৌলৰ পৰ্যাবৃত্ত শ্ৰেণীবিভাজন",
+        roman: "Moulor Porjyabritto Shrenibibhajon",
+        en: "Periodic Classification of Elements",
+        formula: "7 Periods  •  18 Groups  •  Law: Atomic Number (Z)",
+        summaryAs: "আধুনিক পৰ্যাবৃত্ত তালিকাত মৌলবোৰক পাৰমাণৱিক সংখ্যাৰ বৰ্ধিত ক্ৰমত সজোৱা হৈছে। একে বৰ্গত থকা মৌলৰ যোজ্যতা ইলেক্ট্ৰন সমান।",
+        summaryRoman: "Adhunik porjyabritto talikat mouloburok paromanowik xongkhyar bordhito kromot xojowa hoise. Eke borgot thoka moulor jojyota electron xoman.",
+        promptsAs: ["আধুনিক পৰ্যাবৃত্ত সূত্ৰটো কি?", "পৰ্যাবৃত্তত পাৰমাণৱিক আকাৰ কেনেকৈ সলনি হয়?"],
+        promptsRoman: ["Adhunik porjyabritto xutroto ki?", "Porjyabrittot paromanowik akar kenekoi xoloni hoy?"]
+      },
+      {
+        num: 6, subject: "bio", doodle: "leaf",
+        as: "জীৱন প্ৰক্ৰিয়া",
+        roman: "Jiwon Prokriya",
+        en: "Life Processes",
+        formula: "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O",
+        summaryAs: "পৰিৱেশৰ পৰা খাদ্য গ্ৰহণ, শ্বসন, পৰিবহণ আৰু ৰেচন হৈছে জীৱন বৰ্তাই ৰখাৰ চাৰিটা মূল প্ৰক্ৰিয়া। উদ্ভিদে সালোক সংশ্লেষণেৰে নিজৰ খাদ্য প্ৰস্তুত কৰে।",
+        summaryRoman: "Poriwexor pora khadyo grohon, xwoson, poribohon aru reson hoise jiwon bortai rokhar sarita mul prokriya. Udbhide xalok xongxlexonere nijor khadyo prostut kore.",
+        promptsAs: ["সালোক সংশ্লেষণ কেনেকৈ ঘটে?", "সবাত আৰু অবাত শ্বসনৰ পাৰ্থক্য কি?"],
+        promptsRoman: ["Xalok xongxlexon kenekoi ghote?", "Xobat aru obat xwosonor parthokyo ki?"]
+      },
+      {
+        num: 7, subject: "bio", doodle: "brain",
+        as: "নিয়ন্ত্ৰণ আৰু সমন্বয়",
+        roman: "Niyontron aru Xomonwoy",
+        en: "Control and Coordination",
+        formula: "Stimulus → Receptor → CNS → Effector → Response",
+        summaryAs: "প্ৰাণীৰ দেহত স্নায়ুতন্ত্ৰ আৰু হৰম’নে নিয়ন্ত্ৰণ আৰু সমন্বয় সাধন কৰে। উদ্ভিদত অক্সিন, জিবাৰেলিন আদি হৰম’নে বৃদ্ধি নিয়ন্ত্ৰণ কৰে।",
+        summaryRoman: "Pranir dehot snayutontro aru hormone-e niyontron aru xomonwoy xadhon kore. Udbhidot auxin, gibberellin adi hormone-e briddhi niyontron kore.",
+        promptsAs: ["প্ৰতীপ ক্ৰিয়া কি উদাহৰণসহ কোৱা।", "নিউৰনৰ গঠন কেনেকুৱা?"],
+        promptsRoman: ["Protip kriya ki udahoronxoho kuwa.", "Neuronor gothon kenekuwa?"]
+      },
+      {
+        num: 8, subject: "bio", doodle: "cell",
+        as: "জীৱই কেনেকৈ বংশবিস্তাৰ কৰে?",
+        roman: "Jiwoi Kenekoi Bongxobistar Kore?",
+        en: "How do Organisms Reproduce?",
+        formula: "Asexual (Fission, Budding)  •  Sexual (DNA + Gametes)",
+        summaryAs: "অযৌন প্ৰজননত এজন পিতৃ-মাতৃৰ পৰা জীৱ সৃষ্টি হয়, কিন্তু যৌন প্ৰজননত ভিন্নতা (Variation) বেছি হয় যাৰ বাবে ক্ৰমবিকাশ সম্ভৱ হয়।",
+        summaryRoman: "Ojouno projononot ejon pitri-matrir pora jiwon sristi hoy, kintu jouno projononot bhinnota (Variation) besi hoy jar babe kromobikax xombhob hoy.",
+        promptsAs: ["অযৌন আৰু যৌন প্ৰজননৰ পাৰ্থক্য কি?", "পৰাগযোগ আৰু নিষেচন কি?"],
+        promptsRoman: ["Ojouno aru jouno projononor parthokyo ki?", "Poragjog aru nixeson ki?"]
+      },
+      {
+        num: 9, subject: "bio", doodle: "dna",
+        as: "বংশগতি আৰু ক্ৰমবিকাশ",
+        roman: "Bongxogoti aru Kromobikax",
+        en: "Heredity and Evolution",
+        formula: "Monohybrid F₂ Ratio = 3:1  |  Dihybrid F₂ = 9:3:3:1",
+        summaryAs: "পিতৃ-মাতৃৰ পৰা সন্তানলৈ বৈশিষ্ট্য যোৱা প্ৰক্ৰিয়াই বংশগতি। মেন্ডেলে মটৰমাহ গছত প্ৰভাৱী আৰু অপ্ৰভাৱী লক্ষণৰ সূত্ৰ আৱিষ্কাৰ কৰিছিল।",
+        summaryRoman: "Pitri-matrir pora xontanloi boixistyo jowa prokriyai bongxogoti. Mendel-e motormah gosot probhawi aru oprobbhawi lokhyonor xutro abiskar korisil.",
+        promptsAs: ["মেন্ডেলৰ প্ৰভাৱী লক্ষণ মানে কি?", "মানুহৰ লিংগ নিৰ্ধাৰণ কেনেকৈ হয়?"],
+        promptsRoman: ["Mendel-or probhawi lokhyon mane ki?", "Manuhor lingo nirdharon kenekoi hoy?"]
+      },
+      {
+        num: 10, subject: "phys", doodle: "prism",
+        as: "পোহৰ – প্ৰতিফলন আৰু প্ৰতিসৰণ",
+        roman: "Pohor – Protifolon aru Protixoron",
+        en: "Light – Reflection and Refraction",
+        formula: "1/f = 1/v + 1/u (Mirror)  |  1/f = 1/v − 1/u (Lens)",
+        summaryAs: "পোহৰে সমতল বা গোলকীয় দাপোনত প্ৰতিফলিত হয় আৰু লেন্সেৰে পাৰ হওঁতে প্ৰতিসৰিত হয়। লেন্সৰ ক্ষমতা P = 1/f (মিটাৰত), একক ডায়প্টাৰ (D)।",
+        summaryRoman: "Pohore xomotol ba golokiyo daponot protifolito hoy aru lens-ere par houte protixorito hoy. Lensor khyomota P = 1/f (meter-ot), ekok Dioptre (D).",
+        promptsAs: ["স্নেলৰ সূত্ৰটো বুজাই দিয়া।", "উত্তল আৰু অৱতল লেন্সৰ ব্যৱহাৰ কি?"],
+        promptsRoman: ["Snell-or xutroto bujai diya.", "Uttol aru obotol lensor byowohar ki?"]
+      },
+      {
+        num: 11, subject: "phys", doodle: "eye",
+        as: "মানুহৰ চকু আৰু বাৰেবৰণীয়া পৃথিৱী",
+        roman: "Manuhor Soku aru Bareboroniya Prithibi",
+        en: "The Human Eye and the Colourful World",
+        formula: "VIBGYOR Spectrum  |  Near point D ≈ 25 cm",
+        summaryAs: "মানুহৰ চকুৰ ৰেটিনাত প্ৰতিবিম্ব গঠিত হয়। মাঅ’পিয়া (নিকট দৃষ্টি) অৱতল লেন্সেৰে আৰু হাইপাৰমেট্ৰ’পিয়া (দূৰ দৃষ্টি) উত্তল লেন্সেৰে সংশোধন কৰা হয়।",
+        summaryRoman: "Manuhor sokur retinat protibimbo gothito hoy. Myopia obotol lens-ere aru hypermetropia uttol lens-ere xongxodhon kora hoy.",
+        promptsAs: ["আকাশ নীলা কিয় দেখা যায়?", "ৰামধেনু কেনেকৈ সৃষ্টি হয়?"],
+        promptsRoman: ["Akax neela kiyo dekha jay?", "Ramdhenu kenekoi sristi hoy?"]
+      },
+      {
+        num: 12, subject: "phys", doodle: "circuit",
+        as: "বিদ্যুৎ",
+        roman: "Bidyut",
+        en: "Electricity",
+        formula: "V = I × R  |  P = V × I = I²R  |  H = I²Rt",
+        summaryAs: "ওমৰ সূত্ৰ অনুসৰি ধ্ৰুৱক উষ্ণতাত বিভৱ ভেদ প্ৰৱাহৰ সমানুপাতিক (V = IR)। শ্ৰেণীবদ্ধত R = R₁ + R₂ আৰু সমান্তৰালত 1/R = 1/R₁ + 1/R₂।",
+        summaryRoman: "Ohm-or xutro onuxori dhrubok uxnotat bibhob bhed probahor xomanupatik (V = IR). Xreniboddhot R = R₁ + R₂ aru xomantoralot 1/R = 1/R₁ + 1/R₂.",
+        promptsAs: ["ওমৰ সূত্ৰ সহজভাৱে বুজাই দিয়া।", "শ্ৰেণীবদ্ধ আৰু সমান্তৰাল সংযোগৰ পাৰ্থক্য কি?"],
+        promptsRoman: ["Ohm-or xutro xohojbhabe bujai diya.", "Xreniboddho aru xomantoral xongjogor parthokyo ki?"]
+      },
+      {
+        num: 13, subject: "phys", doodle: "magnet",
+        as: "বিদ্যুৎ-প্ৰবাহৰ চুম্বকীয় ক্ৰিয়া",
+        roman: "Bidyut-Probahor Sumbokiyo Kriya",
+        en: "Magnetic Effects of Electric Current",
+        formula: "F = B·I·L  |  Fleming's Left & Right Hand Rules",
+        summaryAs: "বিদ্যুৎ প্ৰৱাহিত পৰিবাহীৰ চাৰিওফালে চুম্বকক্ষেত্ৰ সৃষ্টি হয়। ফ্লেমিঙৰ বাওঁহাতৰ নিয়মেৰে মটৰৰ গতি আৰু সোঁহাতৰ নিয়মেৰে আৱিষ্ট প্ৰৱাহ জনা যায়।",
+        summaryRoman: "Bidyut probahito poribahir sariofale sumbok-khetro sristi hoy. Fleming-or baohator niyomere motor-or goti aru xohator niyomere abisto probah jona jay.",
+        promptsAs: ["ফ্লেমিঙৰ বাওঁহাতৰ নিয়ম কি?", "বৈদ্যুতিক মটৰ আৰু জেনেৰেটৰৰ পাৰ্থক্য কি?"],
+        promptsRoman: ["Fleming-or baohator niyom ki?", "Boidyutik motor aru generator-or parthokyo ki?"]
+      },
+      {
+        num: 14, subject: "phys", doodle: "sun",
+        as: "শক্তিৰ উৎসসমূহ",
+        roman: "Xoktir Utsoxomuh",
+        en: "Sources of Energy",
+        formula: "E = Δm·c²  |  Renewable: Solar, Wind, Hydro, Biomass",
+        summaryAs: "সৌৰ শক্তি, বায়ু শক্তি, জলবিদ্যুৎ আৰু জৈৱ গেছ নৱীকৰণযোগ্য শক্তিৰ উৎস। জীৱাশ্ম ইন্ধন সীমিত আৰু প্ৰদূষণ সৃষ্টি কৰে।",
+        summaryRoman: "Xouro xokti, bayu xokti, jolobidyut aru joibo gas nobikoronjogyo xoktir utso. Jibaxmo indhon ximito aru produson sristi kore.",
+        promptsAs: ["ভাল শক্তিৰ উৎসৰ বৈশিষ্ট্য কি?", "সৌৰ কোষ কেনেকৈ কাম কৰে?"],
+        promptsRoman: ["Bhal xoktir utsor boixistyo ki?", "Xouro kox kenekoi kam kore?"]
+      },
+      {
+        num: 15, subject: "env", doodle: "eco",
+        as: "আমাৰ পৰিৱেশ",
+        roman: "Amar Poriwex",
+        en: "Our Environment",
+        formula: "10% Energy Law  |  O₂ + O → O₃ (Ozone Layer)",
+        summaryAs: "পৰিস্থিতিতন্ত্ৰত এটা পৌষ্টিক স্তৰৰ পৰা পৰৱৰ্তী স্তৰলৈ মাত্ৰ 10% শক্তিহে যায়। অ’জন স্তৰে সূৰ্যৰ ক্ষতিকৰ UV ৰশ্মিৰ পৰা আমাক ৰক্ষা কৰে।",
+        summaryRoman: "Poristhititontrot eta poustik storor pora poroborti storloi matro 10% xoktihe jay. Ozone store xurjor khyotikor UV rosmir pora amak rokhya kore.",
+        promptsAs: ["দহ শতাংশ (10%) শক্তিৰ নিয়ম কি?", "অ’জন স্তৰ কিয় ক্ষয় হৈছে?"],
+        promptsRoman: ["Doh xotangxo (10%) xoktir niyom ki?", "Ozone stor kiyo khoy hoise?"]
+      },
+      {
+        num: 16, subject: "env", doodle: "tree",
+        as: "প্ৰাকৃতিক সম্পদৰ ব্যৱস্থাপনা",
+        roman: "Prakritik Xompodor Byowosthapona",
+        en: "Management of Natural Resources",
+        formula: "5 R's: Refuse • Reduce • Reuse • Repurpose • Recycle",
+        summaryAs: "অৰণ্য, পানী, কয়লা আৰু পেট্ৰ’লিয়াম বহনক্ষমভাৱে ব্যৱহাৰ কৰিব লাগে। কাজিৰঙাৰ দৰে অসমৰ অৰণ্য আৰু জলাশয় সংৰক্ষণ আমাৰ সকলোৰে দায়িত্ব।",
+        summaryRoman: "Oronyo, pani, koyla aru petrolium bohonkhyombhabe byowohar koribo lage. Kaziranga-r dore Oxomor oronyo aru jolaxoy xongrokhyon amar xokolore dayitwo.",
+        promptsAs: ["৫টা 'R' (Refuse, Reduce...) কি কি?", "অৰণ্য সংৰক্ষণ কিয় প্ৰয়োজন?"],
+        promptsRoman: ["5-ta 'R' (Refuse, Reduce...) ki ki?", "Oronyo xongrokhyon kiyo proyojon?"]
+      }
+    ];
+
+    const QUIZ_BANK = [
+      {
+        ch: 1,
+        qAs: "তলৰ কোনটো বিক্ৰিয়া তাপবৰ্জী (Exothermic)?",
+        qRoman: "Tolór kuntu bikriya tapborji (Exothermic)?",
+        optsAs: ["পানীৰ বিদ্যুৎ বিশ্লেষণ", "প্ৰাকৃতিক গেছ দহন (CH₄ + 2O₂)", "চূণশিলৰ তাপীয় বিয়োজন", "বৰফ গলা"],
+        optsRoman: ["Panir bidyut bislexon", "Prakritik gas dohon (CH₄ + 2O₂)", "Sunxilor tapiyo bijujon", "Borof gola"],
+        ans: 1,
+        expAs: "মিথেন (প্ৰাকৃতিক গেছ) জ্বলালে যথেষ্ট তাপ উৎপন্ন হয়, গতিকে ই তাপবৰ্জী বিক্ৰিয়া।",
+        expRoman: "Methane (prakritik gas) jwolale jothesto tap utponno hoy, gotike i tapborji bikriya."
+      },
+      {
+        ch: 2,
+        qAs: "বিশুদ্ধ পানীৰ pH মান কিমান?",
+        qRoman: "Bixuddho panir pH man kiman?",
+        optsAs: ["1", "5", "7", "14"],
+        optsRoman: ["1", "5", "7", "14"],
+        ans: 2,
+        expAs: "বিশুদ্ধ পানী প্ৰশম (neutral), সেয়ে ইয়াৰ pH মান ঠিক 7।",
+        expRoman: "Bixuddho pani proxom (neutral), xeye iyar pH man thik 7."
+      },
+      {
+        ch: 3,
+        qAs: "সাধাৰণ উষ্ণতাত জুলীয়া অৱস্থাত থকা একমাত্ৰ ধাতুটো কি?",
+        qRoman: "Xadharon uxnotat juliya obosthat thoka ekmatro dhatuto ki?",
+        optsAs: ["লো (Fe)", "পাৰা (Hg)", "তাম (Cu)", "ছ’ডিয়াম (Na)"],
+        optsRoman: ["Lo (Fe)", "Para (Hg)", "Tam (Cu)", "Sodium (Na)"],
+        ans: 1,
+        expAs: "পাৰা (Mercury, Hg) সাধাৰণ কোঠাৰ উষ্ণতাত জুলীয়া হৈ থাকে।",
+        expRoman: "Para (Mercury, Hg) xadharon kothar uxnotat juliya hoi thake."
+      },
+      {
+        ch: 4,
+        qAs: "মিথেন (CH₄) অণুত কেইটা সহযোজী বান্ধনী থাকে?",
+        qRoman: "Methane (CH₄) onut keita xohojoji bandhoni thake?",
+        optsAs: ["2", "3", "4", "6"],
+        optsRoman: ["2", "3", "4", "6"],
+        ans: 2,
+        expAs: "কাৰ্বনৰ চাৰিটা যোজ্যতা ইলেক্ট্ৰনে চাৰিটা হাইড্ৰ’জেনৰ সৈতে ৪টা একক বান্ধনী গঠন কৰে।",
+        expRoman: "Carbonor sarita jojyota electrone sarita hydrogen-or xoite 4-ta ekok bandhoni gothon kore."
+      },
+      {
+        ch: 5,
+        qAs: "আধুনিক পৰ্যাবৃত্ত তালিকাত মুঠ কেইটা বৰ্গ (Groups) আছে?",
+        qRoman: "Adhunik porjyabritto talikat muth keita borgo (Groups) ase?",
+        optsAs: ["7", "10", "16", "18"],
+        optsRoman: ["7", "10", "16", "18"],
+        ans: 3,
+        expAs: "আধুনিক পৰ্যাবৃত্ত তালিকাত ৭টা পৰ্যায় (Periods) আৰু ১৮টা বৰ্গ (Groups) আছে।",
+        expRoman: "Adhunik porjyabritto talikat 7-ta porjyay (Periods) aru 18-ta borgo (Groups) ase."
+      },
+      {
+        ch: 6,
+        qAs: "উদ্ভিদত পানী আৰু খনিজ লৱণ কঢ়িওৱা কলাবিধ কি?",
+        qRoman: "Udbhidot pani aru khonij lobon korhiowa kolabidh ki?",
+        optsAs: ["ফ্ল’ৱেম", "জাইলেম", "পত্ৰৰন্ধ্ৰ", "ক্ল’ৰ’ফিল"],
+        optsRoman: ["Phloem", "Xylem", "Stomata", "Chlorophyll"],
+        ans: 1,
+        expAs: "জাইলেমে শিপাৰ পৰা পাতলৈ পানী আৰু খনিজ লৱণ কঢ়িয়ায়। ফ্ল’ৱেমে খাদ্য কঢ়িয়ায়।",
+        expRoman: "Xylem-e xipar pora patloi pani aru khonij lobon korhiyay. Phloem-e khadyo korhiyay."
+      },
+      {
+        ch: 7,
+        qAs: "দুটা নিউৰনৰ মাজৰ ক্ষুদ্ৰ ফাঁকটোক কি বোলে?",
+        qRoman: "Duta neuron-or major khyudro faktok ki bole?",
+        optsAs: ["এক্সন", "চাইনেপ্স", "ডেনড্ৰাইট", "মস্তিষ্ক"],
+        optsRoman: ["Axon", "Synapse", "Dendrite", "Brain"],
+        ans: 1,
+        expAs: "দুটা স্নায়ুকোষ বা নিউৰনৰ সংযোগস্থলৰ ফাঁকটোক চাইনেপ্স (Synapse) বোলা হয়।",
+        expRoman: "Duta snayukox ba neuron-or xongjogstholor faktok Synapse bola hoy."
+      },
+      {
+        ch: 8,
+        qAs: "ইষ্টে (Yeast) কোন পদ্ধতিৰে অযৌন প্ৰজনন কৰে?",
+        qRoman: "Yeast-e kun poddhotire ojouno projonon kore?",
+        optsAs: ["দ্বি-বিভাজন", "মুকুলোদ্গম (Budding)", "পুনৰোৎপত্তি", "ৰেণু গঠন"],
+        optsRoman: ["Dwi-bibhajon", "Mukulodgom (Budding)", "Punarutpotti", "Renu gothon"],
+        ans: 1,
+        expAs: "ইষ্ট আৰু হাইড্ৰাই মুকুলোদ্গম (Budding) পদ্ধতিৰে নতুন জীৱ সৃষ্টি কৰে।",
+        expRoman: "Yeast aru Hydra-i mukulodgom (Budding) poddhotire notun jiwon sristi kore."
+      },
+      {
+        ch: 9,
+        qAs: "মেন্ডেলৰ একসংকৰ ক্ৰছৰ F₂ জনুত ফিন’টাইপিক অনুপাত কিমান?",
+        qRoman: "Mendel-or ekxongkor cross-or F₂ jonut phenotypic onupat kiman?",
+        optsAs: ["1:1", "3:1", "2:1", "9:3:3:1"],
+        optsRoman: ["1:1", "3:1", "2:1", "9:3:3:1"],
+        ans: 1,
+        expAs: "একসংকৰ ক্ৰছত ওখ আৰু চাপৰ গছৰ ফিন’টাইপিক অনুপাত ৩:১ হয়।",
+        expRoman: "Ekxongkor cross-ot okho aru sapor gosor phenotypic onupat 3:1 hoy."
+      },
+      {
+        ch: 10,
+        qAs: "লেন্সৰ ক্ষমতাৰ SI একক কি?",
+        qRoman: "Lensor khyomotar SI ekok ki?",
+        optsAs: ["মিটাৰ", "ৱাট", "ডায়প্টাৰ (D)", "জুল"],
+        optsRoman: ["Meter", "Watt", "Dioptre (D)", "Joule"],
+        ans: 2,
+        expAs: "P = 1/f (মিটাৰত), গতিকে লেন্সৰ ক্ষমতাৰ SI একক ডায়প্টাৰ (Dioptre, D)।",
+        expRoman: "P = 1/f (meter-ot), gotike lensor khyomotar SI ekok Dioptre (D)."
+      },
+      {
+        ch: 11,
+        qAs: "স্বাভাৱিক চকুৰ বাবে স্পষ্ট দৃষ্টিৰ ন্যূনতম দূৰত্ব কিমান?",
+        qRoman: "Xwabhabik sokur babe sposto dristir nyunotom durotwo kiman?",
+        optsAs: ["5 cm", "15 cm", "25 cm", "50 cm"],
+        optsRoman: ["5 cm", "15 cm", "25 cm", "50 cm"],
+        ans: 2,
+        expAs: "স্বাভাৱিক মানুহৰ চকুৰ নিকট বিন্দু প্ৰায় ২৫ চেণ্টিমিটাৰ (25 cm)।",
+        expRoman: "Xwabhabik manuhor sokur nikot bindu pray 25 cm."
+      },
+      {
+        ch: 12,
+        qAs: "বৈদ্যুতিক ৰোধৰ SI একক কি?",
+        qRoman: "Boidyutik rodhor SI ekok ki?",
+        optsAs: ["ভল্ট (V)", "এম্পিয়াৰ (A)", "ওম (Ω)", "কুলম্ব (C)"],
+        optsRoman: ["Volt (V)", "Ampere (A)", "Ohm (Ω)", "Coulomb (C)"],
+        ans: 2,
+        expAs: "R = V/I, যাৰ একক ওম (Ohm, Ω)।",
+        expRoman: "R = V/I, jar ekok Ohm (Ω)."
+      },
+      {
+        ch: 13,
+        qAs: "কোন সঁজুলিৰে যান্ত্ৰিক শক্তিক বৈদ্যুতিক শক্তিলৈ ৰূপান্তৰ কৰা হয়?",
+        qRoman: "Kun xonjulire jantrik xoktik boidyutik xoktiloi rupantor kora hoy?",
+        optsAs: ["বৈদ্যুতিক মটৰ", "জেনেৰেটৰ", "এমিটাৰ", "ভল্টমিটাৰ"],
+        optsRoman: ["Boidyutik Motor", "Generator", "Ammeter", "Voltmeter"],
+        ans: 1,
+        expAs: "বৈদ্যুতিক জেনেৰেটৰে চুম্বকীয় আৱেশেৰে যান্ত্ৰিক শক্তিক বিদ্যুৎ শক্তিলৈ বদলায়।",
+        expRoman: "Boidyutik generatore sumbokiyo abexere jantrik xoktik bidyut xoktiloi bodlay."
+      },
+      {
+        ch: 14,
+        qAs: "তলৰ কোনটো নৱীকৰণযোগ্য শক্তিৰ উৎস?",
+        qRoman: "Tolór kuntu nobikoronjogyo xoktir utso?",
+        optsAs: ["কয়লা", "পেট্ৰ’লিয়াম", "সৌৰ শক্তি", "প্ৰাকৃতিক গেছ"],
+        optsRoman: ["Koyla", "Petroleum", "Xouro xokti", "Prakritik gas"],
+        ans: 2,
+        expAs: "সৌৰ শক্তি কেতিয়াও শেষ নহয় আৰু ই প্ৰদূষণমুক্ত নৱীকৰণযোগ্য উৎস।",
+        expRoman: "Xouro xokti ketiyao xex nohoy aru i produsonmukto nobikoronjogyo utso."
+      },
+      {
+        ch: 15,
+        qAs: "অ’জনৰ ৰাসায়নিক সংকেত কি?",
+        qRoman: "Ozone-or raxayonik xongket ki?",
+        optsAs: ["O", "O₂", "O₃", "CO₂"],
+        optsRoman: ["O", "O₂", "O₃", "CO₂"],
+        ans: 2,
+        expAs: "অ’জন (O₃) তিনিটা অক্সিজেন পৰমাণুৰে গঠিত আৰু UV ৰশ্মি শোষণ কৰে।",
+        expRoman: "Ozone (O₃) tinita oxygen poromanure gothito aru UV rosmi xoxon kore."
+      },
+      {
+        ch: 16,
+        qAs: "পৰিৱেশ ৰক্ষাৰ ৫টা ‘R’ত কোনটো নপৰে?",
+        qRoman: "Poriwex rokhyar 5-ta 'R'-ot kuntu nopore?",
+        optsAs: ["Refuse", "Reduce", "Recycle", "Replace-all-trees"],
+        optsRoman: ["Refuse", "Reduce", "Recycle", "Replace-all-trees"],
+        ans: 3,
+        expAs: "পাঁচটা ‘R’ হ’ল: Refuse, Reduce, Reuse, Repurpose আৰু Recycle।",
+        expRoman: "Pasta 'R' hol: Refuse, Reduce, Reuse, Repurpose aru Recycle."
+      }
+    ];
+
+    const FORMULAS = [
+      { subj: "phys", titleAs: "ওমৰ সূত্ৰ (Ohm's Law)", titleRoman: "Ohm's Law", expr: "V = I × R", descAs: "V = বিভৱ ভেদ (Volt), I = প্ৰৱাহ (Ampere), R = ৰোধ (Ohm Ω)।", descRoman: "V = Voltage (V), I = Current (A), R = Resistance (Ω)." },
+      { subj: "phys", titleAs: "বৈদ্যুতিক ক্ষমতা (Power)", titleRoman: "Electric Power", expr: "P = V·I = I²R = V²/R", descAs: "ক্ষমতাৰ SI একক ৱাট (W); ১ kWh = 3.6 × 10⁶ Joule।", descRoman: "SI unit: Watt (W). Commercial energy: 1 kWh = 3.6 × 10⁶ J." },
+      { subj: "phys", titleAs: "জুলৰ তাপীয় সূত্ৰ", titleRoman: "Joule's Law of Heating", expr: "H = I² × R × t", descAs: "ৰোধকত উৎপন্ন তাপ প্ৰৱাহৰ বৰ্গ, ৰোধ আৰু সময়ৰ সমানুপাতিক।", descRoman: "Heat produced in a resistor over time t (seconds)." },
+      { subj: "phys", titleAs: "শ্ৰেণী আৰু সমান্তৰাল ৰোধ", titleRoman: "Series & Parallel Resistance", expr: "Rₛ = R₁+R₂  |  1/Rₚ = 1/R₁+1/R₂", descAs: "শ্ৰেণীত মুঠ ৰোধ বাঢ়ে, সমান্তৰালত মুঠ ৰোধ কমে।", descRoman: "Total R increases in series, decreases in parallel." },
+      { subj: "phys", titleAs: "দাপোনৰ সূত্ৰ (Mirror)", titleRoman: "Mirror Formula", expr: "1/f = 1/v + 1/u", descAs: "f = ফ’কাছ দৈৰ্ঘ্য, v = প্ৰতিবিম্ব দূৰত্ব, u = লক্ষ্যবস্তু দূৰত্ব।", descRoman: "f = focal length, v = image distance, u = object distance." },
+      { subj: "phys", titleAs: "লেন্সৰ সূত্ৰ (Lens)", titleRoman: "Lens Formula", expr: "1/f = 1/v − 1/u", descAs: "বিবৰ্ধন m = h′/h = v/u (লেন্সৰ বাবে)।", descRoman: "Magnification m = h′/h = v/u for thin lenses." },
+      { subj: "phys", titleAs: "লেন্সৰ ক্ষমতা (Power)", titleRoman: "Power of a Lens", expr: "P = 1 / f (in metres)", descAs: "SI একক ডায়প্টাৰ (D)। উত্তল লেন্সৰ বাবে P ধনাত্মক।", descRoman: "SI unit: Dioptre (D). Positive for convex, negative for concave." },
+      { subj: "phys", titleAs: "স্নেলৰ সূত্ৰ (Refraction)", titleRoman: "Snell's Law", expr: "n = sin i / sin r", descAs: "আপতন কোণৰ ছাইন আৰু প্ৰতিসৰণ কোণৰ ছাইনৰ অনুপাত ধ্ৰুৱক।", descRoman: "Refractive index n = speed of light in vacuum / medium." },
+      { subj: "chem", titleAs: "প্ৰশমন বিক্ৰিয়া", titleRoman: "Neutralisation Reaction", expr: "Acid + Base → Salt + H₂O", descAs: "যেনে: HCl + NaOH → NaCl + H₂O।", descRoman: "Example: HCl + NaOH → NaCl + H₂O." },
+      { subj: "chem", titleAs: "চূণপানী পৰীক্ষা", titleRoman: "Lime Water Test for CO₂", expr: "Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O", descAs: "CO₂ পাৰ কৰিলে চূণপানী গাখীৰৰ দৰে বগা হৈ পৰে।", descRoman: "CO₂ turns lime water milky due to white CaCO₃ precipitate." },
+      { subj: "chem", titleAs: "খোৱা ছ’ডা প্ৰস্তুতি", titleRoman: "Baking Soda Decomposition", expr: "2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑", descAs: "তাপ দিলে CO₂ গেছ ওলাই পিঠা-কেক ফুলাই তোলে।", descRoman: "On heating releases CO₂ gas that makes cakes fluffy." },
+      { subj: "chem", titleAs: "প্লাষ্টাৰ অৱ পেৰিছ", titleRoman: "Plaster of Paris", expr: "CaSO₄·½H₂O + 1½H₂O → CaSO₄·2H₂O", descAs: "পানী মিহলালে কঠিন জিপছামলৈ (Gypsum) ৰূপান্তৰিত হয়।", descRoman: "Mixes with water to set into hard solid Gypsum." },
+      { subj: "chem", titleAs: "হাইড্ৰ’কাৰ্বন শ্ৰেণী", titleRoman: "Hydrocarbon General Formulas", expr: "CₙH₂ₙ₊₂  |  CₙH₂ₙ  |  CₙH₂ₙ₋₂", descAs: "ক্ৰমে এলকেন (একক), এলকিন (দ্বি) আৰু এলকাইন (ত্ৰি-বান্ধনী)।", descRoman: "Alkane (single), Alkene (double), Alkyne (triple bond)." },
+      { subj: "chem", titleAs: "ইথানলৰ দহন", titleRoman: "Combustion of Ethanol", expr: "C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O + Heat", descAs: "কাৰ্বন যৌগ জ্বলিলে CO₂, পানী আৰু তাপ-পোহৰ উৎপন্ন হয়।", descRoman: "Clean blue flame producing CO₂, water vapour, heat & light." },
+      { subj: "bio", titleAs: "সালোক সংশ্লেষণ", titleRoman: "Photosynthesis", expr: "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O", descAs: "সূৰ্যৰ পোহৰ আৰু ক্ল’ৰ’ফিলৰ উপস্থিতিত গ্লুক’জ প্ৰস্তুত হয়।", descRoman: "Occurs in chloroplasts using sunlight and chlorophyll." },
+      { subj: "bio", titleAs: "সবাত শ্বসন (Aerobic)", titleRoman: "Aerobic Respiration", expr: "Glucose → Pyruvate → 6CO₂ + 6H₂O + 38 ATP", descAs: "মাইট’কণ্ড্ৰিয়াত অক্সিজেনৰ উপস্থিতিত অধিক শক্তি উৎপন্ন হয়।", descRoman: "Happens inside mitochondria yielding maximum energy." },
+      { subj: "bio", titleAs: "অ’জন সৃষ্টি", titleRoman: "Ozone Formation", expr: "O₂ →(UV) O + O  ;  O + O₂ → O₃", descAs: "স্ট্ৰেট’স্ফিয়াৰত UV ৰশ্মিৰ প্ৰভাৱত অ’জন স্তৰ গঠিত হয়।", descRoman: "Protects Earth from harmful ultraviolet radiation." },
+      { subj: "bio", titleAs: "১০% শক্তি নিয়ম", titleRoman: "10% Energy Transfer Law", expr: "Eₙ₊₁ = 0.10 × Eₙ", descAs: "প্ৰতিটো পৌষ্টিক স্তৰত মাত্ৰ ১০% শক্তিহে পৰৱৰ্তী স্তৰলৈ যায়।", descRoman: "Only ~10% of energy passes to the next trophic level." }
+    ];
+
+    /* ------------------------------------------------------------------
+       APP STATE
+    ------------------------------------------------------------------ */
+    const state = {
+      screen: "menu", // 'menu' | 'classroom'
+      mode: localStorage.getItem("eb_mode") === "assamese_roman" ? "assamese_roman" : "assamese_script",
+      quality: localStorage.getItem("eb_quality") === "low" ? "low" : "high",
+      chapterNum: 1,
+      drawerOpen: false,
+      activeModal: null, // 'chapters' | 'quiz' | 'formulas' | null
+      formulaFilter: "all",
+      messages: [],
+      isAsking: false,
+      isListening: false,
+      isSpeaking: false,
+      lastBabaReply: "",
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizFinished: false,
+      // 3D animation states
+      waveTimer: 0,
+      nodTimer: 0,
+      celebrateTimer: 0,
+      encourageTimer: 0,
+      lipTarget: 0,
+      lipCurrent: 0,
+      syllableTimer: null,
+      pointerX: 0,
+      pointerY: 0,
+      portraitBlocked: window.matchMedia("(orientation: portrait)").matches
+    };
+
+    function getActiveChapter() {
+      return CHAPTERS.find((c) => c.num === state.chapterNum) || CHAPTERS[0];
+    }
+
+    function chapterTitle(ch) {
+      return state.mode === "assamese_roman" ? ch.roman : ch.as;
+    }
+
+    function welcomeMessage() {
+      const ch = getActiveChapter();
+      if (state.mode === "assamese_roman") {
+        return `Nomoskar moromór chatro-chatri! Moi tumalokor Assamese Einstein Baba. Aji ami Chapter ${ch.num}: ${ch.roman} (${ch.en}) pohim. Tumi jikono proshno xudhiba para—likhi ba Mic butam dabi!`;
+      }
+      return `নমস্কাৰ মৰমৰ ছাত্ৰ-ছাত্ৰী! মই তোমালোকৰ অসমীয়া আইনষ্টাইন বাবা। আজি আমি পাঠ ${ch.num}: ${ch.as} (${ch.en}) পঢ়িম। যিকোনো প্ৰশ্ন সোধা—লিখি বা মাইক বুটাম টিপি!`;
+    }
+
+    /* ------------------------------------------------------------------
+       DOM REFERENCES
+    ------------------------------------------------------------------ */
+    const canvas = document.getElementById("scene-canvas");
+    const fallbackScene = document.getElementById("fallback-scene");
+    const menuOverlay = document.getElementById("menu-overlay");
+    const classroomHud = document.getElementById("classroom-hud");
+    const chatDrawer = document.getElementById("chat-drawer");
+    const btnToggleDrawer = document.getElementById("btn-toggle-drawer");
+    const modalOverlay = document.getElementById("modal-overlay");
+    const modalTitle = document.getElementById("modal-title");
+    const modalSearch = document.getElementById("modal-search");
+    const modalBody = document.getElementById("modal-body");
+    const toastEl = document.getElementById("toast");
+    const captionBar = document.getElementById("caption-bar");
+    const eqBars = document.getElementById("eq-bars");
+    const dockStatusText = document.getElementById("dock-status-text");
+    const btnMic = document.getElementById("btn-mic");
+    const micLabel = document.getElementById("mic-label");
+    const btnSpeak = document.getElementById("btn-speak");
+    const speakLabel = document.getElementById("speak-label");
+    const speakIconPlay = document.getElementById("speak-icon-play");
+    const speakIconStop = document.getElementById("speak-icon-stop");
+    const chatMessagesEl = document.getElementById("chat-messages");
+    const starterChipsEl = document.getElementById("starter-chips");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const btnSendChat = document.getElementById("btn-send-chat");
+    const hudChapterLabel = document.getElementById("hud-chapter-label");
+    const menuChapterPreview = document.getElementById("menu-chapter-preview");
+    const drawerChapterTitle = document.getElementById("drawer-chapter-title");
+    const drawerChapterSub = document.getElementById("drawer-chapter-sub");
+    const btnHudQuality = document.getElementById("btn-hud-quality");
+
+    let toastTimer = null;
+    function showToast(msg, duration = 3200) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), duration);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatReplySafe(text) {
+      const escaped = escapeHtml(text);
+      return escaped
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code style=\"background:rgba(0,0,0,.28);padding:1px 5px;border-radius:5px\">$1</code>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function stripForSpeech(text) {
+      return String(text || "")
+        .replace(/\*\*/g, "")
+        .replace(/[`#_*]/g, " ")
+        .replace(/→/g, " gives ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    /* ------------------------------------------------------------------
+       THREE.JS 3D CLASSROOM & ASSAMESE EINSTEIN BABA
+    ------------------------------------------------------------------ */
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let sunLight = null;
+    let lampLight = null;
+    let dustPoints = null;
+    let beamMeshes = [];
+    let lampPivot = null;
+    let bookGroup = null;
+    let bookPageTex = null;
+    let bookPageCanvas = null;
+    let boardTex = null;
+    let boardCanvas = null;
+    let sparklePoints = null;
+    let webglReady = false;
+
+    // Baba articulated joints
+    let babaRoot = null;
+    let torsoPivot = null;
+    let headPivot = null;
+    let leftArmPivot = null;
+    let leftForearmPivot = null;
+    let rightArmPivot = null;
+    let rightForearmPivot = null;
+    let mouthGroup = null;
+    let upperLip = null;
+    let lowerLip = null;
+    let leftLid = null;
+    let rightLid = null;
+    let leftBrow = null;
+    let rightBrow = null;
+    let gamusaLeft = null;
+    let gamusaRight = null;
+    let blinkTimer = 2.4;
+    let blinkPhase = 0;
+
+    const camPosTarget = new THREE.Vector3(0, 1.62, 3.85);
+    const camLookTarget = new THREE.Vector3(-0.78, 1.48, -0.4);
+    const camLookCurrent = new THREE.Vector3(-0.78, 1.48, -0.4);
+
+    function makeWoodTexture(base = "#6d4226", dark = "#492a15", grain = "#8b5a36") {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 64; i++) {
+        const y = i * 4;
+        ctx.fillStyle = i % 3 === 0 ? dark : grain;
+        ctx.globalAlpha = 0.14 + (i % 5) * 0.03;
+        ctx.fillRect(0, y, 256, 2 + (i % 2));
+      }
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = dark;
+      for (let i = 0; i < 20; i++) {
+        ctx.beginPath();
+        const sy = Math.random() * 256;
+        ctx.moveTo(0, sy);
+        ctx.bezierCurveTo(85, sy + (Math.random() - 0.5) * 14, 170, sy + (Math.random() - 0.5) * 14, 256, sy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function makeWallTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#e8dcc4";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 320; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#dfd0b3" : "#f3ead6";
+        ctx.globalAlpha = 0.12;
+        ctx.beginPath();
+        ctx.arc(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function makeGamusaTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 1024;
+      const ctx = c.getContext("2d");
+      // Woven ivory cotton base
+      ctx.fillStyle = "#f9f3e8";
+      ctx.fillRect(0, 0, 256, 1024);
+
+      // Subtle weave lines
+      ctx.fillStyle = "#ebe0cb";
+      ctx.globalAlpha = 0.45;
+      for (let y = 0; y < 1024; y += 8) ctx.fillRect(0, y, 256, 2);
+      for (let x = 0; x < 256; x += 8) ctx.fillRect(x, 0, 2, 1024);
+      ctx.globalAlpha = 1;
+
+      // Iconic crimson side border stripes (Paari)
+      ctx.fillStyle = "#b81d24";
+      ctx.fillRect(10, 0, 22, 1024);
+      ctx.fillRect(224, 0, 22, 1024);
+      ctx.fillRect(38, 0, 5, 1024);
+      ctx.fillRect(213, 0, 5, 1024);
+
+      // Phulam diamond floral bands near bottom & top ends
+      const drawDiamondMotif = (cx, cy, r) => {
+        ctx.fillStyle = "#b81d24";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r * 0.78, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r * 0.78, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f9f3e8";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        // Petals
+        ctx.fillStyle = "#b81d24";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      const drawBand = (startY) => {
+        ctx.fillStyle = "#b81d24";
+        ctx.fillRect(0, startY, 256, 12);
+        ctx.fillRect(0, startY + 20, 256, 6);
+        for (let r = 0; r < 3; r++) {
+          const rowY = startY + 64 + r * 54;
+          const cols = r === 1 ? [76, 128, 180] : [98, 158];
+          cols.forEach((cx) => drawDiamondMotif(cx, rowY, 22));
+        }
+        ctx.fillStyle = "#b81d24";
+        ctx.fillRect(0, startY + 216, 256, 8);
+        ctx.fillRect(0, startY + 232, 256, 14);
+        // White geometric accents inside bottom stripe
+        ctx.fillStyle = "#f9f3e8";
+        for (let x = 24; x < 240; x += 24) {
+          ctx.beginPath();
+          ctx.moveTo(x, startY + 233);
+          ctx.lineTo(x + 7, startY + 239);
+          ctx.lineTo(x, startY + 245);
+          ctx.lineTo(x - 7, startY + 239);
+          ctx.closePath();
+          ctx.fill();
+        }
+      };
+
+      drawBand(720);
+      drawBand(36);
+
+      // Center subtle vertical crimson thread accents
+      ctx.fillStyle = "#b81d24";
+      for (let y = 320; y < 690; y += 72) {
+        drawDiamondMotif(128, y, 16);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeSoftCircleTexture(inner = "rgba(255,248,215,1)", outer = "rgba(255,248,215,0)") {
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, inner);
+      g.addColorStop(0.45, inner.replace("1)", "0.55)"));
+      g.addColorStop(1, outer);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    function makeBeamTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 512;
+      const ctx = c.getContext("2d");
+      const vg = ctx.createLinearGradient(0, 0, 0, 512);
+      vg.addColorStop(0, "rgba(255, 232, 168, 0.36)");
+      vg.addColorStop(0.45, "rgba(255, 224, 146, 0.14)");
+      vg.addColorStop(1, "rgba(255, 220, 140, 0)");
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, 256, 512);
+      // Soft horizontal feathering
+      ctx.globalCompositeOperation = "destination-in";
+      const hg = ctx.createLinearGradient(0, 0, 256, 0);
+      hg.addColorStop(0, "rgba(0,0,0,0)");
+      hg.addColorStop(0.24, "rgba(0,0,0,1)");
+      hg.addColorStop(0.76, "rgba(0,0,0,1)");
+      hg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 0, 256, 512);
+      ctx.globalCompositeOperation = "source-over";
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeWindowSkyTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 512;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, "#fff5cc");
+      g.addColorStop(0.42, "#ffd98c");
+      g.addColorStop(0.72, "#7ab27e");
+      g.addColorStop(1, "#3d6b47");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 512);
+      // Warm sun orb
+      const sg = ctx.createRadialGradient(130, 145, 10, 130, 145, 120);
+      sg.addColorStop(0, "rgba(255,255,235,0.95)");
+      sg.addColorStop(0.5, "rgba(255,230,150,0.45)");
+      sg.addColorStop(1, "rgba(255,230,150,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, 256, 300);
+      // Soft rolling Assam hills & tea bush silhouette
+      ctx.fillStyle = "rgba(48, 92, 58, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(0, 390);
+      ctx.quadraticCurveTo(75, 320, 155, 368);
+      ctx.quadraticCurveTo(215, 340, 256, 378);
+      ctx.lineTo(256, 512);
+      ctx.lineTo(0, 512);
+      ctx.closePath();
+      ctx.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function drawChalkboardDoodle(ctx, doodle, cx, cy) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 240, 186, 0.78)";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      switch (doodle) {
+        case "prism":
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 55); ctx.lineTo(cx - 58, cy + 48); ctx.lineTo(cx + 58, cy + 48); ctx.closePath();
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.72)";
+          ctx.beginPath(); ctx.moveTo(cx - 100, cy + 8); ctx.lineTo(cx - 28, cy + 2); ctx.stroke();
+          ["#ff8d7a", "#ffe07d", "#84e8b2", "#8ec5ff"].forEach((col, i) => {
+            ctx.strokeStyle = col;
+            ctx.beginPath(); ctx.moveTo(cx + 28, cy + 2); ctx.lineTo(cx + 98, cy - 12 + i * 16); ctx.stroke();
+          });
+          break;
+        case "circuit":
+          ctx.strokeRect(cx - 55, cy - 38, 110, 76);
+          ctx.fillStyle = "#1d4537"; ctx.fillRect(cx - 14, cy - 52, 28, 28);
+          ctx.beginPath(); ctx.arc(cx, cy - 38, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "#ffe07d"; ctx.beginPath(); ctx.arc(cx, cy - 38, 6, 0, Math.PI * 2); ctx.fill();
+          break;
+        case "leaf":
+        case "tree":
+          ctx.strokeStyle = "rgba(154, 232, 178, 0.85)";
+          ctx.beginPath();
+          ctx.moveTo(cx - 48, cy + 42);
+          ctx.quadraticCurveTo(cx - 42, cy - 45, cx + 48, cy - 42);
+          ctx.quadraticCurveTo(cx + 38, cy + 36, cx - 48, cy + 42);
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 48, cy + 42); ctx.lineTo(cx + 38, cy - 32); ctx.stroke();
+          break;
+        case "dna":
+          for (let i = -3; i <= 3; i++) {
+            const x = cx + i * 20;
+            const y1 = cy + Math.sin(i * 0.9) * 32;
+            const y2 = cy - Math.sin(i * 0.9) * 32;
+            ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+            ctx.fillStyle = "#ffe07d"; ctx.beginPath(); ctx.arc(x, y1, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#a5ebd0"; ctx.beginPath(); ctx.arc(x, y2, 5, 0, Math.PI * 2); ctx.fill();
+          }
+          break;
+        default:
+          // Classic Bohr Atom
+          for (let a = 0; a < 3; a++) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((a * Math.PI) / 3);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 58, 22, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = "#ffe07d";
+          ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
+          break;
+      }
+      ctx.restore();
+    }
+
+    function updateChalkboardTexture() {
+      if (!boardCanvas || !boardTex) return;
+      const ch = getActiveChapter();
+      const ctx = boardCanvas.getContext("2d");
+      const w = boardCanvas.width, h = boardCanvas.height;
+
+      // Deep emerald-sage chalkboard slate
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 60, w * 0.5, h * 0.5, w * 0.65);
+      bg.addColorStop(0, "#245443");
+      bg.addColorStop(1, "#16352a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle wiped chalk dust smudges
+      ctx.fillStyle = "rgba(255, 255, 245, 0.045)";
+      for (let i = 0; i < 24; i++) {
+        ctx.fillRect(Math.random() * w * 0.7, Math.random() * h, 140 + Math.random() * 220, 12 + Math.random() * 26);
+      }
+
+      // Soft chalk border rule
+      ctx.strokeStyle = "rgba(250, 244, 224, 0.25)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(22, 22, w - 44, h - 44);
+
+      // Top header
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f7d47c";
+      ctx.font = "700 32px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+      const headerTxt = state.mode === "assamese_roman"
+        ? `Assamese Einstein Baba • Ch ${ch.num}`
+        : `অসমীয়া আইনষ্টাইন বাবা • পাঠ ${ch.num}`;
+      ctx.fillText(headerTxt, w * 0.5, 80);
+
+      // Left formula area
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(248, 244, 232, 0.92)";
+      ctx.font = "600 34px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+      const titleLine = state.mode === "assamese_roman" ? ch.roman : ch.as;
+      ctx.fillText(titleLine, 54, 152, 900);
+
+      ctx.fillStyle = "rgba(214, 238, 226, 0.8)";
+      ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(ch.en, 54, 192);
+
+      // Golden chalk formula box (positioned left of Baba so always unobstructed)
+      ctx.strokeStyle = "rgba(247, 212, 124, 0.5)";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(52, 216, 336, 82);
+      ctx.fillStyle = "#fff4cf";
+      ctx.font = "700 24px 'Plus Jakarta Sans', monospace";
+      const formulaShort = ch.formula.split("|")[0].trim();
+      ctx.fillText(formulaShort, 68, 265, 304);
+
+      // Classic small chalkboard equations stacked cleanly on far-left
+      ctx.fillStyle = "rgba(248, 244, 232, 0.58)";
+      ctx.font = "italic 22px Georgia, serif";
+      ctx.fillText("E = mc²   •   V = I × R", 54, 344);
+      ctx.fillText("pH = −log[H⁺]", 54, 378);
+
+      // Right doodle raised clear of floating book
+      drawChalkboardDoodle(ctx, ch.doodle, 825, 235);
+
+      // Bottom-left Class 10 badge (clear of Baba & floating book)
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(247, 212, 124, 0.68)";
+      ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Class 10 Science • ASSEB / SEBA", 54, h - 42);
+
+      boardTex.needsUpdate = true;
+    }
+
+    function updateBookTexture() {
+      if (!bookPageCanvas || !bookPageTex) return;
+      const ch = getActiveChapter();
+      const ctx = bookPageCanvas.getContext("2d");
+      const w = bookPageCanvas.width, h = bookPageCanvas.height;
+      ctx.fillStyle = "#fcf4e0";
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle paper border
+      ctx.strokeStyle = "rgba(148, 108, 62, 0.35)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+
+      ctx.fillStyle = "#b81d24";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`CH ${ch.num}`, w * 0.5, 68);
+
+      ctx.fillStyle = "#2b2117";
+      ctx.font = "700 24px 'Noto Sans Bengali', sans-serif";
+      ctx.fillText(state.mode === "assamese_roman" ? ch.roman : ch.as, w * 0.5, 118, 204);
+
+      // Decorative science diagram
+      ctx.strokeStyle = "#25634f";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, 220, 56, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, 220, 82, 26, 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, 220, 82, 26, -0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#d9942a";
+      ctx.beginPath();
+      ctx.arc(w * 0.5, 220, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Printed text lines
+      ctx.fillStyle = "rgba(43, 33, 23, 0.5)";
+      for (let i = 0; i < 6; i++) {
+        const y = 325 + i * 24;
+        ctx.fillRect(48, y, w - 96 - (i === 5 ? 80 : 0), 7);
+      }
+
+      bookPageTex.needsUpdate = true;
+    }
+
+    function createBaba() {
+      babaRoot = new THREE.Group();
+      babaRoot.position.set(0, 0, -0.22);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99c72, roughness: 0.66, metalness: 0.02 });
+      const cheekMat = new THREE.MeshStandardMaterial({ color: 0xd9736a, roughness: 0.78, transparent: true, opacity: 0.36 });
+      const coatMat = new THREE.MeshStandardMaterial({ color: 0x3b322b, roughness: 0.84, metalness: 0.04 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf4ede0, roughness: 0.78 });
+      const tieMat = new THREE.MeshStandardMaterial({ color: 0x8d2326, roughness: 0.72 });
+      const pantMat = new THREE.MeshStandardMaterial({ color: 0x2a2522, roughness: 0.88 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x2b190f, roughness: 0.45, metalness: 0.1 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.92 });
+      const hairShadeMat = new THREE.MeshStandardMaterial({ color: 0xe6e1d5, roughness: 0.92 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xdba84b, roughness: 0.28, metalness: 0.82 });
+      const gamusaTex = makeGamusaTexture();
+      const gamusaMat = new THREE.MeshStandardMaterial({
+        map: gamusaTex,
+        roughness: 0.88,
+        side: THREE.DoubleSide
+      });
+
+      // Legs & Shoes (grounded at y = 0)
+      [-0.12, 0.12].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.74, 14), pantMat);
+        leg.position.set(lx, 0.44, 0);
+        leg.castShadow = true;
+        babaRoot.add(leg);
+
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.24), shoeMat);
+        shoe.position.set(lx, 0.045, 0.05);
+        shoe.castShadow = true;
+        babaRoot.add(shoe);
+      });
+
+      // Torso pivot (breathes warmly)
+      torsoPivot = new THREE.Group();
+      torsoPivot.position.set(0, 0.82, 0);
+      babaRoot.add(torsoPivot);
+
+      // Coat lower skirt
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.285, 0.22, 18), coatMat);
+      skirt.position.set(0, 0.04, 0);
+      skirt.scale.set(1.04, 1, 0.76);
+      skirt.castShadow = true;
+      torsoPivot.add(skirt);
+
+      // Main professor coat torso
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.238, 0.56, 20), coatMat);
+      torso.position.set(0, 0.30, 0);
+      torso.scale.set(1.08, 1, 0.74);
+      torso.castShadow = true;
+      torso.receiveShadow = true;
+      torsoPivot.add(torso);
+
+      // Rounded shoulders cap
+      const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.258, 18, 12), coatMat);
+      shoulderCap.position.set(0, 0.53, 0);
+      shoulderCap.scale.set(1.16, 0.36, 0.74);
+      shoulderCap.castShadow = true;
+      torsoPivot.add(shoulderCap);
+
+      // Ivory kurta/shirt V-front tucked neatly behind lapels
+      const shirtFront = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.32, 4), shirtMat);
+      shirtFront.position.set(0, 0.415, 0.15);
+      shirtFront.rotation.z = Math.PI;
+      shirtFront.rotation.y = Math.PI * 0.25;
+      shirtFront.scale.set(0.95, 1, 0.35);
+      torsoPivot.add(shirtFront);
+
+      // Crisp shirt collar ring
+      const shirtCollar = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.018, 8, 20), shirtMat);
+      shirtCollar.position.set(0, 0.565, 0.02);
+      shirtCollar.rotation.x = Math.PI * 0.48;
+      torsoPivot.add(shirtCollar);
+
+      // Warm maroon bow-tie cleanly in front of collar
+      const tieKnot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), tieMat);
+      tieKnot.position.set(0, 0.538, 0.194);
+      torsoPivot.add(tieKnot);
+      [-0.034, 0.034].forEach((bx) => {
+        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.048, 8), tieMat);
+        wing.position.set(bx, 0.538, 0.191);
+        wing.rotation.z = bx < 0 ? -Math.PI / 2 : Math.PI / 2;
+        wing.scale.set(0.75, 1, 0.52);
+        torsoPivot.add(wing);
+      });
+
+      // Coat lapels
+      [-0.088, 0.088].forEach((lx) => {
+        const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.25, 0.028), coatMat);
+        lapel.position.set(lx, 0.45, 0.176);
+        lapel.rotation.z = lx < 0 ? -0.34 : 0.34;
+        lapel.rotation.y = lx < 0 ? 0.18 : -0.18;
+        torsoPivot.add(lapel);
+      });
+
+      // Brass coat buttons
+      [0.24, 0.14].forEach((by) => {
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), brassMat);
+        btn.position.set(0, by, 0.194);
+        torsoPivot.add(btn);
+      });
+
+      // Breast pocket with little white chalk peeking out
+      const chalkStick = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.065, 8), hairMat);
+      chalkStick.position.set(0.145, 0.425, 0.195);
+      chalkStick.rotation.z = -0.14;
+      torsoPivot.add(chalkStick);
+
+      // Iconic Red-and-White Assamese Phulam Gamusa draped over shoulders!
+      const gamusaCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.165, 0.036, 12, 26, Math.PI * 1.28),
+        gamusaMat
+      );
+      gamusaCollar.position.set(0, 0.585, -0.02);
+      gamusaCollar.rotation.x = Math.PI * 0.46;
+      gamusaCollar.rotation.z = Math.PI * 0.86;
+      gamusaCollar.scale.set(1.06, 1.0, 0.72);
+      gamusaCollar.castShadow = true;
+      torsoPivot.add(gamusaCollar);
+
+      const buildGamusaEnd = (side) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 0.155, 0.57, 0.125);
+        // Contoured strip curving smoothly down front of chest
+        const stripGeo = new THREE.PlaneGeometry(0.118, 0.54, 4, 14);
+        const pos = stripGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const y = pos.getY(i); // +0.27 top to -0.27 bottom
+          const t = (0.27 - y) / 0.54; // 0 top, 1 bottom
+          const bulgeZ = Math.sin(t * Math.PI * 0.82) * 0.092 + t * 0.015;
+          const flareX = Math.sin(t * Math.PI) * side * 0.012;
+          pos.setZ(i, bulgeZ);
+          pos.setX(i, pos.getX(i) + flareX);
+        }
+        stripGeo.computeVertexNormals();
+        const strip = new THREE.Mesh(stripGeo, gamusaMat);
+        strip.position.set(0, -0.25, 0.01);
+        strip.rotation.y = side * 0.14;
+        strip.castShadow = true;
+        pivot.add(strip);
+
+        // Delicate white/red fringes at tip
+        for (let f = -2; f <= 2; f++) {
+          const tassel = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.005, 0.004, 0.055, 5),
+            f % 2 === 0 ? gamusaMat : new THREE.MeshStandardMaterial({ color: 0xb81d24, roughness: 0.9 })
+          );
+          tassel.position.set(f * 0.022 + side * 0.008, -0.545, 0.068);
+          pivot.add(tassel);
+        }
+        return pivot;
+      };
+
+      gamusaLeft = buildGamusaEnd(-1);
+      gamusaRight = buildGamusaEnd(1);
+      torsoPivot.add(gamusaLeft, gamusaRight);
+
+      // Neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.088, 0.14, 14), skinMat);
+      neck.position.set(0, 0.62, 0);
+      torsoPivot.add(neck);
+
+      // Head Group (nods, tilts, looks toward book/student)
+      headPivot = new THREE.Group();
+      headPivot.position.set(0, 0.66, 0.01);
+      torsoPivot.add(headPivot);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.205, 28, 22), skinMat);
+      head.position.set(0, 0.19, 0);
+      head.scale.set(0.98, 1.07, 0.96);
+      head.castShadow = true;
+      headPivot.add(head);
+
+      // Ears
+      [-0.198, 0.198].forEach((ex) => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), skinMat);
+        ear.position.set(ex, 0.18, -0.01);
+        ear.scale.set(0.55, 1.05, 0.8);
+        headPivot.add(ear);
+      });
+
+      // Warm rosy cheeks
+      [-0.105, 0.105].forEach((cx) => {
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), cheekMat);
+        cheek.position.set(cx, 0.135, 0.158);
+        cheek.scale.set(1.1, 0.72, 0.45);
+        headPivot.add(cheek);
+      });
+
+      // Friendly rounded nose
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 12), skinMat);
+      nose.position.set(0, 0.165, 0.204);
+      nose.scale.set(0.88, 1.05, 1.15);
+      headPivot.add(nose);
+
+      // Expressive Eyes + Catchlights + Eyelids
+      const scleraMat = new THREE.MeshStandardMaterial({ color: 0xfdfaf4, roughness: 0.22 });
+      const irisMat = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.15 });
+      const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+      const makeEye = (ex) => {
+        const g = new THREE.Group();
+        g.position.set(ex, 0.215, 0.166);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), scleraMat);
+        sclera.scale.set(1.0, 1.06, 0.72);
+        g.add(sclera);
+
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), irisMat);
+        iris.position.set(0, -0.002, 0.02);
+        iris.scale.set(1, 1, 0.5);
+        g.add(iris);
+
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 8), glintMat);
+        glint.position.set(0.0055, 0.0055, 0.028);
+        g.add(glint);
+
+        const lid = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), skinMat);
+        lid.position.set(0, 0.024, 0.004);
+        lid.scale.set(1.06, 0.08, 0.8);
+        g.add(lid);
+
+        headPivot.add(g);
+        return lid;
+      };
+      leftLid = makeEye(-0.072);
+      rightLid = makeEye(0.072);
+
+      // Fluffy White Eyebrows
+      const makeBrow = (bx) => {
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.056, 6, 10), hairMat);
+        brow.position.set(bx, 0.268, 0.175);
+        brow.rotation.z = Math.PI / 2 + (bx < 0 ? 0.14 : -0.14);
+        brow.scale.set(1, 1, 0.72);
+        headPivot.add(brow);
+        return brow;
+      };
+      leftBrow = makeBrow(-0.074);
+      rightBrow = makeBrow(0.074);
+
+      // Round Gold-Rimmed Glasses
+      const lensMat = new THREE.MeshStandardMaterial({
+        color: 0xe6f6f9,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.08,
+        metalness: 0.2,
+        depthWrite: false
+      });
+      [-0.072, 0.072].forEach((gx) => {
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0062, 10, 26), brassMat);
+        rim.position.set(gx, 0.214, 0.205);
+        headPivot.add(rim);
+
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.049, 20), lensMat);
+        lens.position.set(gx, 0.214, 0.204);
+        headPivot.add(lens);
+
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.20, 6), brassMat);
+        arm.rotation.x = Math.PI / 2;
+        arm.position.set(gx + (gx < 0 ? -0.052 : 0.052), 0.214, 0.105);
+        headPivot.add(arm);
+      });
+      const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.046, 8), brassMat);
+      bridge.rotation.z = Math.PI / 2;
+      bridge.position.set(0, 0.218, 0.208);
+      headPivot.add(bridge);
+
+      // Thick White Iconic Einstein Mustache
+      const mustacheParts = [
+        [0, 0.122, 0.198, 0.036, 0.025, 0.028, 0],
+        [-0.044, 0.116, 0.192, 0.046, 0.028, 0.028, 0.26],
+        [0.044, 0.116, 0.192, 0.046, 0.028, 0.028, -0.26],
+        [-0.088, 0.104, 0.172, 0.040, 0.022, 0.025, 0.42],
+        [0.088, 0.104, 0.172, 0.040, 0.022, 0.025, -0.42]
+      ];
+      mustacheParts.forEach(([x, y, z, sx, sy, sz, rz]) => {
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), hairMat);
+        tuft.position.set(x, y, z);
+        tuft.scale.set(sx, sy, sz);
+        tuft.rotation.z = rz;
+        headPivot.add(tuft);
+      });
+
+      // Warm Smile & Lip-Synced Mouth (closed serene smile when idle, opens on TTS)
+      mouthGroup = new THREE.Group();
+      mouthGroup.position.set(0, 0.074, 0.184);
+      headPivot.add(mouthGroup);
+
+      const cavity = new THREE.Mesh(
+        new THREE.SphereGeometry(0.034, 14, 10),
+        new THREE.MeshBasicMaterial({ color: 0x4f1c19 })
+      );
+      cavity.scale.set(1.08, 0.05, 0.32);
+      cavity.position.set(0, 0.002, -0.004);
+      cavity.visible = false;
+      mouthGroup.add(cavity);
+
+      const tongue = new THREE.Mesh(
+        new THREE.SphereGeometry(0.021, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xd16160, roughness: 0.6 })
+      );
+      tongue.position.set(0, -0.010, -0.001);
+      tongue.scale.set(1.05, 0.42, 0.32);
+      tongue.visible = false;
+      mouthGroup.add(tongue);
+
+      const lipMat = new THREE.MeshStandardMaterial({ color: 0xa65446, roughness: 0.62 });
+      upperLip = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.006, 8, 18, Math.PI * 0.86), lipMat);
+      upperLip.rotation.z = Math.PI * 1.07;
+      upperLip.position.set(0, 0.016, 0.008);
+      mouthGroup.add(upperLip);
+
+      lowerLip = new THREE.Mesh(new THREE.TorusGeometry(0.040, 0.0062, 8, 18, Math.PI * 0.82), lipMat);
+      lowerLip.rotation.z = Math.PI * 1.09;
+      lowerLip.position.set(0, 0.014, 0.006);
+      mouthGroup.add(lowerLip);
+
+      // Wild White Einstein Hair!
+      const hairPuffs = [
+        // Sides wild sweeps
+        [-0.21, 0.25, 0.01, 0.095], [-0.245, 0.20, -0.02, 0.092], [-0.22, 0.14, -0.04, 0.085],
+        [-0.26, 0.28, -0.03, 0.078], [-0.19, 0.33, 0.01, 0.088], [-0.23, 0.35, -0.06, 0.082],
+        [0.21, 0.25, 0.01, 0.095], [0.245, 0.20, -0.02, 0.092], [0.22, 0.14, -0.04, 0.085],
+        [0.26, 0.28, -0.03, 0.078], [0.19, 0.33, 0.01, 0.088], [0.23, 0.35, -0.06, 0.082],
+        // Crown wild crest
+        [0, 0.405, -0.02, 0.105], [-0.10, 0.395, 0.01, 0.095], [0.10, 0.395, 0.01, 0.095],
+        [-0.05, 0.435, -0.05, 0.078], [0.06, 0.43, -0.06, 0.082], [-0.14, 0.36, 0.06, 0.068],
+        [0.14, 0.36, 0.06, 0.068], [0, 0.37, 0.07, 0.058],
+        // Full back cloud
+        [0, 0.26, -0.175, 0.13], [-0.13, 0.28, -0.15, 0.115], [0.13, 0.28, -0.15, 0.115],
+        [-0.14, 0.17, -0.145, 0.105], [0.14, 0.17, -0.145, 0.105], [0, 0.15, -0.17, 0.11],
+        [-0.18, 0.21, -0.11, 0.095], [0.18, 0.21, -0.11, 0.095]
+      ];
+      hairPuffs.forEach(([x, y, z, r], i) => {
+        const puff = new THREE.Mesh(
+          new THREE.SphereGeometry(r, 12, 10),
+          i % 3 === 0 ? hairShadeMat : hairMat
+        );
+        puff.position.set(x, y, z);
+        puff.scale.set(1.06, 0.94, 1.0);
+        puff.castShadow = true;
+        headPivot.add(puff);
+      });
+
+      // Articulated Left Arm (friendly gesturing hand)
+      leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.285, 0.505, 0.0);
+      torsoPivot.add(leftArmPivot);
+
+      const lUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.28, 12), coatMat);
+      lUpper.position.set(0, -0.14, 0);
+      lUpper.castShadow = true;
+      leftArmPivot.add(lUpper);
+
+      leftForearmPivot = new THREE.Group();
+      leftForearmPivot.position.set(0, -0.28, 0);
+      leftArmPivot.add(leftForearmPivot);
+
+      const lElbow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), coatMat);
+      leftForearmPivot.add(lElbow);
+
+      const lFore = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.044, 0.24, 12), coatMat);
+      lFore.position.set(0, -0.12, 0);
+      lFore.castShadow = true;
+      leftForearmPivot.add(lFore);
+
+      const lCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.032, 12), shirtMat);
+      lCuff.position.set(0, -0.24, 0);
+      leftForearmPivot.add(lCuff);
+
+      const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), skinMat);
+      lHand.position.set(0, -0.285, 0.008);
+      lHand.scale.set(0.92, 1.15, 0.65);
+      leftForearmPivot.add(lHand);
+
+      const lThumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.032, 5, 8), skinMat);
+      lThumb.position.set(0.04, -0.27, 0.018);
+      lThumb.rotation.z = -0.6;
+      leftForearmPivot.add(lThumb);
+
+      // Articulated Right Arm (holds chalk pointer!)
+      rightArmPivot = new THREE.Group();
+      rightArmPivot.position.set(0.285, 0.505, 0.0);
+      torsoPivot.add(rightArmPivot);
+
+      const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.056, 0.28, 12), coatMat);
+      rUpper.position.set(0, -0.14, 0);
+      rUpper.castShadow = true;
+      rightArmPivot.add(rUpper);
+
+      rightForearmPivot = new THREE.Group();
+      rightForearmPivot.position.set(0, -0.28, 0);
+      rightArmPivot.add(rightForearmPivot);
+
+      const rElbow = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), coatMat);
+      rightForearmPivot.add(rElbow);
+
+      const rFore = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.044, 0.24, 12), coatMat);
+      rFore.position.set(0, -0.12, 0);
+      rFore.castShadow = true;
+      rightForearmPivot.add(rFore);
+
+      const rCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.032, 12), shirtMat);
+      rCuff.position.set(0, -0.24, 0);
+      rightForearmPivot.add(rCuff);
+
+      const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), skinMat);
+      rHand.position.set(0, -0.285, 0.008);
+      rHand.scale.set(0.92, 1.15, 0.65);
+      rightForearmPivot.add(rHand);
+
+      const pointerChalk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.009, 0.009, 0.14, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfffdf5, emissive: 0xfff1c4, emissiveIntensity: 0.25, roughness: 0.8 })
+      );
+      pointerChalk.position.set(0.015, -0.32, 0.055);
+      pointerChalk.rotation.x = Math.PI * 0.36;
+      rightForearmPivot.add(pointerChalk);
+
+      // Gentle initial idle arm pose
+      leftArmPivot.rotation.set(-0.22, 0, -0.2);
+      leftForearmPivot.rotation.set(-0.52, 0, 0.12);
+      rightArmPivot.rotation.set(-0.32, 0, 0.24);
+      rightForearmPivot.rotation.set(-0.68, 0, -0.18);
+
+      scene.add(babaRoot);
+    }
+
+    function createFloatingTextbook() {
+      bookGroup = new THREE.Group();
+      bookGroup.position.set(1.08, 1.56, 0.28);
+      bookGroup.rotation.set(0.32, -0.42, 0.04);
+
+      const coverMat = new THREE.MeshStandardMaterial({ color: 0x8f2222, roughness: 0.56, metalness: 0.12 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xdeb157, roughness: 0.32, metalness: 0.78 });
+
+      bookPageCanvas = document.createElement("canvas");
+      bookPageCanvas.width = 256; bookPageCanvas.height = 360;
+      bookPageTex = new THREE.CanvasTexture(bookPageCanvas);
+      bookPageTex.colorSpace = THREE.SRGBColorSpace;
+      updateBookTexture();
+
+      const pageMat = new THREE.MeshStandardMaterial({
+        map: bookPageTex,
+        emissive: 0xfff0cc,
+        emissiveIntensity: 0.04,
+        roughness: 0.88,
+        side: THREE.DoubleSide
+      });
+
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.036, 0.44), goldMat);
+      spine.position.set(0, -0.014, 0);
+      bookGroup.add(spine);
+
+      [-1, 1].forEach((side) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.43), coverMat);
+        board.position.set(side * 0.17, -0.015, 0);
+        board.rotation.z = side * 0.12;
+        board.castShadow = true;
+        bookGroup.add(board);
+
+        const pGeo = new THREE.PlaneGeometry(0.30, 0.40, 10, 1);
+        pGeo.rotateX(-Math.PI / 2);
+        const pos = pGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const lx = pos.getX(i); // -0.15 to +0.15
+          const u = (lx + 0.15) / 0.30; // 0..1
+          const t = side < 0 ? 1 - u : u;
+          const archY = Math.sin(t * Math.PI) * 0.042 + t * 0.012;
+          pos.setY(i, archY);
+        }
+        pGeo.computeVertexNormals();
+        const page = new THREE.Mesh(pGeo, pageMat);
+        page.position.set(side * 0.16, 0.005, 0);
+        page.rotation.z = side * 0.10;
+        bookGroup.add(page);
+      });
+
+      // Warm golden sparkles floating gently around the textbook
+      const sCount = 18;
+      const sPositions = new Float32Array(sCount * 3);
+      for (let i = 0; i < sCount; i++) {
+        const ang = (i / sCount) * Math.PI * 2;
+        sPositions[i * 3] = Math.cos(ang) * (0.34 + Math.random() * 0.16);
+        sPositions[i * 3 + 1] = 0.05 + Math.random() * 0.28;
+        sPositions[i * 3 + 2] = Math.sin(ang) * (0.28 + Math.random() * 0.14);
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.BufferAttribute(sPositions, 3));
+      sparklePoints = new THREE.Points(
+        sGeo,
+        new THREE.PointsMaterial({
+          map: makeSoftCircleTexture("rgba(255,228,145,1)", "rgba(255,228,145,0)"),
+          size: 0.055,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      bookGroup.add(sparklePoints);
+
+      scene.add(bookGroup);
+    }
+
+    function initClassroom3D() {
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: state.quality === "high",
+          powerPreference: "high-performance",
+          alpha: false
+        });
+      } catch {
+        fallbackScene.classList.add("visible");
+        canvas.style.display = "none";
+        return;
+      }
+
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.shadowMap.enabled = state.quality === "high";
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.quality === "high" ? 2 : 1.15));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x2a2118);
+      scene.fog = new THREE.FogExp2(0x2a2118, 0.042);
+
+      camera = new THREE.PerspectiveCamera(44, Math.max(window.innerWidth / Math.max(window.innerHeight, 1), 1), 0.1, 35);
+      camera.position.copy(camPosTarget);
+      camera.lookAt(camLookCurrent);
+
+      // Warm academic lighting
+      const hemi = new THREE.HemisphereLight(0xfff1cc, 0x5c3c24, 0.92);
+      scene.add(hemi);
+
+      sunLight = new THREE.DirectionalLight(0xffe09d, 2.25);
+      sunLight.position.set(-4.6, 3.8, 1.9);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.near = 0.5;
+      sunLight.shadow.camera.far = 14;
+      sunLight.shadow.camera.left = -4;
+      sunLight.shadow.camera.right = 4;
+      sunLight.shadow.camera.top = 4;
+      sunLight.shadow.camera.bottom = -2;
+      sunLight.shadow.bias = -0.0008;
+      scene.add(sunLight);
+
+      // Subtle cool rim fill from right to sculpt Baba's hair & coat
+      const rim = new THREE.DirectionalLight(0x9bd1c8, 0.52);
+      rim.position.set(4.0, 2.2, -0.8);
+      scene.add(rim);
+
+      const woodTex = makeWoodTexture();
+      const darkWoodTex = makeWoodTexture("#4f2f1a", "#321c0e", "#6a4227");
+      const wallTex = makeWallTexture();
+
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ map: darkWoodTex, roughness: 0.68 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xdda849, roughness: 0.3, metalness: 0.8 });
+
+      // Floor
+      const floorTex = makeWoodTexture("#643b20", "#422512", "#7a4d2d");
+      floorTex.repeat.set(4, 3);
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(13, 9),
+        new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.8 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Warm sage & terracotta woven rug beneath Baba's desk
+      const rug = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.2, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0x3f5e4f, roughness: 0.96 })
+      );
+      rug.rotation.x = -Math.PI / 2;
+      rug.position.set(0, 0.006, 0.2);
+      rug.receiveShadow = true;
+      scene.add(rug);
+      const rugTrim = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.42, 2.82),
+        new THREE.MeshStandardMaterial({ color: 0x99302e, roughness: 0.96 })
+      );
+      rugTrim.rotation.x = -Math.PI / 2;
+      rugTrim.position.set(0, 0.004, 0.2);
+      scene.add(rugTrim);
+
+      // Back Wall + Wooden Wainscoting
+      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(13, 5.2), wallMat);
+      backWall.position.set(0, 2.6, -2.2);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const wainscot = new THREE.Mesh(new THREE.BoxGeometry(13, 1.02, 0.06), darkWoodMat);
+      wainscot.position.set(0, 0.51, -2.16);
+      wainscot.receiveShadow = true;
+      scene.add(wainscot);
+
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(13, 0.07, 0.10), woodMat);
+      rail.position.set(0, 1.04, -2.14);
+      scene.add(rail);
+
+      // Ceiling & timber beam
+      const ceiling = new THREE.Mesh(
+        new THREE.PlaneGeometry(13, 9),
+        new THREE.MeshStandardMaterial({ color: 0x3c2718, roughness: 0.92 })
+      );
+      ceiling.rotation.x = Math.PI / 2;
+      ceiling.position.set(0, 4.15, 1.5);
+      scene.add(ceiling);
+
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(13, 0.22, 0.26), darkWoodMat);
+      beam.position.set(0, 4.02, 0.25);
+      scene.add(beam);
+
+      // Glowing Green Chalkboard (dynamic canvas texture!)
+      boardCanvas = document.createElement("canvas");
+      boardCanvas.width = 1024; boardCanvas.height = 512;
+      boardTex = new THREE.CanvasTexture(boardCanvas);
+      boardTex.colorSpace = THREE.SRGBColorSpace;
+      updateChalkboardTexture();
+
+      const boardGroup = new THREE.Group();
+      boardGroup.position.set(0, 2.02, -2.12);
+      const boardPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.1, 2.05),
+        new THREE.MeshStandardMaterial({
+          map: boardTex,
+          emissive: 0x265946,
+          emissiveMap: boardTex,
+          emissiveIntensity: 0.36,
+          roughness: 0.88
+        })
+      );
+      boardPlane.receiveShadow = true;
+      boardGroup.add(boardPlane);
+
+      // Chalkboard teak frame
+      const frameTop = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.10, 0.10), woodMat);
+      frameTop.position.set(0, 1.06, 0.02);
+      const frameBot = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.10, 0.18), woodMat);
+      frameBot.position.set(0, -1.06, 0.06);
+      const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.22, 0.10), woodMat);
+      frameL.position.set(-2.09, 0, 0.02);
+      const frameR = frameL.clone(); frameR.position.x = 2.09;
+      boardGroup.add(frameTop, frameBot, frameL, frameR);
+
+      // Little chalk sticks & felt eraser on ledge
+      [[-0.8, 0xffffff], [-0.62, 0xffe48c], [-0.46, 0xffb3c1]].forEach(([cx, col]) => {
+        const stick = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.012, 0.012, 0.11, 8),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 })
+        );
+        stick.rotation.z = Math.PI / 2;
+        stick.position.set(cx, -0.995, 0.11);
+        boardGroup.add(stick);
+      });
+      const eraser = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.048, 0.065), darkWoodMat);
+      eraser.position.set(0.68, -0.985, 0.11);
+      boardGroup.add(eraser);
+
+      scene.add(boardGroup);
+
+      // Side Walls
+      const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.2), wallMat);
+      leftWall.rotation.y = Math.PI / 2;
+      leftWall.position.set(-4.35, 2.6, 1.5);
+      scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.2), wallMat);
+      rightWall.rotation.y = -Math.PI / 2;
+      rightWall.position.set(4.35, 2.6, 1.5);
+      scene.add(rightWall);
+
+      // Sunlit Classroom Window on Left Wall
+      const winGroup = new THREE.Group();
+      winGroup.position.set(-4.26, 2.15, 0.25);
+      winGroup.rotation.y = Math.PI / 2;
+      const winSky = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.3, 2.2),
+        new THREE.MeshBasicMaterial({ map: makeWindowSkyTexture() })
+      );
+      winGroup.add(winSky);
+      // Window mullions & frame
+      const wfMat = darkWoodMat;
+      const wTop = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.12, 0.12), wfMat); wTop.position.set(0, 1.12, 0.04);
+      const wBot = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.14, 0.20), wfMat); wBot.position.set(0, -1.12, 0.08);
+      const wL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.36, 0.12), wfMat); wL.position.set(-1.18, 0, 0.04);
+      const wR = wL.clone(); wR.position.x = 1.18;
+      const wMidV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2, 0.06), wfMat); wMidV.position.set(0, 0, 0.03);
+      const wMidH = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.06), wfMat); wMidH.position.set(0, 0.12, 0.03);
+      winGroup.add(wTop, wBot, wL, wR, wMidV, wMidH);
+      scene.add(winGroup);
+
+      // Decorative Wooden Bookshelf on Back-Right
+      const shelf = new THREE.Group();
+      shelf.position.set(2.95, 0, -1.86);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.1, 0.05), darkWoodMat);
+      back.position.set(0, 1.05, -0.15);
+      const sL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 0.36), woodMat); sL.position.set(-0.58, 1.05, 0);
+      const sR = sL.clone(); sR.position.x = 0.58;
+      shelf.add(back, sL, sR);
+      const bookCols = [0xb9312e, 0x2c6e55, 0x3b6790, 0xd49a3a, 0x7c4c2f, 0x4b5c49];
+      [0.45, 0.95, 1.45, 1.95].forEach((sy, row) => {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.05, 0.36), woodMat);
+        plank.position.set(0, sy, 0);
+        shelf.add(plank);
+        if (row < 3) {
+          for (let b = 0; b < 7; b++) {
+            const bh = 0.24 + ((b * 7 + row * 3) % 5) * 0.028;
+            const book = new THREE.Mesh(
+              new THREE.BoxGeometry(0.11, bh, 0.24),
+              new THREE.MeshStandardMaterial({ color: bookCols[(b + row * 2) % bookCols.length], roughness: 0.72 })
+            );
+            book.position.set(-0.42 + b * 0.135, sy + 0.025 + bh / 2, 0.02);
+            shelf.add(book);
+          }
+        }
+      });
+      scene.add(shelf);
+
+      // Decorative Authentic Woven Assamese Phulam Jaapi on Back-Left
+      const jc = document.createElement("canvas");
+      jc.width = 256; jc.height = 256;
+      const jx = jc.getContext("2d");
+      jx.fillStyle = "#dfb362";
+      jx.fillRect(0, 0, 256, 256);
+      // Bamboo radial weave ribs
+      jx.strokeStyle = "#9c6d2c";
+      jx.lineWidth = 3;
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2;
+        jx.beginPath();
+        jx.moveTo(128, 128);
+        jx.lineTo(128 + Math.cos(ang) * 128, 128 + Math.sin(ang) * 128);
+        jx.stroke();
+      }
+      // Woven crimson decorative ring + black/gold floral triangles
+      jx.strokeStyle = "#a81d24";
+      jx.lineWidth = 14;
+      jx.beginPath(); jx.arc(128, 128, 92, 0, Math.PI * 2); jx.stroke();
+      jx.strokeStyle = "#1f1812";
+      jx.lineWidth = 4;
+      jx.beginPath(); jx.arc(128, 128, 104, 0, Math.PI * 2); jx.stroke();
+      jx.beginPath(); jx.arc(128, 128, 80, 0, Math.PI * 2); jx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const px = 128 + Math.cos(ang) * 92;
+        const py = 128 + Math.sin(ang) * 92;
+        jx.fillStyle = "#faf2dd";
+        jx.beginPath(); jx.arc(px, py, 5, 0, Math.PI * 2); jx.fill();
+      }
+      jx.fillStyle = "#a81d24";
+      jx.beginPath(); jx.arc(128, 128, 22, 0, Math.PI * 2); jx.fill();
+      jx.fillStyle = "#f4cb70";
+      jx.beginPath(); jx.arc(128, 128, 9, 0, Math.PI * 2); jx.fill();
+      const jaapiTex = new THREE.CanvasTexture(jc);
+      jaapiTex.colorSpace = THREE.SRGBColorSpace;
+
+      const jaapi = new THREE.Group();
+      jaapi.position.set(-2.72, 2.22, -2.11);
+      const brimDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.45, 32),
+        new THREE.MeshStandardMaterial({ map: jaapiTex, roughness: 0.72 })
+      );
+      jaapi.add(brimDisc);
+      const brimRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.45, 0.018, 8, 32),
+        new THREE.MeshStandardMaterial({ color: 0xa81d24, roughness: 0.65 })
+      );
+      jaapi.add(brimRim);
+      const boss = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.08, 18),
+        new THREE.MeshStandardMaterial({ color: 0xa81d24, roughness: 0.5 })
+      );
+      boss.rotation.x = Math.PI / 2;
+      boss.position.z = 0.035;
+      jaapi.add(boss);
+      scene.add(jaapi);
+
+      // Teacher's Wooden Desk (top at y = 0.83)
+      const desk = new THREE.Group();
+      desk.position.set(0, 0, 0.52);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.06, 0.88), woodMat);
+      top.position.set(0, 0.80, 0);
+      top.castShadow = true;
+      top.receiveShadow = true;
+      desk.add(top);
+
+      const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.72, 0.05), darkWoodMat);
+      frontPanel.position.set(0, 0.42, 0.36);
+      frontPanel.receiveShadow = true;
+      desk.add(frontPanel);
+
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.78, 0.78), darkWoodMat);
+      sideL.position.set(-1.16, 0.39, 0);
+      const sideR = sideL.clone(); sideR.position.x = 1.16;
+      desk.add(sideL, sideR);
+
+      // Brass handles on front drawer faces
+      [-0.65, 0.65].forEach((hx) => {
+        const dFace = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, 0.025), woodMat);
+        dFace.position.set(hx, 0.66, 0.395);
+        desk.add(dFace);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), brassMat);
+        knob.position.set(hx, 0.66, 0.42);
+        desk.add(knob);
+      });
+
+      // Desk props grounded at y = 0.83
+      // 1) Science flasks rack (front-left)
+      const rackBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.11), darkWoodMat);
+      rackBase.position.set(-0.62, 0.842, 0.18);
+      desk.add(rackBase);
+      [[-0.72, 0x3ad195], [-0.62, 0xffbf47], [-0.52, 0x5bbdff]].forEach(([fx, col]) => {
+        const tube = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.024, 0.024, 0.18, 12),
+          new THREE.MeshStandardMaterial({ color: 0xe6f8ff, transparent: true, opacity: 0.35, roughness: 0.1 })
+        );
+        tube.position.set(fx, 0.94, 0.18);
+        desk.add(tube);
+        const liq = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.02, 0.02, 0.095, 10),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.38, roughness: 0.2 })
+        );
+        liq.position.set(fx, 0.90, 0.18);
+        desk.add(liq);
+      });
+
+      // 2) Stacked notebooks + shiny red apple (far left)
+      const nb1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.22), new THREE.MeshStandardMaterial({ color: 0x2c6e55, roughness: 0.72 }));
+      nb1.position.set(-0.96, 0.85, -0.05); nb1.rotation.y = 0.15;
+      const nb2 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.036, 0.20), new THREE.MeshStandardMaterial({ color: 0xb9312e, roughness: 0.72 }));
+      nb2.position.set(-0.95, 0.888, -0.04); nb2.rotation.y = -0.1;
+      const apple = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 12), new THREE.MeshStandardMaterial({ color: 0xcf2f2b, roughness: 0.34 }));
+      apple.position.set(-0.95, 0.95, -0.04);
+      apple.scale.set(1.06, 0.95, 1.06);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.007, 0.036, 6), darkWoodMat);
+      stem.position.set(-0.95, 1.006, -0.04);
+      stem.rotation.z = -0.22;
+      const aLeaf = new THREE.Mesh(
+        new THREE.SphereGeometry(0.022, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0x3b8f44, roughness: 0.65 })
+      );
+      aLeaf.position.set(-0.928, 1.012, -0.04);
+      aLeaf.scale.set(1.3, 0.32, 0.65);
+      aLeaf.rotation.z = 0.4;
+      desk.add(nb1, nb2, apple, stem, aLeaf);
+
+      // 3) Classic brass globe (far right)
+      const gBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.095, 0.04, 16), brassMat);
+      gBase.position.set(0.95, 0.85, -0.10);
+      const gStem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.12, 10), brassMat);
+      gStem.position.set(0.95, 0.92, -0.10);
+      const gBall = new THREE.Mesh(
+        new THREE.SphereGeometry(0.115, 18, 14),
+        new THREE.MeshStandardMaterial({ color: 0x2f6b8a, roughness: 0.45, metalness: 0.1 })
+      );
+      gBall.position.set(0.95, 1.07, -0.10);
+      const gRing = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.008, 8, 28, Math.PI * 1.15), brassMat);
+      gRing.position.set(0.95, 1.07, -0.10);
+      gRing.rotation.z = -0.5;
+      desk.add(gBase, gStem, gBall, gRing);
+
+      scene.add(desk);
+
+      // Hanging Warm Brass Pendant Lamp (visible brass shade, gentle swing!)
+      lampPivot = new THREE.Group();
+      lampPivot.position.set(0.0, 4.02, 0.72);
+      const cord = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.011, 0.011, 1.48, 8),
+        new THREE.MeshStandardMaterial({ color: 0x221b14, roughness: 0.6 })
+      );
+      cord.position.set(0, -0.74, 0);
+      lampPivot.add(cord);
+
+      const shade = new THREE.Mesh(
+        new THREE.ConeGeometry(0.28, 0.21, 24, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xc99238, roughness: 0.34, metalness: 0.74, side: THREE.DoubleSide })
+      );
+      shade.position.set(0, -1.52, 0);
+      lampPivot.add(shade);
+
+      const shadeRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28, 0.012, 8, 28),
+        new THREE.MeshStandardMaterial({ color: 0xe6b85c, roughness: 0.25, metalness: 0.85 })
+      );
+      shadeRim.rotation.x = Math.PI / 2;
+      shadeRim.position.set(0, -1.625, 0);
+      lampPivot.add(shadeRim);
+
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.056, 14, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfff3cc })
+      );
+      bulb.position.set(0, -1.59, 0);
+      lampPivot.add(bulb);
+
+      const lampHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: makeSoftCircleTexture("rgba(255,216,130,0.85)", "rgba(255,190,90,0)"),
+          transparent: true,
+          opacity: 0.38,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      lampHalo.scale.set(0.88, 0.88, 1);
+      lampHalo.position.set(0, -1.62, 0);
+      lampPivot.add(lampHalo);
+
+      lampLight = new THREE.PointLight(0xffcb78, 10, 9.5, 1.6);
+      lampLight.position.set(0, -1.70, 0);
+      lampPivot.add(lampLight);
+
+      scene.add(lampPivot);
+
+      // Animated Sunlight Beams streaming from left window
+      const beamTex = makeBeamTexture();
+      beamMeshes = [];
+      for (let i = 0; i < 3; i++) {
+        const bMat = new THREE.MeshBasicMaterial({
+          map: beamTex,
+          transparent: true,
+          opacity: 0.22 - i * 0.04,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide
+        });
+        const bm = new THREE.Mesh(new THREE.PlaneGeometry(1.45 + i * 0.3, 4.9), bMat);
+        bm.position.set(-2.05 + i * 0.55, 1.75 - i * 0.14, 0.28 - i * 0.55);
+        bm.rotation.set(0.05, 0.26, 0.72);
+        bm.userData.baseOpacity = 0.22 - i * 0.04;
+        bm.userData.phase = i * 1.3;
+        beamMeshes.push(bm);
+        scene.add(bm);
+      }
+
+      // Subtle Chalk Dust Particles drifting through sunlight
+      const dustCount = 160;
+      const dPos = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        dPos[i * 3] = (Math.random() - 0.5) * 6.4;
+        dPos[i * 3 + 1] = 0.6 + Math.random() * 2.9;
+        dPos[i * 3 + 2] = -1.9 + Math.random() * 3.2;
+      }
+      const dGeo = new THREE.BufferGeometry();
+      dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+      dustPoints = new THREE.Points(
+        dGeo,
+        new THREE.PointsMaterial({
+          map: makeSoftCircleTexture("rgba(255,244,210,1)", "rgba(255,244,210,0)"),
+          size: 0.042,
+          transparent: true,
+          opacity: 0.6,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      dustPoints.geometry.setDrawRange(0, state.quality === "high" ? 160 : 50);
+      scene.add(dustPoints);
+
+      // Build Assamese Einstein Baba & Floating Textbook
+      createBaba();
+      createFloatingTextbook();
+
+      webglReady = true;
+      updateCameraGoal();
+      startAnimationLoop();
+    }
+
+    function applyQuality(q) {
+      state.quality = q === "low" ? "low" : "high";
+      localStorage.setItem("eb_quality", state.quality);
+      document.querySelectorAll(".quality-btn").forEach((b) => b.classList.toggle("active", b.dataset.quality === state.quality));
+      btnHudQuality.textContent = state.quality === "high" ? "HQ" : "LQ";
+
+      if (renderer && webglReady) {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.quality === "high" ? 2 : 1.0));
+        renderer.shadowMap.enabled = state.quality === "high";
+        if (sunLight) sunLight.castShadow = state.quality === "high";
+        if (dustPoints) dustPoints.geometry.setDrawRange(0, state.quality === "high" ? 160 : 50);
+        if (sparklePoints) sparklePoints.visible = state.quality === "high";
+      }
+    }
+
+    function updateCameraGoal() {
+      const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      if (state.screen === "menu") {
+        camPosTarget.set(0.1, 1.56, aspect < 1.55 ? 4.4 : 3.92);
+        camLookTarget.set(-0.92, 1.48, -0.45);
+      } else if (state.drawerOpen) {
+        camPosTarget.set(0.05, 1.56, aspect < 1.55 ? 4.05 : 3.55);
+        camLookTarget.set(0.82, 1.48, -0.25);
+      } else {
+        camPosTarget.set(0.0, 1.56, aspect < 1.55 ? 3.85 : 3.35);
+        camLookTarget.set(0.08, 1.48, -0.35);
+      }
+    }
+
+    let rafId = null;
+    const clock = new THREE.Clock();
+
+    function startAnimationLoop() {
+      if (rafId !== null) return;
+      const animate = () => {
+        rafId = requestAnimationFrame(animate);
+        if (document.hidden || state.portraitBlocked || !webglReady) return;
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        // Smooth camera glide + subtle breathing parallax
+        const px = state.pointerX * 0.14;
+        const py = state.pointerY * 0.06;
+        camera.position.x += (camPosTarget.x + px - camera.position.x) * Math.min(1, dt * 3.8);
+        camera.position.y += (camPosTarget.y + py + Math.sin(t * 0.7) * 0.018 - camera.position.y) * Math.min(1, dt * 3.8);
+        camera.position.z += (camPosTarget.z - camera.position.z) * Math.min(1, dt * 3.8);
+        camLookCurrent.lerp(camLookTarget, Math.min(1, dt * 4.2));
+        camera.lookAt(camLookCurrent);
+
+        // Lamp gentle pendulum sway
+        if (lampPivot) {
+          lampPivot.rotation.z = Math.sin(t * 0.85) * 0.022;
+          lampPivot.rotation.x = Math.cos(t * 0.65) * 0.01;
+        }
+
+        // Animated sunlight beams shimmer
+        beamMeshes.forEach((bm) => {
+          bm.material.opacity = bm.userData.baseOpacity * (0.86 + Math.sin(t * 0.9 + bm.userData.phase) * 0.14);
+        });
+
+        // Subtle chalk dust drift
+        if (dustPoints) {
+          const pos = dustPoints.geometry.attributes.position;
+          const activeCount = state.quality === "high" ? 160 : 50;
+          for (let i = 0; i < activeCount; i++) {
+            let y = pos.getY(i) + dt * 0.055;
+            let x = pos.getX(i) + Math.sin(t * 0.6 + i) * dt * 0.022;
+            if (y > 3.55) y = 0.65;
+            if (x > 3.3) x = -3.1;
+            pos.setXY(i, x, y);
+          }
+          pos.needsUpdate = true;
+        }
+
+        // Floating open 3D textbook gentle bobbing
+        if (bookGroup) {
+          bookGroup.position.y = 1.56 + Math.sin(t * 1.45) * 0.048;
+          bookGroup.rotation.z = 0.04 + Math.sin(t * 0.95) * 0.032;
+          bookGroup.rotation.y = -0.42 + Math.cos(t * 0.55) * 0.06;
+          if (sparklePoints && sparklePoints.visible) {
+            sparklePoints.rotation.y = t * 0.32;
+          }
+        }
+
+        // Assamese Einstein Baba continuous animations
+        if (babaRoot && torsoPivot && headPivot) {
+          // Breathing
+          const breath = Math.sin(t * 1.9);
+          torsoPivot.scale.y = 1 + breath * 0.014;
+          torsoPivot.position.y = 0.82 + breath * 0.008;
+
+          // Gamusa gentle sway
+          if (gamusaLeft && gamusaRight) {
+            gamusaLeft.rotation.x = 0.03 + breath * 0.018;
+            gamusaRight.rotation.x = 0.03 - breath * 0.015;
+            gamusaLeft.rotation.z = -0.02 + Math.sin(t * 1.5) * 0.012;
+            gamusaRight.rotation.z = 0.02 - Math.sin(t * 1.5) * 0.012;
+          }
+
+          // Timers for special expressions
+          if (state.waveTimer > 0) state.waveTimer = Math.max(0, state.waveTimer - dt);
+          if (state.nodTimer > 0) state.nodTimer = Math.max(0, state.nodTimer - dt);
+          if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
+          if (state.encourageTimer > 0) state.encourageTimer = Math.max(0, state.encourageTimer - dt);
+
+          // Head nodding / tilt / listening
+          let headPitch = Math.sin(t * 1.15) * 0.03;
+          let headYaw = Math.sin(t * 0.58) * 0.06 + state.pointerX * 0.14;
+          let headRoll = Math.sin(t * 0.72) * 0.03;
+
+          if (state.isSpeaking) {
+            headPitch += Math.sin(t * 5.2) * 0.05;
+            headYaw += Math.sin(t * 2.4) * 0.06;
+          } else if (state.isListening) {
+            headRoll += 0.11;
+            headPitch += 0.05;
+          } else if (state.nodTimer > 0 || state.celebrateTimer > 0) {
+            headPitch += Math.sin(t * 11) * 0.12;
+          } else if (state.encourageTimer > 0) {
+            headYaw += Math.sin(t * 7) * 0.1;
+          }
+          headPivot.rotation.x += (headPitch - headPivot.rotation.x) * Math.min(1, dt * 8);
+          headPivot.rotation.y += (headYaw - headPivot.rotation.y) * Math.min(1, dt * 8);
+          headPivot.rotation.z += (headRoll - headPivot.rotation.z) * Math.min(1, dt * 8);
+
+          // Natural blinking
+          blinkTimer -= dt;
+          if (blinkTimer <= 0) {
+            blinkPhase = 0.18;
+            blinkTimer = 2.6 + Math.random() * 2.8;
+          }
+          let lidScale = 0.06;
+          if (blinkPhase > 0) {
+            blinkPhase -= dt;
+            lidScale = Math.sin((blinkPhase / 0.18) * Math.PI) * 1.12;
+          }
+          if (leftLid && rightLid) {
+            leftLid.scale.y = Math.max(0.06, lidScale);
+            rightLid.scale.y = Math.max(0.06, lidScale);
+          }
+
+          // Eyebrow lift while speaking/celebrating
+          const browTargetY = 0.268 + (state.isSpeaking ? Math.abs(Math.sin(t * 4.2)) * 0.012 : 0) + (state.celebrateTimer > 0 ? 0.018 : 0);
+          if (leftBrow && rightBrow) {
+            leftBrow.position.y += (browTargetY - leftBrow.position.y) * Math.min(1, dt * 10);
+            rightBrow.position.y = leftBrow.position.y;
+          }
+
+          // Lip-sync mouth animation synced to Web Speech API TTS
+          const mouthGoal = state.isSpeaking ? state.lipTarget : 0;
+          state.lipCurrent += (mouthGoal - state.lipCurrent) * Math.min(1, dt * 20);
+          if (mouthGroup && upperLip && lowerLip) {
+            const openAmt = state.lipCurrent;
+            mouthGroup.children[0].visible = openAmt > 0.05;
+            mouthGroup.children[0].scale.y = Math.max(0.05, openAmt * 0.95);
+            mouthGroup.children[1].visible = openAmt > 0.22;
+            upperLip.position.y = 0.016 + openAmt * 0.010;
+            lowerLip.position.y = 0.014 - openAmt * 0.028;
+          }
+
+          // Hand & arm teaching gestures
+          if (state.waveTimer > 0 || state.celebrateTimer > 0) {
+            // Warm joyful wave!
+            rightArmPivot.rotation.set(-0.55, 0, 1.35 + Math.sin(t * 9.5) * 0.18);
+            rightForearmPivot.rotation.set(-0.35, 0, 0.35 + Math.sin(t * 9.5) * 0.35);
+            leftArmPivot.rotation.set(-0.28, 0, -0.28);
+            leftForearmPivot.rotation.set(-0.62, 0, 0.18);
+          } else if (state.isSpeaking) {
+            // Expressive professor explanation gestures
+            rightArmPivot.rotation.set(-0.58 + Math.sin(t * 3.4) * 0.16, 0, 0.42 + Math.cos(t * 2.8) * 0.14);
+            rightForearmPivot.rotation.set(-0.92 + Math.sin(t * 4.2) * 0.2, 0, -0.18);
+            leftArmPivot.rotation.set(-0.48 + Math.cos(t * 2.9) * 0.15, 0, -0.34 - Math.sin(t * 2.6) * 0.12);
+            leftForearmPivot.rotation.set(-0.84 + Math.cos(t * 3.8) * 0.18, 0, 0.22);
+          } else {
+            // Calm breathing idle
+            rightArmPivot.rotation.set(-0.32 + Math.sin(t * 1.1) * 0.03, 0, 0.24);
+            rightForearmPivot.rotation.set(-0.68 + Math.sin(t * 1.4) * 0.04, 0, -0.18);
+            leftArmPivot.rotation.set(-0.22 - Math.sin(t * 1.1) * 0.03, 0, -0.20);
+            leftForearmPivot.rotation.set(-0.52 - Math.sin(t * 1.3) * 0.04, 0, 0.12);
+          }
+        }
+
+        renderer.render(scene, camera);
+      };
+      animate();
+    }
+
+    window.addEventListener("resize", () => {
+      state.portraitBlocked = window.matchMedia("(orientation: portrait)").matches;
+      if (renderer && camera && webglReady) {
+        const w = window.innerWidth;
+        const h = Math.max(window.innerHeight, 1);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        updateCameraGoal();
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      state.pointerX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+      state.pointerY = (0.5 - e.clientY / Math.max(window.innerHeight, 1)) * 2;
+    }, { passive: true });
+
+    /* ------------------------------------------------------------------
+       VOICE: TEXT-TO-SPEECH (TTS) & SPEECH-TO-TEXT (STT)
+    ------------------------------------------------------------------ */
+    let activeUtterance = null;
+    let recognition = null;
+
+    function updateDockStatus() {
+      eqBars.classList.toggle("active", state.isSpeaking);
+      btnSpeak.classList.toggle("speaking", state.isSpeaking);
+      btnMic.classList.toggle("listening", state.isListening);
+      speakIconPlay.style.display = state.isSpeaking ? "none" : "block";
+      speakIconStop.style.display = state.isSpeaking ? "block" : "none";
+      speakLabel.textContent = state.isSpeaking ? "Stop" : "Speak";
+      micLabel.textContent = state.isListening ? "Stop" : "Mic";
+
+      if (state.isListening) {
+        dockStatusText.textContent = "Listening...";
+      } else if (state.isAsking) {
+        dockStatusText.textContent = "Thinking...";
+      } else if (state.isSpeaking) {
+        dockStatusText.textContent = "Speaking...";
+      } else {
+        dockStatusText.textContent = "Ready";
+      }
+    }
+
+    function stopSpeaking() {
+      clearInterval(state.syllableTimer);
+      state.syllableTimer = null;
+      state.isSpeaking = false;
+      state.lipTarget = 0;
+      captionBar.classList.remove("visible");
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      activeUtterance = null;
+      updateDockStatus();
+    }
+
+    function pickBestVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const priority = state.mode === "assamese_script"
+        ? ["as-IN", "as", "bn-IN", "bn-BD", "bn", "hi-IN", "en-IN"]
+        : ["en-IN", "as-IN", "bn-IN", "en-GB", "en-US"];
+      for (const code of priority) {
+        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase()));
+        if (match) return match;
+      }
+      return voices[0];
+    }
+
+    function speakText(rawText) {
+      const clean = stripForSpeech(rawText);
+      if (!clean) return;
+      if (!("speechSynthesis" in window)) {
+        showToast("Voice playback isn't supported in this browser.");
+        return;
+      }
+      stopSpeaking();
+
+      const utt = new SpeechSynthesisUtterance(clean);
+      const voice = pickBestVoice();
+      if (voice) {
+        utt.voice = voice;
+        utt.lang = voice.lang;
+      } else {
+        utt.lang = state.mode === "assamese_script" ? "as-IN" : "en-IN";
+      }
+      utt.rate = 0.94;
+      utt.pitch = 0.96;
+
+      let lastBoundaryMs = 0;
+      utt.onstart = () => {
+        state.isSpeaking = true;
+        state.lipTarget = 0.65;
+        captionBar.textContent = clean.slice(0, 180) + (clean.length > 180 ? "…" : "");
+        if (!state.drawerOpen && state.screen === "classroom") captionBar.classList.add("visible");
+        updateDockStatus();
+
+        // Smooth syllable animation fallback so Baba lip-syncs in every browser
+        clearInterval(state.syllableTimer);
+        let step = 0;
+        state.syllableTimer = setInterval(() => {
+          if (!state.isSpeaking) return;
+          if (Date.now() - lastBoundaryMs > 180) {
+            step += 1;
+            state.lipTarget = step % 5 === 0 ? 0.14 : 0.35 + ((Math.sin(step * 1.9) + 1) * 0.32);
+          }
+        }, 95);
+      };
+
+      utt.onboundary = () => {
+        lastBoundaryMs = Date.now();
+        state.lipTarget = 0.55 + Math.random() * 0.42;
+      };
+
+      const finish = () => {
+        if (activeUtterance === utt) {
+          stopSpeaking();
+        }
+      };
+      utt.onend = finish;
+      utt.onerror = () => {
+        if (activeUtterance === utt) {
+          stopSpeaking();
+          showToast("Couldn't play audio on this device. Check sound settings.");
+        }
+      };
+
+      activeUtterance = utt;
+      try {
+        window.speechSynthesis.speak(utt);
+      } catch {
+        stopSpeaking();
+        showToast("Speech playback unavailable right now.");
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => { /* warm voice cache */ };
+    }
+
+    function toggleMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("Voice mic isn't supported here. Please type your question in Textbook!");
+        setDrawerOpen(true);
+        chatInput.focus();
+        return;
+      }
+
+      if (state.isListening && recognition) {
+        try { recognition.stop(); } catch {}
+        return;
+      }
+
+      stopSpeaking();
+      recognition = new SpeechRec();
+      recognition.lang = state.mode === "assamese_script" ? "as-IN" : "en-IN";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      let finalTranscript = "";
+      recognition.onstart = () => {
+        state.isListening = true;
+        updateDockStatus();
+      };
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += piece;
+          else interim += piece;
+        }
+        chatInput.value = (finalTranscript || interim).trim();
+      };
+      recognition.onerror = (event) => {
+        state.isListening = false;
+        updateDockStatus();
+        if (event.error === "language-not-supported" && recognition.lang === "as-IN") {
+          showToast("Assamese mic pack unavailable; try typing or switching to Roman mode.");
+        } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          showToast("Microphone permission denied. Enable mic access to speak.");
+        } else if (event.error !== "aborted" && event.error !== "no-speech") {
+          showToast("Mic error. Please try again or type your question.");
+        }
+      };
+      recognition.onend = () => {
+        state.isListening = false;
+        updateDockStatus();
+        const q = chatInput.value.trim();
+        if (q) {
+          setDrawerOpen(true);
+          askBaba(q);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch {
+        state.isListening = false;
+        updateDockStatus();
+        showToast("Could not start microphone.");
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       UI RENDERING, NAVIGATION & API CALL (`POST /api/ask`)
+    ------------------------------------------------------------------ */
+    function setMode(mode) {
+      state.mode = mode === "assamese_roman" ? "assamese_roman" : "assamese_script";
+      localStorage.setItem("eb_mode", state.mode);
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+      syncChapterLabels();
+      updateChalkboardTexture();
+      updateBookTexture();
+      renderStarterChips();
+      renderNotesPane();
+      if (state.messages.length === 1 && state.messages[0].role === "baba") {
+        state.messages[0].text = welcomeMessage();
+        state.lastBabaReply = state.messages[0].text;
+        renderMessages();
+      }
+      if (state.activeModal) openModal(state.activeModal);
+    }
+
+    function syncChapterLabels() {
+      const ch = getActiveChapter();
+      const label = `Ch ${ch.num} • ${chapterTitle(ch)}`;
+      hudChapterLabel.textContent = label;
+      menuChapterPreview.textContent = label;
+      drawerChapterTitle.textContent = `Chapter ${ch.num} • ${ch.en}`;
+      drawerChapterSub.textContent = chapterTitle(ch);
+      chatInput.placeholder = state.mode === "assamese_roman"
+        ? "Proshno likha (e.g., Ohm's law ki?)..."
+        : "প্ৰশ্ন লিখা (যেনে: ওমৰ সূত্ৰ কি?)...";
+    }
+
+    function selectChapter(num, enter = true) {
+      state.chapterNum = num;
+      syncChapterLabels();
+      updateChalkboardTexture();
+      updateBookTexture();
+      renderStarterChips();
+      renderNotesPane();
+      state.nodTimer = 1.1;
+
+      const ch = getActiveChapter();
+      const intro = state.mode === "assamese_roman"
+        ? `Cholo, aji ami Chapter ${ch.num}: ${ch.roman} (${ch.en}) xikim! Mul formula: ${ch.formula}. Ki janibo bisara?`
+        : `ব’লা, আজি আমি পাঠ ${ch.num}: ${ch.as} (${ch.en}) শিকিম! মূল সূত্ৰ: ${ch.formula}। কি জানিব বিচাৰা?`;
+      pushMessage("baba", intro);
+      state.lastBabaReply = intro;
+
+      closeModal();
+      if (enter) {
+        enterClassroom();
+      }
+    }
+
+    function enterClassroom() {
+      state.screen = "classroom";
+      menuOverlay.classList.add("hidden");
+      classroomHud.classList.add("visible");
+      classroomHud.setAttribute("aria-hidden", "false");
+      state.waveTimer = 1.9;
+      updateCameraGoal();
+    }
+
+    function backToMenu() {
+      stopSpeaking();
+      setDrawerOpen(false);
+      closeModal();
+      state.screen = "menu";
+      classroomHud.classList.remove("visible");
+      classroomHud.setAttribute("aria-hidden", "true");
+      menuOverlay.classList.remove("hidden");
+      updateCameraGoal();
+    }
+
+    function setDrawerOpen(open) {
+      state.drawerOpen = Boolean(open);
+      chatDrawer.classList.toggle("open", state.drawerOpen);
+      chatDrawer.setAttribute("aria-hidden", String(!state.drawerOpen));
+      btnToggleDrawer.setAttribute("aria-expanded", String(state.drawerOpen));
+      document.body.classList.toggle("drawer-open", state.drawerOpen);
+      if (state.drawerOpen) captionBar.classList.remove("visible");
+      updateCameraGoal();
+    }
+
+    function switchDrawerTab(tab) {
+      document.querySelectorAll(".drawer-tab").forEach((t) => {
+        const active = t.dataset.dtab === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      document.getElementById("chat-pane").classList.toggle("active", tab === "chat");
+      document.getElementById("notes-pane").classList.toggle("active", tab === "notes");
+    }
+
+    function pushMessage(role, text, isError = false) {
+      state.messages.push({ role, text, isError, id: Date.now() + Math.random() });
+      renderMessages();
+    }
+
+    function renderMessages() {
+      chatMessagesEl.innerHTML = "";
+      state.messages.forEach((m) => {
+        const box = document.createElement("div");
+        box.className = `chat-msg ${m.isError ? "error" : m.role}`;
+
+        const meta = document.createElement("div");
+        meta.className = "chat-msg-meta";
+        const sender = document.createElement("span");
+        sender.textContent = m.role === "user" ? "You" : "Einstein Baba";
+        meta.appendChild(sender);
+
+        if (m.role === "baba" && !m.isError) {
+          const spk = document.createElement("button");
+          spk.type = "button";
+          spk.className = "speak-mini";
+          spk.textContent = "🔊 Read";
+          spk.addEventListener("click", () => speakText(m.text));
+          meta.appendChild(spk);
+        }
+
+        const content = document.createElement("div");
+        content.innerHTML = formatReplySafe(m.text);
+
+        box.append(meta, content);
+        chatMessagesEl.appendChild(box);
+      });
+
+      if (state.isAsking) {
+        const typing = document.createElement("div");
+        typing.className = "chat-msg baba";
+        typing.innerHTML = `<div class="chat-msg-meta"><span>Einstein Baba</span></div><div class="typing-dots"><span></span><span></span><span></span></div>`;
+        chatMessagesEl.appendChild(typing);
+      }
+
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function renderStarterChips() {
+      const ch = getActiveChapter();
+      const prompts = state.mode === "assamese_roman" ? ch.promptsRoman : ch.promptsAs;
+      starterChipsEl.innerHTML = "";
+      prompts.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = p;
+        btn.addEventListener("click", () => askBaba(p));
+        starterChipsEl.appendChild(btn);
+      });
+    }
+
+    function renderNotesPane() {
+      const ch = getActiveChapter();
+      document.getElementById("notes-title").textContent = `Chapter ${ch.num}: ${chapterTitle(ch)}`;
+      document.getElementById("notes-en").textContent = ch.en;
+      document.getElementById("notes-summary").textContent = state.mode === "assamese_roman" ? ch.summaryRoman : ch.summaryAs;
+      document.getElementById("notes-formula").textContent = ch.formula;
+    }
+
+    async function askBaba(rawQuestion) {
+      const question = String(rawQuestion || "").trim();
+      if (!question || state.isAsking) return;
+
+      chatInput.value = "";
+      pushMessage("user", question);
+      state.isAsking = true;
+      btnSendChat.disabled = true;
+      updateDockStatus();
+      renderMessages();
+
+      const ch = getActiveChapter();
+      const chapterLabel = `Chapter ${ch.num}: ${ch.en} (${ch.as})`;
+
+      try {
+        const resp = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            chapter: chapterLabel,
+            mode: state.mode
+          })
+        });
+
+        let data = null;
+        try { data = await resp.json(); } catch { data = null; }
+
+        if (!resp.ok || !data || typeof data.reply !== "string") {
+          const errMsg = (data && data.error) || `Request failed (HTTP ${resp.status}).`;
+          pushMessage("baba", errMsg, true);
+          state.encourageTimer = 0.8;
+        } else {
+          pushMessage("baba", data.reply);
+          state.lastBabaReply = data.reply;
+          state.nodTimer = 1.2;
+          speakText(data.reply);
+        }
+      } catch {
+        pushMessage(
+          "baba",
+          "Could not reach /api/ask right now. Please check your internet connection or Worker deployment.",
+          true
+        );
+      } finally {
+        state.isAsking = false;
+        btnSendChat.disabled = false;
+        updateDockStatus();
+        renderMessages();
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       MODALS: 16 CHAPTERS, QUICK QUIZ, FORMULAS
+    ------------------------------------------------------------------ */
+    function openModal(type) {
+      state.activeModal = type;
+      modalOverlay.classList.add("open");
+      modalOverlay.setAttribute("aria-hidden", "false");
+      modalSearch.style.display = type === "chapters" ? "block" : "none";
+      modalSearch.value = "";
+
+      if (type === "chapters") {
+        modalTitle.textContent = state.mode === "assamese_roman" ? "16 Science Chapters" : "১৬টা বিজ্ঞান অধ্যায়";
+        renderChaptersModal("");
+      } else if (type === "quiz") {
+        modalTitle.textContent = state.mode === "assamese_roman" ? "Quick Science Quiz" : "দ্ৰুত বিজ্ঞান কুইজ";
+        renderQuizModal();
+      } else if (type === "formulas") {
+        modalTitle.textContent = state.mode === "assamese_roman" ? "Class 10 Formulas" : "দশম শ্ৰেণীৰ সূত্ৰসমূহ";
+        renderFormulasModal();
+      }
+    }
+
+    function closeModal() {
+      state.activeModal = null;
+      modalOverlay.classList.remove("open");
+      modalOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    function renderChaptersModal(query) {
+      const q = query.trim().toLowerCase();
+      const filtered = CHAPTERS.filter((ch) => {
+        if (!q) return true;
+        return (
+          String(ch.num).includes(q) ||
+          ch.en.toLowerCase().includes(q) ||
+          ch.roman.toLowerCase().includes(q) ||
+          ch.as.toLowerCase().includes(q) ||
+          ch.subject.toLowerCase().includes(q)
+        );
+      });
+
+      const subjNames = { chem: "Chemistry", bio: "Biology", phys: "Physics", env: "Environment" };
+      modalBody.innerHTML = `<div class="chapters-grid" id="chapters-grid"></div>`;
+      const grid = document.getElementById("chapters-grid");
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;margin:16px 0">No matching chapters found.</p>`;
+        return;
+      }
+
+      filtered.forEach((ch) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `chapter-card${ch.num === state.chapterNum ? " selected" : ""}`;
+        card.innerHTML = `
+          <div class="chapter-card-top">
+            <span>Chapter ${ch.num}</span>
+            <span class="subj-tag">${subjNames[ch.subject]}</span>
+          </div>
+          <div class="chapter-card-title">${escapeHtml(chapterTitle(ch))}</div>
+          <div class="chapter-card-en">${escapeHtml(ch.en)}</div>
+          <div class="chapter-card-formula">${escapeHtml(ch.formula.split("|")[0].trim())}</div>
+        `;
+        card.addEventListener("click", () => selectChapter(ch.num, true));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderQuizModal() {
+      if (state.quizFinished) {
+        const pct = Math.round((state.quizScore / QUIZ_BANK.length) * 100);
+        const cheer = state.mode === "assamese_roman"
+          ? (pct >= 75 ? "Xabax moromór! Tumi bor bhal korisa!" : "Bhal sesta! Aru ebar obhyax korile pura 100% paba.")
+          : (pct >= 75 ? "ছাব্বাছ মৰমৰ! তুমি বৰ ভাল কৰিছা!" : "ভাল চেষ্টা! আৰু এবাৰ অভ্যাস কৰিলে ১০০% পাবা।");
+        modalBody.innerHTML = `
+          <div style="text-align:center;padding:18px 8px">
+            <div style="font-family:var(--font-display);font-size:clamp(32px,5vw,46px);color:var(--amber-bright);font-weight:700">${state.quizScore} / ${QUIZ_BANK.length}</div>
+            <p style="font-size:16px;font-weight:600;margin:8px 0 4px">${escapeHtml(cheer)}</p>
+            <p style="color:var(--ink-muted);margin:0 0 18px">Accuracy: ${pct}%</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <button type="button" id="btn-quiz-restart" class="btn-primary">Play Again</button>
+              <button type="button" id="btn-quiz-classroom" class="btn-glass">Ask Baba in Classroom</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-quiz-restart").addEventListener("click", () => {
+          state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false; state.quizFinished = false;
+          renderQuizModal();
+        });
+        document.getElementById("btn-quiz-classroom").addEventListener("click", () => {
+          closeModal(); enterClassroom(); setDrawerOpen(true);
+        });
+        return;
+      }
+
+      const item = QUIZ_BANK[state.quizIndex];
+      const qText = state.mode === "assamese_roman" ? item.qRoman : item.qAs;
+      const opts = state.mode === "assamese_roman" ? item.optsRoman : item.optsAs;
+      const exp = state.mode === "assamese_roman" ? item.expRoman : item.expAs;
+      const progressPct = ((state.quizIndex + 1) / QUIZ_BANK.length) * 100;
+
+      modalBody.innerHTML = `
+        <div class="quiz-top">
+          <span>Q ${state.quizIndex + 1}/${QUIZ_BANK.length} • Ch ${item.ch}</span>
+          <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${progressPct}%"></div></div>
+          <strong style="color:var(--amber-bright)">Score: ${state.quizScore}</strong>
+        </div>
+        <h3 class="quiz-question">${escapeHtml(qText)}</h3>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div id="quiz-feedback-area"></div>
+        <div class="quiz-actions">
+          <button type="button" id="btn-quiz-reset" class="btn-glass">Restart</button>
+          <button type="button" id="btn-quiz-next" class="btn-primary" style="display:none;min-height:38px">
+            ${state.quizIndex + 1 >= QUIZ_BANK.length ? "View Result" : "Next Question"}
+          </button>
+        </div>
+      `;
+
+      const optsEl = document.getElementById("quiz-options");
+      const fbEl = document.getElementById("quiz-feedback-area");
+      const nextBtn = document.getElementById("btn-quiz-next");
+
+      document.getElementById("btn-quiz-reset").addEventListener("click", () => {
+        state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false; state.quizFinished = false;
+        renderQuizModal();
+      });
+
+      opts.forEach((optText, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiz-opt";
+        b.textContent = optText;
+        b.addEventListener("click", () => {
+          if (state.quizAnswered) return;
+          state.quizAnswered = true;
+          const allBtns = optsEl.querySelectorAll("button");
+          allBtns.forEach((btn, j) => {
+            btn.disabled = true;
+            if (j === item.ans) btn.classList.add("correct");
+            else if (j === idx && idx !== item.ans) btn.classList.add("wrong");
+          });
+          if (idx === item.ans) {
+            state.quizScore += 1;
+            state.celebrateTimer = 1.6;
+          } else {
+            state.encourageTimer = 1.0;
+          }
+          const prefix = idx === item.ans
+            ? (state.mode === "assamese_roman" ? "✔ Hothik! " : "✔ শুদ্ধ! ")
+            : (state.mode === "assamese_roman" ? "✖ Kotha nai! " : "✖ একো নহয়! ");
+          fbEl.innerHTML = `<div class="quiz-feedback"><strong>${prefix}</strong>${escapeHtml(exp)}</div>`;
+          nextBtn.style.display = "inline-flex";
+          const topScore = modalBody.querySelector(".quiz-top strong");
+          if (topScore) topScore.textContent = `Score: ${state.quizScore}`;
+        });
+        optsEl.appendChild(b);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (state.quizIndex + 1 >= QUIZ_BANK.length) {
+          state.quizFinished = true;
+        } else {
+          state.quizIndex += 1;
+          state.quizAnswered = false;
+        }
+        renderQuizModal();
+      });
+    }
+
+    function renderFormulasModal() {
+      const filters = [
+        { id: "all", label: "All" },
+        { id: "phys", label: "Physics" },
+        { id: "chem", label: "Chemistry" },
+        { id: "bio", label: "Biology" }
+      ];
+
+      const list = FORMULAS.filter((f) => state.formulaFilter === "all" || f.subj === state.formulaFilter);
+
+      modalBody.innerHTML = `
+        <div class="filter-row" id="formula-filters"></div>
+        <div class="formulas-grid" id="formulas-grid"></div>
+      `;
+
+      const fRow = document.getElementById("formula-filters");
+      filters.forEach((fl) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `btn-glass${state.formulaFilter === fl.id ? " active" : ""}`;
+        b.textContent = fl.label;
+        b.addEventListener("click", () => {
+          state.formulaFilter = fl.id;
+          renderFormulasModal();
+        });
+        fRow.appendChild(b);
+      });
+
+      const grid = document.getElementById("formulas-grid");
+      list.forEach((f) => {
+        const title = state.mode === "assamese_roman" ? f.titleRoman : f.titleAs;
+        const desc = state.mode === "assamese_roman" ? f.descRoman : f.descAs;
+        const card = document.createElement("div");
+        card.className = "formula-card";
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="formula-title">${escapeHtml(title)}</div>
+            <button type="button" class="speak-mini" aria-label="Read formula aloud">🔊</button>
+          </div>
+          <div class="formula-expr">${escapeHtml(f.expr)}</div>
+          <div class="formula-desc">${escapeHtml(desc)}</div>
+        `;
+        card.querySelector(".speak-mini").addEventListener("click", () => {
+          speakText(`${title}. ${f.expr}. ${desc}`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       EVENT BINDINGS
+    ------------------------------------------------------------------ */
+    document.getElementById("btn-enter-classroom").addEventListener("click", enterClassroom);
+    document.getElementById("btn-open-chapters").addEventListener("click", () => openModal("chapters"));
+    document.getElementById("btn-open-quiz").addEventListener("click", () => openModal("quiz"));
+    document.getElementById("btn-open-formulas").addEventListener("click", () => openModal("formulas"));
+
+    document.getElementById("btn-back-menu").addEventListener("click", backToMenu);
+    document.getElementById("btn-hud-chapter").addEventListener("click", () => openModal("chapters"));
+    document.getElementById("btn-hud-quality").addEventListener("click", () => applyQuality(state.quality === "high" ? "low" : "high"));
+    btnToggleDrawer.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
+    document.getElementById("btn-close-drawer").addEventListener("click", () => setDrawerOpen(false));
+    document.getElementById("btn-drawer-quiz").addEventListener("click", () => openModal("quiz"));
+    document.getElementById("btn-drawer-formulas").addEventListener("click", () => openModal("formulas"));
+
+    document.getElementById("btn-ask-shortcut").addEventListener("click", () => {
+      setDrawerOpen(true);
+      switchDrawerTab("chat");
+      setTimeout(() => chatInput.focus(), 220);
+    });
+
+    btnMic.addEventListener("click", toggleMic);
+    btnSpeak.addEventListener("click", () => {
+      if (state.isSpeaking) stopSpeaking();
+      else speakText(state.lastBabaReply || welcomeMessage());
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+    document.querySelectorAll(".quality-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyQuality(btn.dataset.quality));
+    });
+    document.querySelectorAll(".drawer-tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchDrawerTab(tab.dataset.dtab));
+    });
+
+    document.getElementById("btn-notes-read").addEventListener("click", () => {
+      const ch = getActiveChapter();
+      const text = state.mode === "assamese_roman" ? ch.summaryRoman : ch.summaryAs;
+      speakText(`${chapterTitle(ch)}. ${text}`);
+    });
+    document.getElementById("btn-notes-ask").addEventListener("click", () => {
+      const ch = getActiveChapter();
+      switchDrawerTab("chat");
+      askBaba(
+        state.mode === "assamese_roman"
+          ? `Chapter ${ch.num} (${ch.en}) xohojbhabe udahoronxoho bujai diya.`
+          : `পাঠ ${ch.num} (${ch.as}) সহজভাৱে উদাহৰণসহ বুজাই দিয়া।`
+      );
+    });
+    document.getElementById("btn-notes-switch").addEventListener("click", () => openModal("chapters"));
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      askBaba(chatInput.value);
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    modalSearch.addEventListener("input", () => {
+      if (state.activeModal === "chapters") renderChaptersModal(modalSearch.value);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (state.activeModal) closeModal();
+        else if (state.drawerOpen) setDrawerOpen(false);
+      }
+    });
+
+    /* ------------------------------------------------------------------
+       INITIALIZE
+    ------------------------------------------------------------------ */
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+    applyQuality(state.quality);
+    syncChapterLabels();
+    renderStarterChips();
+    renderNotesPane();
+
+    const firstGreeting = welcomeMessage();
+    state.lastBabaReply = firstGreeting;
+    pushMessage("baba", firstGreeting);
+    updateDockStatus();
+
+    initClassroom3D();
+  </script>
+</body>
+</html>

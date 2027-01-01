@@ -1,0 +1,12 @@
+{
+  "name": "einsteinbaba",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "GEMINI_MODEL": "gemini-4-hydrogen"
+  }
+}
