@@ -2188,6 +2188,254 @@
       .dock-btn { min-height: 34px; padding: 0 10px; font-size: 11.5px; }
       .cam-btn { min-height: 28px; padding: 0 8px; font-size: 10.5px; }
     }
+
+    /* ==================================================================
+       v2 UPGRADES: Animated Main Menu, Billboard Sign, Smart Emotes, Soon Badges
+    ================================================================== */
+    #menu-bg-particles {
+      position: fixed;
+      inset: 0;
+      z-index: 29;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    #menu-overlay.hidden ~ #menu-bg-particles,
+    body.in-classroom #menu-bg-particles {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .menu-float-sym {
+      position: absolute;
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      color: rgba(247, 212, 124, 0.22);
+      text-shadow: 0 0 18px rgba(244, 190, 89, 0.18);
+      animation: menuSymDrift var(--dur, 14s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      user-select: none;
+      white-space: nowrap;
+    }
+    @keyframes menuSymDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); opacity: 0.16; }
+      35% { transform: translate3d(18px, -22px, 0) rotate(4deg) scale(1.06); opacity: 0.34; }
+      70% { transform: translate3d(-12px, -38px, 0) rotate(-2deg) scale(0.96); opacity: 0.24; }
+    }
+
+    @keyframes menuPanelIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes menuItemFade {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes btnSheen {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      45%, 100% { transform: translateX(260%) skewX(-20deg); }
+    }
+    @keyframes panelBorderGlow {
+      0%, 100% { box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(244, 190, 89, 0.18); }
+      50% { box-shadow: 0 26px 62px rgba(0, 0, 0, 0.56), 0 0 30px rgba(244, 190, 89, 0.16); }
+    }
+    .menu-panel {
+      animation: menuPanelIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both, panelBorderGlow 5.5s ease-in-out infinite;
+    }
+    .menu-panel > * {
+      animation: menuItemFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .menu-panel > *:nth-child(1) { animation-delay: 0.06s; }
+    .menu-panel > *:nth-child(2) { animation-delay: 0.12s; }
+    .menu-panel > *:nth-child(3) { animation-delay: 0.18s; }
+    .menu-panel > *:nth-child(4) { animation-delay: 0.24s; }
+    .menu-panel > *:nth-child(5) { animation-delay: 0.30s; }
+    .menu-panel > *:nth-child(6) { animation-delay: 0.36s; }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      animation: btnSheen 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .menu-secondary-grid .btn-glass {
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .menu-secondary-grid .btn-glass:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: rgba(244, 190, 89, 0.55);
+      box-shadow: 0 8px 20px rgba(230, 168, 60, 0.18);
+    }
+
+    /* Understand / Not Billboard Held by Einstein Baba */
+    #understand-bar {
+      position: fixed;
+      left: 50%;
+      top: auto;
+      bottom: 66px;
+      transform: translate(-50%, 16px) scale(0.92) rotate(-1deg);
+      z-index: 38;
+      width: min(350px, calc(100vw - 32px));
+      padding: 12px 14px 11px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(44, 102, 79, 0.96), rgba(20, 52, 40, 0.98));
+      border: 6px solid #7d4e29;
+      box-shadow:
+        inset 0 0 0 2px rgba(247, 212, 124, 0.35),
+        inset 0 0 18px rgba(0, 0, 0, 0.35),
+        0 16px 38px rgba(0, 0, 0, 0.56),
+        0 0 24px rgba(244, 190, 89, 0.16);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      overflow: visible;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), left 0.16s ease-out, top 0.16s ease-out;
+    }
+    #understand-bar::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 6px;
+      border-radius: 99px;
+      background: repeating-linear-gradient(90deg, #c62e2e 0 10px, #faf5ea 10px 18px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    /* Wooden handle pole going down toward Einstein Baba's hand */
+    #understand-bar::after {
+      content: "";
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(90deg, #523015, #8a562c, #4d2c12);
+      border: 1.5px solid #351d0b;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    #understand-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1) rotate(-0.6deg);
+    }
+    #understand-bar.pinned {
+      bottom: auto;
+      transform: translate(-50%, -50%) scale(1) rotate(-0.6deg);
+    }
+    #understand-bar.pinned::after {
+      height: 18px;
+      bottom: -22px;
+    }
+    .ub-rivet {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe699, #a67426);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .ub-rivet.tl { top: 4px; left: 4px; }
+    .ub-rivet.tr { top: 4px; right: 4px; }
+    .ub-rivet.bl { bottom: 4px; left: 4px; }
+    .ub-rivet.br { bottom: 4px; right: 4px; }
+    .ub-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f7d47c;
+      opacity: 0.9;
+      margin-bottom: -2px;
+    }
+    .ub-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff9e8;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      line-height: 1.32;
+    }
+    .ub-actions {
+      gap: 6px;
+      width: 100%;
+    }
+    .ub-btn {
+      padding: 6px 11px;
+      font-size: 11.8px;
+      border-radius: 9px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Voice/TTS Coming Soon sleek banner inside drawer */
+    .voice-soon-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      background: rgba(244, 185, 66, 0.08);
+      border: 1px dashed rgba(244, 185, 66, 0.36);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Dock soon button styling */
+    .dock-btn.dock-soon {
+      opacity: 0.86;
+      background: rgba(255, 246, 224, 0.055);
+      border-style: dashed;
+      border-color: rgba(244, 185, 66, 0.38);
+    }
+
+    /* Emotion bar upgrade */
+    #emotion-bar {
+      gap: 4px;
+      padding: 5px;
+    }
+    .emo-btn {
+      width: 34px;
+      height: 34px;
+      font-size: 15.5px;
+      position: relative;
+    }
+    .emo-btn[data-emo="mad"]:hover,
+    .emo-btn[data-emo="mad"].active {
+      background: rgba(226, 68, 52, 0.28);
+      border-color: rgba(255, 128, 108, 0.72);
+    }
+    .emo-btn[data-emo="tired"]:hover,
+    .emo-btn[data-emo="tired"].active {
+      background: rgba(114, 152, 220, 0.26);
+      border-color: rgba(162, 198, 255, 0.65);
+    }
+
+    @media (max-height: 460px) {
+      #understand-bar {
+        width: min(320px, calc(100vw - 24px));
+        padding: 9px 10px 8px;
+        border-width: 5px;
+        gap: 6px;
+        bottom: 50px;
+      }
+      .ub-title { font-size: 12px; }
+      .ub-btn { padding: 5px 9px; font-size: 11px; }
+      .emo-btn { width: 28px; height: 28px; font-size: 13.5px; }
+    }
   </style>
 </head>
 <body>
@@ -2231,6 +2479,19 @@
     <h2 class="rotate-title-as">অনুগ্ৰহ কৰি ফোনটো ল্যাণ্ডস্কেপ মোডত ঘূৰাওক</h2>
     <p class="rotate-title-en">আইনষ্টাইন বাবা শ্ৰেণীকোঠাত প্ৰৱেশ কৰিবলৈ ফোনটো অনুভূমিকভাৱে (<strong>Landscape</strong>) ঘূৰাওক।</p>
     <div class="rotate-credits">Credits: Sebabrat Das</div>
+  </div>
+
+
+  <!-- Animated floating science symbols behind Main Menu -->
+  <div id="menu-bg-particles" aria-hidden="true">
+    <span class="menu-float-sym" style="top:12%;left:6%;font-size:26px;--dur:13s;--delay:0s">E = mc²</span>
+    <span class="menu-float-sym" style="top:22%;right:14%;font-size:24px;--dur:15s;--delay:-2s">π</span>
+    <span class="menu-float-sym" style="top:64%;left:4%;font-size:22px;--dur:17s;--delay:-5s">H₂O</span>
+    <span class="menu-float-sym" style="bottom:18%;right:8%;font-size:28px;--dur:14s;--delay:-3s">Ω</span>
+    <span class="menu-float-sym" style="top:40%;left:44%;font-size:20px;--dur:19s;--delay:-7s">∇ × E</span>
+    <span class="menu-float-sym" style="top:10%;left:52%;font-size:22px;--dur:16s;--delay:-1s">∞</span>
+    <span class="menu-float-sym" style="bottom:28%;left:32%;font-size:19px;--dur:18s;--delay:-6s">F = ma</span>
+    <span class="menu-float-sym" style="top:54%;right:26%;font-size:21px;--dur:15s;--delay:-4s">∫ f(x)dx</span>
   </div>
 
   <!-- Main Menu Overlay -->
@@ -2315,16 +2576,18 @@
 
     <div class="hud-bottom">
       <div class="voice-dock" role="toolbar" aria-label="Classroom controls">
-        <button id="btn-mic" class="dock-btn" type="button" aria-label="Speak your question" title="Voice input (Assamese / English)">
+        <button id="btn-mic" class="dock-btn dock-soon" type="button" aria-label="Voice input coming soon" title="Voice input — Coming Soon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           <span id="mic-label">মাইক</span>
+          <em class="soon-chip">SOON</em>
         </button>
-        <button id="btn-speak" class="dock-btn" type="button" aria-label="Read last answer aloud" title="Read / replay last answer">
+        <button id="btn-speak" class="dock-btn dock-soon" type="button" aria-label="TTS voice coming soon" title="TTS narration — Coming Soon">
           <svg id="speak-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <svg id="speak-icon-stop" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-          <span id="speak-label">শুনক</span>
+          <span id="speak-label">TTS</span>
+          <em class="soon-chip">SOON</em>
         </button>
-        <button id="btn-mute" class="dock-btn" type="button" aria-pressed="false" aria-label="Mute or unmute narration" title="Mute / Unmute">
+        <button id="btn-mute" class="dock-btn" type="button" aria-pressed="false" aria-label="Mute or unmute sound effects" title="Toggle Sound Effects (works even on silent mode)">
           <svg id="mute-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           <svg id="mute-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
           <span id="mute-label">শব্দ</span>
@@ -2349,12 +2612,17 @@
       </div>
     </div>
 
-    <div id="understand-bar" role="dialog" aria-label="Comprehension Check" aria-hidden="true">
-      <div class="ub-title" id="ub-prompt">এইটো স্পষ্টকৈ বুজিলা নে? 🤔</div>
+    <div id="understand-bar" role="dialog" aria-label="Comprehension Check Billboard" aria-hidden="true">
+      <span class="ub-rivet tl" aria-hidden="true"></span>
+      <span class="ub-rivet tr" aria-hidden="true"></span>
+      <span class="ub-rivet bl" aria-hidden="true"></span>
+      <span class="ub-rivet br" aria-hidden="true"></span>
+      <div class="ub-tag" id="ub-tag">📌 আইনষ্টাইন বাবাই সুধিছে</div>
+      <div class="ub-title" id="ub-prompt">এইটো স্পষ্টকৈ বুজিলা নে?</div>
       <div class="ub-actions">
         <button id="btn-ub-yes" type="button" class="ub-btn yes">✅ হয়, বুজিলোঁ!</button>
-        <button id="btn-ub-no" type="button" class="ub-btn no">🤔 আৰু সহজকৈ বুজাওক</button>
-        <button id="btn-ub-stop" type="button" class="ub-btn stop">⏹ বন্ধ / স্বাভাৱিক</button>
+        <button id="btn-ub-no" type="button" class="ub-btn no">🤔 আৰু সহজকৈ</button>
+        <button id="btn-ub-stop" type="button" class="ub-btn stop">⏹ বন্ধ</button>
       </div>
     </div>
 
@@ -2391,9 +2659,9 @@
       <button type="button" class="drawer-tab" data-dtab="mysteries" role="tab" aria-selected="false" id="dtab-mysteries">ৰহস্য</button>
     </div>
 
-    <div class="voice-picker-row">
-      <span id="voice-row-label" style="font-size:11px;color:var(--ink-dim);font-weight:600;">🎙 কণ্ঠ:</span>
-      <select id="voice-select" class="voice-select" aria-label="Select narration voice"></select>
+    <div class="voice-soon-banner">
+      <span id="voice-row-label">🎙 ভইচ &amp; TTS কণ্ঠ (অসমীয়া / English)</span>
+      <span class="soon-badge">COMING SOON</span>
     </div>
 
     <div class="drawer-body">
@@ -2467,13 +2735,15 @@
     </button>
   </div>
 
-  <!-- Interactive Emotion Reactions Dock -->
-  <div id="emotion-bar" role="toolbar" aria-label="Albert Baba Emotions">
-    <button type="button" class="emo-btn" data-emo="iq" title="IQ Genius Mode">🧠</button>
-    <button type="button" class="emo-btn" data-emo="idea" title="Eureka Idea!">💡</button>
-    <button type="button" class="emo-btn" data-emo="solution" title="Solution Found!">✅</button>
-    <button type="button" class="emo-btn" data-emo="laugh" title="Laugh!">😄</button>
-    <button type="button" class="emo-btn" data-emo="wave" title="Greet / Wave">👋</button>
+  <!-- Interactive Intelligent & Funny Emotion Reactions Dock -->
+  <div id="emotion-bar" role="toolbar" aria-label="Einstein Baba Scholarly Reactions">
+    <button type="button" class="emo-btn" data-emo="iq" title="Big Brain Overload (∇²ψ)">🧠</button>
+    <button type="button" class="emo-btn" data-emo="epiphany" title="Chai-Fueled Breakthrough">☕</button>
+    <button type="button" class="emo-btn" data-emo="mad" title="Chalk Rage (Turbo Writing + Smoke!)">😤</button>
+    <button type="button" class="emo-btn" data-emo="tired" title="Exhausted Professor Sigh">😮‍💨</button>
+    <button type="button" class="emo-btn" data-emo="solution" title="Q.E.D. — Proved!">🎯</button>
+    <button type="button" class="emo-btn" data-emo="chuckle" title="Witty Professor Chuckle">🧐</button>
+    <button type="button" class="emo-btn" data-emo="wave" title="Scholarly Greeting">🎓</button>
   </div>
   <div id="emotion-banner" aria-live="polite"></div>
 
@@ -3700,12 +3970,18 @@
       isSpeaking: false,
       voiceMuted: (() => {
         try {
-          const v = localStorage.getItem("eb_voice_muted");
+          const v = localStorage.getItem("eb_sfx_muted");
           return v === "1" || v === "true";
         } catch {
           return false;
         }
       })(),
+      writingMood: "normal", // 'normal' | 'mad' | 'tired'
+      writingMoodTimer: 0,
+      writingMoodNextSwitch: 3.2,
+      boardShakeAmount: 0,
+      madSteamTimer: 0,
+      sfxChalkTimer: 0,
       focusMode: false,
       fullscreenRequestedNative: false,
       askAbortController: null,
@@ -3853,6 +4129,188 @@
     const btnStopReset = document.getElementById("btn-stop-reset");
     const stopResetLabel = document.getElementById("stop-reset-label");
     const focusStopLabel = document.getElementById("focus-stop-label");
+
+
+    /* ------------------------------------------------------------------
+       PROCEDURAL SFX ENGINE (Chalk, Wipe, Smoke, Tired Sigh, UI, Emotes)
+       Configured to play on the Media Playback channel so sound effects
+       can also be heard when mobile devices are switched to Silent mode.
+    ------------------------------------------------------------------ */
+    const SFX = (() => {
+      let ctx = null;
+      let noiseBuf = null;
+      let unlocked = false;
+      let keepAliveAudio = null;
+
+      // Tiny silent PCM WAV data URI to activate iOS media playback session
+      const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+      function enablePlaybackSession() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+            navigator.audioSession.type = "playback";
+          }
+        } catch {}
+        if (!keepAliveAudio) {
+          try {
+            keepAliveAudio = document.createElement("audio");
+            keepAliveAudio.setAttribute("playsinline", "");
+            keepAliveAudio.setAttribute("webkit-playsinline", "");
+            keepAliveAudio.loop = true;
+            keepAliveAudio.volume = 0.01;
+            keepAliveAudio.src = SILENT_WAV;
+            keepAliveAudio.play().catch(() => {});
+          } catch {}
+        } else if (keepAliveAudio.paused && !state.voiceMuted) {
+          keepAliveAudio.play().catch(() => {});
+        }
+      }
+
+      function ensureCtx() {
+        if (state.voiceMuted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          const len = Math.floor(ctx.sampleRate * 0.6);
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function unlock() {
+        if (unlocked && ctx && ctx.state === "running") return;
+        enablePlaybackSession();
+        const c = ensureCtx();
+        if (c) unlocked = true;
+      }
+
+      function tone(freq, dur, type = "sine", gainVal = 0.08, delay = 0, slideTo = null) {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainVal, now + Math.min(0.015, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function noiseBurst(dur, filterFreq, Q, gainVal, type = "bandpass", delay = 0, slideFreq = null) {
+        const c = ensureCtx();
+        if (!c || !noiseBuf) return;
+        const now = c.currentTime + delay;
+        const src = c.createBufferSource();
+        src.buffer = noiseBuf;
+        const filt = c.createBiquadFilter();
+        filt.type = type;
+        filt.frequency.setValueAtTime(filterFreq, now);
+        if (slideFreq) filt.frequency.exponentialRampToValueAtTime(Math.max(80, slideFreq), now + dur);
+        filt.Q.value = Q;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(c.destination);
+        src.start(now, Math.random() * 0.35, dur + 0.02);
+      }
+
+      return {
+        unlock,
+        click() {
+          tone(520, 0.045, "triangle", 0.06, 0, 320);
+        },
+        whoosh() {
+          noiseBurst(0.18, 650, 1.4, 0.06, "bandpass", 0, 1800);
+        },
+        chalkTick(mad = false) {
+          if (mad) {
+            noiseBurst(0.075, 2500 + Math.random() * 1400, 3.2, 0.12, "bandpass", 0, 3600);
+            if (Math.random() < 0.24) {
+              tone(2400 + Math.random() * 700, 0.065, "sine", 0.025, 0, 1950);
+            }
+          } else {
+            noiseBurst(0.06, 1900 + Math.random() * 900, 2.4, 0.065, "bandpass");
+          }
+        },
+        wipeSweep() {
+          noiseBurst(0.24, 520, 1.1, 0.09, "lowpass", 0, 1100);
+        },
+        steamHiss() {
+          noiseBurst(0.45, 3200, 1.8, 0.085, "highpass", 0, 1800);
+        },
+        tiredSigh() {
+          noiseBurst(0.62, 920, 2.0, 0.06, "bandpass", 0, 360);
+          tone(220, 0.45, "sine", 0.025, 0.05, 145);
+        },
+        billboardPop() {
+          tone(240, 0.09, "triangle", 0.10, 0, 360);
+          tone(523.25, 0.14, "sine", 0.08, 0.05);
+          tone(659.25, 0.20, "sine", 0.07, 0.12);
+        },
+        correct() {
+          tone(523.25, 0.14, "triangle", 0.09, 0.00);
+          tone(659.25, 0.14, "triangle", 0.09, 0.09);
+          tone(783.99, 0.18, "triangle", 0.09, 0.18);
+          tone(1046.5, 0.28, "sine", 0.08, 0.27);
+        },
+        wrong() {
+          tone(260, 0.16, "sawtooth", 0.055, 0, 210);
+          tone(195, 0.24, "sawtooth", 0.05, 0.14, 150);
+        },
+        magic() {
+          [587.3, 739.9, 880, 1174.7].forEach((f, i) => tone(f, 0.22, "sine", 0.055, i * 0.06));
+        },
+        emote(type) {
+          switch (type) {
+            case "iq":
+              [440, 660, 880, 1320].forEach((f, i) => tone(f, 0.18, "sine", 0.06, i * 0.055));
+              break;
+            case "epiphany":
+              [523.25, 659.25, 783.99, 987.77, 1318.5].forEach((f, i) => tone(f, 0.24, "triangle", 0.07, i * 0.05));
+              break;
+            case "mad":
+              tone(135, 0.24, "sawtooth", 0.075, 0, 82);
+              noiseBurst(0.48, 2900, 1.8, 0.10, "highpass", 0.05, 1600);
+              break;
+            case "tired":
+              noiseBurst(0.65, 840, 2.0, 0.07, "bandpass", 0, 320);
+              tone(210, 0.48, "sine", 0.03, 0.05, 130);
+              break;
+            case "solution":
+              [587.3, 880, 1174.7].forEach((f, i) => tone(f, 0.24, "triangle", 0.085, i * 0.075));
+              break;
+            case "chuckle":
+              [392, 493.8, 392, 523.25].forEach((f, i) => tone(f, 0.09, "triangle", 0.065, i * 0.09));
+              break;
+            case "wave":
+              tone(440, 0.14, "sine", 0.07, 0, 587);
+              tone(587, 0.20, "sine", 0.065, 0.10, 659);
+              break;
+            default:
+              tone(520, 0.08, "triangle", 0.06);
+          }
+        }
+      };
+    })();
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => {
+      window.addEventListener(ev, () => SFX.unlock(), { once: false, passive: true });
+    });
 
     let toastTimer = null;
     function showToast(msg, duration = 3200) {
@@ -4016,10 +4474,17 @@
     let fxIqGroup = null;
     let fxSolutionGroup = null;
     let fxLaughGroup = null;
+    let fxMadGroup = null;
+    let fxTiredGroup = null;
+    let babaBillboardGroup = null;
     let boardPlaneMesh = null;
+    let boardGroupRef = null;
     let shelfEraserMesh = null;
     let boardDustSystem = null;
     let boardDustArr = [];
+    let boardSmokeSystem = null;
+    let boardSmokeArr = [];
+    const _billboardProj = new THREE.Vector3();
     let gamusaLeft = null;
     let gamusaRight = null;
     let blinkTimer = 2.4;
@@ -4367,7 +4832,6 @@
         // Bottom-left Class 10 badge (clear of Baba & floating book)
         ctx.textAlign = "left";
         ctx.fillStyle = "rgba(247, 212, 124, 0.68)";
-        ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
         ctx.font = "600 18px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
         ctx.fillText(isAs() ? "দশম শ্ৰেণী বিজ্ঞান • অসমীয়া মাধ্যম" : "Class 10 Science • English", 54, h - 38);
 
@@ -5078,37 +5542,26 @@
       // ----------------------------------------------------------------
       // 3D EMOTION FX GROUPS (Idea lightbulb, IQ rings, Solution burst, Laugh sparkles)
       // ----------------------------------------------------------------
-      // 1) IDEA / EUREKA Lightbulb
+      // 1) EPIPHANY / CHAI-FUELED BREAKTHROUGH (Replaces cheesy lightbulb!)
       fxIdeaGroup = new THREE.Group();
-      fxIdeaGroup.position.set(0.28, 0.56, 0.08);
+      fxIdeaGroup.position.set(0.32, 0.50, 0.10);
       fxIdeaGroup.visible = false;
-      fxIdeaBulbMat = new THREE.MeshStandardMaterial({
-        color: 0xfff2a8,
-        emissive: 0xffc83b,
-        emissiveIntensity: 2.2,
-        roughness: 0.15,
-        metalness: 0.05
-      });
-      const bulbGlass = new THREE.Mesh(new THREE.SphereGeometry(0.082, 18, 16), fxIdeaBulbMat);
-      bulbGlass.position.y = 0.06;
-      const bulbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.028, 0.055, 12), brassMat);
-      bulbBase.position.y = -0.025;
-      fxIdeaGroup.add(bulbGlass, bulbBase);
-      // Warm rays around the bulb
-      const rayMat = new THREE.MeshBasicMaterial({ color: 0xffe478 });
-      for (let r = 0; r < 8; r++) {
-        const ang = (r / 8) * Math.PI * 2;
-        const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.055, 6), rayMat);
-        ray.position.set(Math.cos(ang) * 0.135, 0.06 + Math.sin(ang) * 0.135, 0);
-        ray.rotation.z = ang - Math.PI / 2;
-        fxIdeaGroup.add(ray);
-      }
-      const ideaHalo = new THREE.Mesh(
-        new THREE.CircleGeometry(0.18, 20),
-        new THREE.MeshBasicMaterial({ color: 0xffd257, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
-      );
-      ideaHalo.position.set(0, 0.06, -0.01);
-      fxIdeaGroup.add(ideaHalo);
+      const cupMat = new THREE.MeshStandardMaterial({ color: 0xfff8ea, roughness: 0.35, metalness: 0.05 });
+      const teaMat = new THREE.MeshStandardMaterial({ color: 0xc26d29, emissive: 0x994b10, emissiveIntensity: 0.45, roughness: 0.2 });
+      const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.048, 0.095, 16), cupMat);
+      const cupTea = new THREE.Mesh(new THREE.CircleGeometry(0.062, 16), teaMat);
+      cupTea.rotation.x = -Math.PI / 2;
+      cupTea.position.y = 0.044;
+      const cupHandle = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 8, 16), cupMat);
+      cupHandle.position.set(0.068, 0.0, 0);
+      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.072, 0.016, 18), brassMat);
+      saucer.position.y = -0.052;
+      fxIdeaBulbMat = new THREE.MeshBasicMaterial({ color: 0xffdf7e, transparent: true, opacity: 0.85 });
+      const sparkA = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), fxIdeaBulbMat);
+      sparkA.position.set(-0.07, 0.12, 0.02);
+      const sparkB = new THREE.Mesh(new THREE.OctahedronGeometry(0.018, 0), new THREE.MeshBasicMaterial({ color: 0x7ef2d4 }));
+      sparkB.position.set(0.07, 0.14, 0.02);
+      fxIdeaGroup.add(cupBody, cupTea, cupHandle, saucer, sparkA, sparkB);
       headPivot.add(fxIdeaGroup);
 
       // 2) IQ / GENIUS Orbiting Gyro Rings & Formula Sprites
@@ -5144,7 +5597,7 @@
         sp.scale.set(0.24, 0.12, 1);
         return sp;
       };
-      const iqLabels = [["IQ ∞", "#62f2d2", 0.46, 0.18, 0.1], ["E=mc²", "#f7d47c", -0.46, 0.16, 0.1], ["∑ π", "#ff9e7c", 0.0, 0.42, -0.05]];
+      const iqLabels = [["∇²ψ = 0", "#62f2d2", 0.48, 0.18, 0.1], ["E=mc²", "#f7d47c", -0.46, 0.16, 0.1], ["∫ eˣdx", "#ff9e7c", 0.0, 0.44, -0.05]];
       iqLabels.forEach(([txt, col, x, y, z]) => {
         const s = makeBadgeSprite(txt, col);
         s.position.set(x, y, z);
@@ -5156,7 +5609,7 @@
       fxSolutionGroup = new THREE.Group();
       fxSolutionGroup.position.set(0, 0.56, 0.12);
       fxSolutionGroup.visible = false;
-      const solSprite = makeBadgeSprite("✓ SOLVED", "#6ef2b0");
+      const solSprite = makeBadgeSprite("✓ Q.E.D.", "#6ef2b0");
       solSprite.scale.set(0.36, 0.18, 1);
       fxSolutionGroup.add(solSprite);
       for (let i = 0; i < 6; i++) {
@@ -5170,22 +5623,78 @@
       }
       headPivot.add(fxSolutionGroup);
 
-      // 4) LAUGH / JOYFUL Chuckle Sparkles
+      // 4) WITTY CHUCKLE (Refined Professor Humour)
       fxLaughGroup = new THREE.Group();
-      fxLaughGroup.position.set(0, 0.22, 0.12);
+      fxLaughGroup.position.set(0, 0.24, 0.12);
       fxLaughGroup.visible = false;
       const laughBubbles = [
-        ["HA!", "#ffe282", -0.34, 0.18, 0.08],
-        ["HA!", "#ffb86b", 0.36, 0.22, 0.08],
-        ["😄", "#fff0a8", 0.0, 0.36, 0.1]
+        ["hmph!", "#ffe282", -0.34, 0.18, 0.08],
+        ["π≈3?", "#7ef2d4", 0.36, 0.22, 0.08],
+        ["Q.E.D.", "#fff0a8", 0.0, 0.38, 0.1]
       ];
       laughBubbles.forEach(([txt, col, x, y, z]) => {
         const s = makeBadgeSprite(txt, col);
-        s.scale.set(0.20, 0.10, 1);
+        s.scale.set(0.22, 0.11, 1);
         s.position.set(x, y, z);
         fxLaughGroup.add(s);
       });
       headPivot.add(fxLaughGroup);
+
+      // 5) MAD / CHALK RAGE (Funny Cartoon Professor Fury — NOT sus!)
+      fxMadGroup = new THREE.Group();
+      fxMadGroup.position.set(0, 0.34, 0.06);
+      fxMadGroup.visible = false;
+      const madBubbles = [
+        ["ERROR!", "#ff7b6b", -0.38, 0.16, 0.08],
+        ["∑#?!", "#ffd166", 0.38, 0.16, 0.08],
+        ["😤", "#ff9e7c", 0.0, 0.30, 0.1]
+      ];
+      madBubbles.forEach(([txt, col, x, y, z]) => {
+        const s = makeBadgeSprite(txt, col);
+        s.scale.set(0.23, 0.115, 1);
+        s.position.set(x, y, z);
+        fxMadGroup.add(s);
+      });
+      headPivot.add(fxMadGroup);
+
+      // 6) TIRED / SLEEPY PROFESSOR
+      fxTiredGroup = new THREE.Group();
+      fxTiredGroup.position.set(0.18, 0.42, 0.08);
+      fxTiredGroup.visible = false;
+      const tiredBubbles = [
+        ["Zzz", "#9ec5ff", 0.20, 0.08, 0.06],
+        ["☕?", "#ffd89b", -0.44, 0.04, 0.06],
+        ["sigh...", "#c7d8f8", 0.04, 0.24, 0.04]
+      ];
+      tiredBubbles.forEach(([txt, col, x, y, z]) => {
+        const s = makeBadgeSprite(txt, col);
+        s.scale.set(0.22, 0.11, 1);
+        s.position.set(x, y, z);
+        fxTiredGroup.add(s);
+      });
+      headPivot.add(fxTiredGroup);
+
+      // 7) 3D Wooden Billboard Sign Prop Held by Einstein Baba!
+      babaBillboardGroup = new THREE.Group();
+      babaBillboardGroup.position.set(0.0, 0.72, 0.46);
+      babaBillboardGroup.visible = false;
+      const bbPole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.025, 0.72, 10),
+        new THREE.MeshStandardMaterial({ color: 0x6b3e1d, roughness: 0.7 })
+      );
+      bbPole.position.set(0, -0.34, 0);
+      const bbFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.96, 0.50, 0.036),
+        new THREE.MeshStandardMaterial({ color: 0x7a4822, roughness: 0.62 })
+      );
+      bbFrame.position.set(0, 0.06, 0);
+      const bbSlate = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.86, 0.40),
+        new THREE.MeshStandardMaterial({ color: 0x1a4434, emissive: 0x133326, emissiveIntensity: 0.3, roughness: 0.85 })
+      );
+      bbSlate.position.set(0, 0.06, 0.02);
+      babaBillboardGroup.add(bbPole, bbFrame, bbSlate);
+      torsoPivot.add(babaBillboardGroup);
 
       // Gentle initial idle arm pose
       leftArmPivot.rotation.set(-0.22, 0, -0.2);
@@ -5435,8 +5944,31 @@
       shelfEraserMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.048, 0.065), darkWoodMat);
       shelfEraserMesh.position.set(0.68, -0.865, 0.11);
       boardGroup.add(shelfEraserMesh);
+      boardGroupRef = boardGroup;
 
       scene.add(boardGroup);
+
+      // Volumetric 3D Chalk Smoke / Anger Steam particle system
+      const smokeGeo = new THREE.BufferGeometry();
+      const smokeCount = 56;
+      const smokePos = new Float32Array(smokeCount * 3);
+      boardSmokeArr = [];
+      for (let i = 0; i < smokeCount; i++) {
+        smokePos[i * 3] = 0;
+        smokePos[i * 3 + 1] = -30;
+        smokePos[i * 3 + 2] = -2.0;
+        boardSmokeArr.push({ life: 0, maxLife: 1, vx: 0, vy: 0, vz: 0 });
+      }
+      smokeGeo.setAttribute("position", new THREE.BufferAttribute(smokePos, 3));
+      const smokeMat = new THREE.PointsMaterial({
+        size: 0.24,
+        map: makeSoftCircleTexture("rgba(238,242,240,0.72)", "rgba(220,226,228,0)"),
+        transparent: true,
+        opacity: 0.56,
+        depthWrite: false
+      });
+      boardSmokeSystem = new THREE.Points(smokeGeo, smokeMat);
+      scene.add(boardSmokeSystem);
 
       // 3D chalk dust puff particles emitted at the exact writing/wiping spot on the board
       const dustGeo = new THREE.BufferGeometry();
@@ -5963,28 +6495,58 @@
       pos.needsUpdate = true;
     }
 
+    let smokeSpawnIdx = 0;
+    function spawnSmoke(wx, wy, wz, count = 2, spread = 0.08, rise = 0.35) {
+      if (!boardSmokeSystem || !boardSmokeArr.length) return;
+      const pos = boardSmokeSystem.geometry.attributes.position;
+      for (let k = 0; k < count; k++) {
+        const i = smokeSpawnIdx % boardSmokeArr.length;
+        smokeSpawnIdx += 1;
+        pos.setXYZ(i, wx + (Math.random() - 0.5) * spread, wy + (Math.random() - 0.5) * spread, wz + 0.06);
+        boardSmokeArr[i].life = 0.85 + Math.random() * 0.65;
+        boardSmokeArr[i].maxLife = boardSmokeArr[i].life;
+        boardSmokeArr[i].vx = (Math.random() - 0.5) * 0.24;
+        boardSmokeArr[i].vy = rise + Math.random() * 0.28;
+        boardSmokeArr[i].vz = 0.04 + Math.random() * 0.14;
+      }
+      pos.needsUpdate = true;
+    }
+
     const EMOTION_LABELS = {
-      iq: { as: "🧠 জিনিয়াছ আই-কিউ মোড!", en: "🧠 Genius IQ Mode!" },
-      idea: { as: "💡 ইউৰেকা! বঢ়িয়া ধাৰণা!", en: "💡 Eureka! Great Idea!" },
-      solution: { as: "✅ সমাধান ওলাল!", en: "✅ Solution Unlocked!" },
-      laugh: { as: "😄 হা হা! মজাৰ বিজ্ঞান!", en: "😄 Ha ha! Fun Science!" },
-      clap: { as: "🙌 চাব্বাছ! খুব ধুনীয়া!", en: "🙌 Bravo! Well Done!" },
-      wow: { as: "😲 আচৰিত!", en: "😲 Mind Blown!" },
-      think: { as: "🤔 হুঁ... ভাবোঁ আহা!", en: "🤔 Hmm... Let's Think!" },
-      wave: { as: "👋 নমস্কাৰ! শিকিবলৈ সাজু!", en: "👋 Hello! Ready to Learn!" }
+      iq: { as: "🧠 বিগ-ব্ৰেইন অভাৰলোড (∇²ψ)!", en: "🧠 Big Brain Overload (∇²ψ)!" },
+      epiphany: { as: "☕ চাহ-কফি ব্ৰেকথ্ৰু! নতুন ধাৰণা!", en: "☕ Chai-Fueled Breakthrough!" },
+      mad: { as: "😤 খঙাল জিনিয়াছ! দ্ৰুত লিখা + ধোঁৱা!", en: "😤 Chalk Rage! Turbo Writing!" },
+      tired: { as: "😮‍💨 ভাগৰ লাগিল... চাহ একাপ!", en: "😮‍💨 Tired Professor... Need Chai!" },
+      solution: { as: "🎯 Q.E.D. — প্ৰমাণিত হ’ল!", en: "🎯 Q.E.D. — Mathematically Proved!" },
+      chuckle: { as: "🧐 হুঁ! বিজ্ঞানীৰ মিচিকিয়া হাঁহি!", en: "🧐 Witty Professor Chuckle!" },
+      clap: { as: "🎯 চাব্বাছ! সঠিক বিশ্লেষণ!", en: "🎯 Bravo! Sharp Reasoning!" },
+      wow: { as: "🌌 কচমিক বিস্ময়!", en: "🌌 Cosmic Mind-Bend!" },
+      think: { as: "🤔 গভীৰ চিন্তা চলি আছে...", en: "🤔 Deep Calculation Mode..." },
+      wave: { as: "🎓 নমস্কাৰ! শিকিবলৈ সাজু!", en: "🎓 Welcome, Young Scientist!" }
     };
     let emotionBannerTimer = null;
 
     function triggerBabaEmotion(type, duration = 3.2, silent = false) {
+      if (type === "idea") type = "epiphany";
+      if (type === "laugh") type = "chuckle";
       if (!type || !EMOTION_LABELS[type]) return;
       state.babaEmotion = type;
       state.babaEmotionDuration = Math.max(0.8, duration);
       state.babaEmotionTimer = state.babaEmotionDuration;
       if (type === "wave") state.waveTimer = Math.max(state.waveTimer, 2.2);
       if (type === "solution" || type === "clap") state.celebrateTimer = Math.max(state.celebrateTimer, 1.8);
-      if (type === "laugh") state.nodTimer = Math.max(state.nodTimer, 1.8);
+      if (type === "chuckle") state.nodTimer = Math.max(state.nodTimer, 1.6);
+      if (type === "mad") {
+        state.writingMood = "mad";
+        state.writingMoodTimer = Math.max(2.4, duration);
+        state.boardShakeAmount = 1.0;
+      } else if (type === "tired") {
+        state.writingMood = "tired";
+        state.writingMoodTimer = Math.max(2.8, duration);
+      }
       document.querySelectorAll(".emo-btn").forEach((b) => b.classList.toggle("active", b.dataset.emo === type));
       if (!silent) {
+        SFX.emote(type);
         const banner = document.getElementById("emotion-banner");
         if (banner) {
           const entry = EMOTION_LABELS[type];
@@ -5998,8 +6560,8 @@
 
     function detectEmotionFromText(text) {
       const s = String(text || "").toLowerCase();
-      if (/haha|hehe|smile|laugh|funny|joke|joy|হা হা|হাঁহি|মজা/.test(s)) return "laugh";
-      if (/aha|eureka|idea|remember|tip|trick|secret|imagine|আহা|ধাৰণা|মনত ৰাখ|ৰহস্য|জানো নে/.test(s)) return "idea";
+      if (/haha|hehe|smile|funny|joke|joy|হা হা|হাঁহি|মজা/.test(s)) return "chuckle";
+      if (/aha|eureka|idea|remember|tip|trick|secret|imagine|আহা|ধাৰণা|মনত ৰাখ|ৰহস্য|জানো নে/.test(s)) return "epiphany";
       if (/solution|therefore|answer|result|proved|solved|formula|equation|উত্তৰ|সমাধান|সূত্ৰ|সমীকৰণ|গতিকে/.test(s)) return "solution";
       if (/why|how|think|concept|law|theory|quantum|relativity|energy|atom|কিয়|কেনেকৈ|ভাবা|শক্তি|পৰমাণু|বিজ্ঞান/.test(s)) return "iq";
       return "solution";
@@ -6161,6 +6723,38 @@
           if (changed) pos.needsUpdate = true;
         }
 
+        // Update volumetric 3D chalk smoke / anger steam puffs
+        if (boardSmokeSystem && boardSmokeArr.length) {
+          const spos = boardSmokeSystem.geometry.attributes.position;
+          let schanged = false;
+          for (let i = 0; i < boardSmokeArr.length; i++) {
+            const sm = boardSmokeArr[i];
+            if (sm.life > 0) {
+              sm.life -= dt;
+              const nx = spos.getX(i) + sm.vx * dt;
+              const ny = spos.getY(i) + sm.vy * dt;
+              const nz = spos.getZ(i) + sm.vz * dt;
+              sm.vx *= 0.96;
+              if (sm.life <= 0) spos.setY(i, -30);
+              else spos.setXYZ(i, nx, ny, nz);
+              schanged = true;
+            }
+          }
+          if (schanged) spos.needsUpdate = true;
+        }
+
+        // Subtle comedic chalkboard micro-shake when Baba is mad & writing furiously
+        if (boardGroupRef) {
+          if (state.boardShakeAmount > 0.01) {
+            state.boardShakeAmount = Math.max(0, state.boardShakeAmount - dt * 1.4);
+            const sx = (Math.random() - 0.5) * 0.018 * state.boardShakeAmount;
+            const sy = (Math.random() - 0.5) * 0.014 * state.boardShakeAmount;
+            boardGroupRef.position.set(sx, 1.78 + sy, -2.12);
+          } else {
+            boardGroupRef.position.set(0, 1.78, -2.12);
+          }
+        }
+
         // Floating open 3D textbook gentle bobbing
         if (bookGroup) {
           bookGroup.position.y = 1.56 + Math.sin(t * 1.45) * 0.048;
@@ -6210,19 +6804,50 @@
           }
           const emo = state.babaEmotion;
 
-          // Random funny Einstein teacher quirks (hair scratch, sneeze wiggle, cheeky wink, happy shimmy!)
+          // Dynamic scholarly writing moods (sometimes frustrated mad turbo writing + smoke, sometimes tired sigh!)
+          if (isWriting) {
+            if (state.writingMoodTimer > 0) {
+              state.writingMoodTimer = Math.max(0, state.writingMoodTimer - dt);
+              if (state.writingMoodTimer <= 0) {
+                state.writingMood = "normal";
+              }
+            } else {
+              state.writingMoodNextSwitch -= dt;
+              if (state.writingMoodNextSwitch <= 0) {
+                const roll = Math.random();
+                if (roll < 0.45) {
+                  state.writingMood = "mad";
+                  state.writingMoodTimer = 2.6 + Math.random() * 1.4;
+                  state.boardShakeAmount = 0.9;
+                  SFX.steamHiss();
+                  triggerBabaEmotion("mad", 2.5, false);
+                } else if (roll < 0.80) {
+                  state.writingMood = "tired";
+                  state.writingMoodTimer = 2.8 + Math.random() * 1.5;
+                  SFX.tiredSigh();
+                  triggerBabaEmotion("tired", 2.6, false);
+                }
+                state.writingMoodNextSwitch = 6.2 + Math.random() * 4.0;
+              }
+            }
+          } else if (emo !== "mad" && emo !== "tired") {
+            state.writingMood = "normal";
+          }
+
+          // Random scholarly funny quirks (NO sus animations!)
           if (state.quirkTimer > 0) {
             state.quirkTimer = Math.max(0, state.quirkTimer - dt);
             if (state.quirkTimer <= 0) state.quirkType = null;
-          } else if (state.screen === "classroom" && !isWiping && !emo) {
+          } else if (state.screen === "classroom" && !isWiping && !emo && !state.awaitingUnderstand) {
             state.nextQuirkCooldown -= dt;
             if (state.nextQuirkCooldown <= 0) {
               const pool = isWriting
-                ? ["wink_nod", "happy_shimmy"]
-                : ["hair_scratch", "sneeze_wiggle", "wink_nod", "happy_shimmy"];
+                ? ["glasses_adjust"]
+                : ["glasses_adjust", "tired_sigh", "chalk_inspect"];
               state.quirkType = pool[Math.floor(Math.random() * pool.length)];
-              state.quirkTimer = state.quirkType === "sneeze_wiggle" ? 1.4 : 2.1;
-              state.nextQuirkCooldown = 7.5 + Math.random() * 6.5;
+              state.quirkTimer = state.quirkType === "tired_sigh" ? 2.4 : 1.9;
+              if (state.quirkType === "tired_sigh") SFX.tiredSigh();
+              state.nextQuirkCooldown = 8.0 + Math.random() * 6.0;
             }
           }
           const quirk = state.quirkType;
@@ -6283,14 +6908,29 @@
           let torsoBounce = breath * 0.008;
           let torsoPitch = 0;
           let reachStretch = 0;
-          if (emo === "laugh") {
-            torsoBounce += Math.abs(Math.sin(t * 14.5)) * 0.032;
-            torsoPitch = -0.08 + Math.sin(t * 14.5) * 0.05;
+          const isMad = emo === "mad" || state.writingMood === "mad";
+          const isTired = emo === "tired" || state.writingMood === "tired" || quirk === "tired_sigh";
+
+          if (isMad) {
+            torsoBounce += Math.sin(t * 36.0) * 0.016;
+            torsoPitch = 0.14;
+            state.boardShakeAmount = Math.max(state.boardShakeAmount, 0.5);
+            state.madSteamTimer += dt;
+            if (state.madSteamTimer > 0.11) {
+              state.madSteamTimer = 0;
+              spawnSmoke(babaRoot.position.x - 0.28, 1.88, babaRoot.position.z + 0.05, 1, 0.06, 0.55);
+              spawnSmoke(babaRoot.position.x + 0.28, 1.88, babaRoot.position.z + 0.05, 1, 0.06, 0.55);
+            }
+          } else if (isTired) {
+            torsoBounce -= 0.024 + Math.abs(Math.sin(t * 1.4)) * 0.012;
+            torsoPitch = 0.16;
+          } else if (emo === "chuckle" || emo === "laugh") {
+            torsoBounce += Math.abs(Math.sin(t * 10.5)) * 0.018;
+            torsoPitch = -0.05 + Math.sin(t * 10.5) * 0.03;
           } else if (emo === "solution") {
             torsoBounce += Math.abs(Math.sin(t * 8.0)) * 0.018;
           } else if (atBoard && activeBoardWorld) {
             torsoPitch = 0.08;
-            // Very subtle upper-body upward stretch (feet remain grounded at y = 0!)
             reachStretch = Math.max(0, Math.min(0.032, (activeBoardWorld.y - 1.95) * 0.12));
           }
           torsoPivot.scale.y = 1 + breath * 0.014 + reachStretch * 0.65;
@@ -6381,7 +7021,7 @@
             blinkPhase = 0.18;
             blinkTimer = 2.5 + Math.random() * 2.7;
           }
-          let lidScale = emo === "laugh" ? 0.68 : 0.06;
+          let lidScale = isTired ? 0.58 : (emo === "chuckle" || emo === "laugh") ? 0.42 : (isMad ? 0.24 : 0.06);
           if (blinkPhase > 0) {
             blinkPhase -= dt;
             lidScale = Math.max(lidScale, Math.sin((blinkPhase / 0.18) * Math.PI) * 1.12);
@@ -6400,10 +7040,14 @@
             (state.isSpeaking ? Math.abs(Math.sin(t * 4.2)) * 0.012 : 0) +
             (state.celebrateTimer > 0 ? 0.014 : 0);
           if (leftBrow && rightBrow) {
-            const leftTarget = browBase + browExtra + (emo === "iq" ? 0.015 : 0);
-            const rightTarget = browBase + browExtra - (emo === "iq" ? 0.008 : 0);
+            const leftTarget = browBase + browExtra + (emo === "iq" ? 0.015 : 0) + (isMad ? -0.022 : 0) + (isTired ? -0.012 : 0);
+            const rightTarget = browBase + browExtra - (emo === "iq" ? 0.008 : 0) + (isMad ? -0.022 : 0) + (isTired ? -0.012 : 0);
+            const leftRotZ = Math.PI / 2 + (isMad ? -0.34 : isTired ? 0.28 : 0.14);
+            const rightRotZ = Math.PI / 2 + (isMad ? 0.34 : isTired ? -0.28 : -0.14);
             leftBrow.position.y += (leftTarget - leftBrow.position.y) * Math.min(1, dt * 10);
             rightBrow.position.y += (rightTarget - rightBrow.position.y) * Math.min(1, dt * 10);
+            leftBrow.rotation.z += (leftRotZ - leftBrow.rotation.z) * Math.min(1, dt * 10);
+            rightBrow.rotation.z += (rightRotZ - rightBrow.rotation.z) * Math.min(1, dt * 10);
           }
 
           // Lip-sync mouth + mustache bounce animation
@@ -6425,13 +7069,47 @@
 
           // 3D Emotion FX group visibility & animation
           if (fxIdeaGroup) {
-            const showIdea = emo === "idea";
+            const showIdea = emo === "epiphany" || emo === "idea";
             fxIdeaGroup.visible = showIdea;
             if (showIdea) {
-              const pop = Math.min(1, (state.babaEmotionDuration - state.babaEmotionTimer) * 6);
-              fxIdeaGroup.scale.setScalar(0.75 + pop * 0.28 + Math.sin(t * 6) * 0.06);
-              fxIdeaGroup.position.y = 0.56 + Math.sin(t * 3.8) * 0.03;
-              if (fxIdeaBulbMat) fxIdeaBulbMat.emissiveIntensity = 1.9 + Math.sin(t * 10) * 0.65;
+              fxIdeaGroup.rotation.y = Math.sin(t * 1.8) * 0.28;
+              fxIdeaGroup.position.y = 0.50 + Math.sin(t * 3.2) * 0.03;
+            }
+          }
+          if (fxMadGroup) {
+            fxMadGroup.visible = isMad;
+            if (isMad) {
+              fxMadGroup.position.y = 0.34 + Math.sin(t * 28.0) * 0.018;
+              fxMadGroup.rotation.z = Math.sin(t * 24.0) * 0.05;
+            }
+          }
+          if (fxTiredGroup) {
+            fxTiredGroup.visible = isTired;
+            if (isTired) {
+              fxTiredGroup.position.y = 0.42 + Math.sin(t * 1.8) * 0.04;
+            }
+          }
+          if (babaBillboardGroup) {
+            babaBillboardGroup.visible = Boolean(state.awaitingUnderstand && state.screen === "classroom");
+            if (babaBillboardGroup.visible) {
+              babaBillboardGroup.rotation.z = Math.sin(t * 1.8) * 0.025;
+              // Project 3D billboard center to screen coordinates for the sharp HTML card
+              const bar = document.getElementById("understand-bar");
+              if (bar && camera) {
+                babaRoot.updateMatrixWorld(true);
+                _billboardProj.set(0, 0.08, 0.04);
+                babaBillboardGroup.localToWorld(_billboardProj);
+                _billboardProj.project(camera);
+                const sx = (_billboardProj.x * 0.5 + 0.5) * window.innerWidth;
+                const sy = (-_billboardProj.y * 0.5 + 0.5) * window.innerHeight;
+                const halfW = Math.min(182, window.innerWidth * 0.46);
+                const halfH = 82;
+                const clampedX = Math.max(halfW + 10, Math.min(window.innerWidth - halfW - 10, sx));
+                const clampedY = Math.max(66 + halfH * 0.65, Math.min(window.innerHeight - 96 - halfH * 0.65, sy));
+                bar.classList.add("pinned");
+                bar.style.left = `${clampedX.toFixed(1)}px`;
+                bar.style.top = `${clampedY.toFixed(1)}px`;
+              }
             }
           }
           if (fxIqGroup) {
@@ -6551,11 +7229,29 @@
             leftArmPivot.rotation.set(-0.44 - sh * 0.10, 0, -0.42);
             leftForearmPivot.rotation.set(-0.84, 0, 0.22);
           } else if (state.awaitingUnderstand) {
-            // Friendly open-palm teacher pose inviting "Got it or Explain simpler?"
-            rightArmPivot.rotation.set(-0.52, 0.15, 0.58 + Math.sin(t * 2.5) * 0.06);
-            rightForearmPivot.rotation.set(-0.82, 0, -0.12);
-            leftArmPivot.rotation.set(-0.46, -0.15, -0.48 - Math.sin(t * 2.5) * 0.06);
-            leftForearmPivot.rotation.set(-0.76, 0, 0.12);
+            // Hold the Understand-or-Not wooden billboard proudly with both hands!
+            rightArmPivot.rotation.set(-0.78, -0.25, 0.34);
+            rightForearmPivot.rotation.set(-0.62, 0, -0.18);
+            leftArmPivot.rotation.set(-0.78, 0.25, -0.34);
+            leftForearmPivot.rotation.set(-0.62, 0, 0.18);
+          } else if (quirk === "glasses_adjust") {
+            // Smart professor gesture pushing his gold glasses up!
+            rightArmPivot.rotation.set(-0.98, 0, 0.38);
+            rightForearmPivot.rotation.set(-1.55, 0, -0.42);
+            leftArmPivot.rotation.set(-0.24, 0, -0.20);
+            leftForearmPivot.rotation.set(-0.55, 0, 0.12);
+          } else if (quirk === "tired_sigh" || isTired) {
+            // Wiping forehead / rubbing temples in tired exhaustion
+            leftArmPivot.rotation.set(-0.96, 0, -0.36);
+            leftForearmPivot.rotation.set(-1.42 + Math.sin(t * 2.5) * 0.08, 0, 0.36);
+            rightArmPivot.rotation.set(-0.22, 0, 0.16);
+            rightForearmPivot.rotation.set(-0.42, 0, -0.10);
+          } else if (quirk === "chalk_inspect") {
+            // Inspecting chalk stick closely like a scientist
+            rightArmPivot.rotation.set(-0.82, 0, 0.44);
+            rightForearmPivot.rotation.set(-1.26, 0, -0.25);
+            leftArmPivot.rotation.set(-0.22, 0, -0.20);
+            leftForearmPivot.rotation.set(-0.54, 0, 0.12);
           } else if (state.isSpeaking) {
             // Expressive professor explanation gestures
             rightArmPivot.rotation.set(-0.58 + Math.sin(t * 3.4) * 0.16, 0, 0.42 + Math.cos(t * 2.8) * 0.14);
@@ -6625,12 +7321,13 @@
             }
           }
 
-          // Live chalkboard writing progression + interactive Comprehension Check pause!
+          // Live chalkboard writing progression + Mad Turbo Speed + Smoke + Chalk SFX!
           if (isWriting) {
             const bw = state.boardWrite;
-            const charsPerSec = 32;
+            const charsPerSec = isMad ? 92 : isTired ? 18 : 34;
             bw.accumulator += dt * charsPerSec;
             bw.dustTimer += dt;
+            state.sfxChalkTimer += dt;
             let dirty = false;
 
             while (bw.accumulator >= 1 && bw.active) {
@@ -6644,7 +7341,7 @@
                 bw.charIndex = 0;
                 if (bw.visibleCount >= bw.lines.length) {
                   bw.active = false;
-                  // Pause after writing a page and ask the student if they understood!
+                  state.writingMood = "normal";
                   if (typeof showUnderstandPrompt === "function") {
                     const hasMore = Boolean(state.boardPages && state.boardPageIndex + 1 < state.boardPages.length);
                     showUnderstandPrompt(hasMore);
@@ -6655,11 +7352,22 @@
               }
             }
 
-            if (dirty || bw.dustTimer >= 0.08) {
-              if (bw.dustTimer >= 0.08) {
+            // Procedural chalk writing sound effect synced directly to chalk motion
+            const sfxInterval = isMad ? 0.058 : isTired ? 0.145 : 0.095;
+            if (state.sfxChalkTimer >= sfxInterval && bw.active) {
+              state.sfxChalkTimer = 0;
+              SFX.chalkTick(isMad);
+            }
+
+            if (dirty || bw.dustTimer >= 0.06) {
+              if (bw.dustTimer >= 0.06) {
                 bw.dustTimer = 0;
                 const cWorld = boardCanvasToWorld(bw.tipX, bw.tipY);
-                spawnBoardDust(cWorld.x, cWorld.y, cWorld.z, 1, 0.05);
+                spawnBoardDust(cWorld.x, cWorld.y, cWorld.z, isMad ? 3 : 1, isMad ? 0.12 : 0.05);
+                // Realistic chalk smoke rises softly during normal writing & heavily when mad!
+                if (isMad || Math.random() < 0.42) {
+                  spawnSmoke(cWorld.x, cWorld.y + 0.03, cWorld.z, isMad ? 2 : 1, isMad ? 0.14 : 0.06, isMad ? 0.45 : 0.22);
+                }
               }
               updateChalkboardTexture();
             }
@@ -7016,6 +7724,7 @@
       state.boardWipe.clearOnly = Boolean(clearOnly);
       state.boardWipe.sweepY = 165;
       state.boardWipe.dustPuffs = [];
+      SFX.wipeSweep();
       updateChalkboardTexture();
       updateDockStatus();
     }
@@ -7060,6 +7769,7 @@
         bar.classList.add("show");
         bar.setAttribute("aria-hidden", "false");
       }
+      SFX.billboardPop();
       updateCameraGoal();
       updateDockStatus();
     }
@@ -7069,8 +7779,10 @@
       const bar = document.getElementById("understand-bar");
       if (bar) {
         bar.classList.remove("show");
+        bar.classList.remove("pinned");
         bar.setAttribute("aria-hidden", "true");
       }
+      if (babaBillboardGroup) babaBillboardGroup.visible = false;
     }
 
     function stopAllBabaActivity(opts = {}) {
@@ -7124,6 +7836,9 @@
       if (resetCamera) {
         state.babaEmotion = null;
         state.babaEmotionTimer = 0;
+        state.writingMood = "normal";
+        state.writingMoodTimer = 0;
+        state.boardShakeAmount = 0;
         state.quirkType = null;
         state.quirkTimer = 0;
         state.waveTimer = 0;
@@ -7158,8 +7873,8 @@
       btnMic.classList.toggle("listening", state.isListening);
       speakIconPlay.style.display = state.isSpeaking ? "none" : "block";
       speakIconStop.style.display = state.isSpeaking ? "block" : "none";
-      speakLabel.textContent = state.isSpeaking ? (isAs() ? "ৰখক" : "Stop") : (isAs() ? "শুনক" : "Read");
-      micLabel.textContent = state.isListening ? (isAs() ? "ৰখক" : "Stop") : (isAs() ? "মাইক" : "Mic");
+      speakLabel.textContent = "TTS";
+      micLabel.textContent = isAs() ? "মাইক" : "Voice";
 
       if (btnStopReset) {
         btnStopReset.classList.toggle("active-stop", activeBusy);
@@ -7181,7 +7896,7 @@
         btnMute.setAttribute("aria-pressed", String(Boolean(state.voiceMuted)));
         if (muteIconOn) muteIconOn.style.display = state.voiceMuted ? "none" : "block";
         if (muteIconOff) muteIconOff.style.display = state.voiceMuted ? "block" : "none";
-        if (muteLabel) muteLabel.textContent = state.voiceMuted ? (isAs() ? "নিঃশব্দ" : "Muted") : (isAs() ? "শব্দ" : "Sound");
+        if (muteLabel) muteLabel.textContent = state.voiceMuted ? (isAs() ? "নিঃশব্দ" : "Muted") : (isAs() ? "SFX" : "SFX");
       }
 
       if (state.isListening) {
@@ -7363,7 +8078,22 @@
       nextChunk();
     }
 
+    function showVoiceComingSoonToast() {
+      SFX.click();
+      showToast(
+        isAs()
+          ? "🎙 ভইচ & TTS অতি সোনকালে আহি আছে! এতিয়া চকব’ৰ্ড লিখা আৰু শব্দ (SFX) উপভোগ কৰক!"
+          : "🎙 Voice & TTS are coming soon! Enjoy live chalkboard writing & SFX for now.",
+        3000
+      );
+    }
+
     function speakText(rawText) {
+      // TTS is temporarily marked Coming Soon — keep silent narration disabled cleanly
+      return;
+    }
+
+    function _legacySpeakTextDisabled(rawText) {
       if (state.voiceMuted) {
         updateDockStatus();
         return;
@@ -7571,6 +8301,10 @@
     }
 
     function toggleMic() {
+      showVoiceComingSoonToast();
+    }
+
+    function _legacyToggleMicDisabled() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         showToast("Voice mic isn't supported here. Please type your question in Textbook!");
@@ -7728,7 +8462,7 @@
       setTxt("dtab-notes", as ? "নোটছ" : "Notes");
       setTxt("dtab-concepts", as ? "ধাৰণা" : "Concepts");
       setTxt("dtab-mysteries", as ? "ৰহস্য" : "Mysteries");
-      setTxt("voice-row-label", as ? "🎙 কণ্ঠ:" : "🎙 Voice:");
+      setTxt("voice-row-label", as ? "🎙 ভইচ & TTS কণ্ঠ (অসমীয়া / English)" : "🎙 Voice & TTS (Assamese / English)");
       setTxt("btn-send-chat", as ? "সোধক" : "Ask");
       setTxt("btn-notes-read", as ? "🧑‍🏫 ব’ৰ্ডত লিখি বুজাওক" : "🧑‍🏫 Write on Chalkboard");
       setTxt("btn-notes-ask", as ? "বাবাক গভীৰভাৱে সোধক" : "Ask Baba to Explain Deeply");
@@ -7866,8 +8600,8 @@
           const spk = document.createElement("button");
           spk.type = "button";
           spk.className = "speak-mini";
-          spk.textContent = isAs() ? "🔊 শুনক" : "🔊 Read";
-          spk.addEventListener("click", () => speakText(m.text));
+          spk.textContent = "🔊 Soon";
+          spk.addEventListener("click", showVoiceComingSoonToast);
 
           actions.append(brd, spk);
           meta.appendChild(actions);
@@ -8149,6 +8883,7 @@
         modalTitle.textContent = isAs() ? "দশম শ্ৰেণীৰ ২৪টা সূত্ৰ" : "Class 10 Formulas (24)";
         renderFormulasModal();
       } else if (type === "mysteries") {
+        SFX.magic();
         modalTitle.textContent = isAs() ? "২০টা বিজ্ঞান আৰু মহাকাশ ৰহস্য" : "20 Cosmic & Science Mysteries";
         renderMysteriesModal();
       } else if (type === "credits") {
@@ -8477,8 +9212,10 @@
           });
           if (idx === item.ans) {
             state.quizScore += 1;
+            SFX.correct();
             triggerBabaEmotion("clap", 2.0, true);
           } else {
+            SFX.wrong();
             triggerBabaEmotion("think", 1.8, true);
           }
           const prefix = idx === item.ans
@@ -8567,9 +9304,7 @@
         card.querySelector('[data-act="board"]').addEventListener("click", () => {
           presentOnBoard(title, `${f.expr}\n${desc}`, "solution");
         });
-        card.querySelector('[data-act="speak"]').addEventListener("click", () => {
-          speakText(`${title}. ${f.expr}. ${desc}`);
-        });
+        card.querySelector('[data-act="speak"]').addEventListener("click", showVoiceComingSoonToast);
         grid.appendChild(card);
       });
     }
@@ -8577,7 +9312,7 @@
     /* ------------------------------------------------------------------
        EVENT BINDINGS
     ------------------------------------------------------------------ */
-    document.getElementById("btn-enter-classroom").addEventListener("click", enterClassroom);
+    document.getElementById("btn-enter-classroom").addEventListener("click", () => { SFX.unlock(); SFX.whoosh(); enterClassroom(); });
     document.getElementById("btn-open-chapters").addEventListener("click", () => openModal("chapters"));
     document.getElementById("btn-open-quiz").addEventListener("click", () => openModal("quiz"));
     document.getElementById("btn-open-formulas").addEventListener("click", () => openModal("formulas"));
@@ -8587,7 +9322,7 @@
     document.getElementById("btn-hud-chapter").addEventListener("click", () => openModal("chapters"));
     document.getElementById("btn-hud-mysteries").addEventListener("click", () => openModal("mysteries"));
     document.getElementById("btn-hud-quality").addEventListener("click", () => applyQuality(state.quality === "high" ? "low" : "high"));
-    btnToggleDrawer.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
+    btnToggleDrawer.addEventListener("click", () => { SFX.whoosh(); setDrawerOpen(!state.drawerOpen); });
     document.getElementById("btn-close-drawer").addEventListener("click", () => setDrawerOpen(false));
     document.getElementById("btn-drawer-quiz").addEventListener("click", () => openModal("quiz"));
     document.getElementById("btn-drawer-formulas").addEventListener("click", () => openModal("formulas"));
@@ -8600,19 +9335,11 @@
     });
 
     btnMic.addEventListener("click", toggleMic);
-    btnSpeak.addEventListener("click", () => {
-      if (state.isSpeaking) {
-        stopSpeaking();
-      } else if (state.lastBabaReply) {
-        speakText(state.lastBabaReply);
-      } else {
-        speakText(welcomeMessage());
-      }
-    });
+    btnSpeak.addEventListener("click", showVoiceComingSoonToast);
 
     // Glitch-free camera switcher buttons
     document.querySelectorAll(".cam-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setCameraMode(btn.dataset.cam));
+      btn.addEventListener("click", () => { SFX.whoosh(); setCameraMode(btn.dataset.cam); });
     });
 
     // Dedicated Stop & Normal Camera button (dock + understand bar + focus bar)
@@ -8657,12 +9384,13 @@
     if (btnMute) {
       btnMute.addEventListener("click", () => {
         state.voiceMuted = !state.voiceMuted;
-        try { localStorage.setItem("eb_voice_muted", state.voiceMuted ? "1" : "0"); } catch {}
+        try { localStorage.setItem("eb_sfx_muted", state.voiceMuted ? "1" : "0"); } catch {}
         if (state.voiceMuted) stopSpeaking();
+        else { SFX.unlock(); SFX.click(); }
         updateDockStatus();
         showToast(state.voiceMuted
-          ? (isAs() ? "নিঃশব্দ মোড — কেৱল চকব’ৰ্ড লিখা চলিব।" : "Voice muted — write-only chalkboard mode.")
-          : (isAs() ? "শব্দ আৰু কেপচন চালু হ’ল।" : "Sound & captions unmuted."));
+          ? (isAs() ? "নিঃশব্দ মোড — SFX বন্ধ।" : "Sound effects muted.")
+          : (isAs() ? "🔊 SFX চালু হ’ল! (চাইলেণ্ট মোডতো শুনিব পাৰিব)" : "🔊 SFX ON! (Audible even in silent mode)"));
       });
     }
     if (fullscreenBtn) fullscreenBtn.addEventListener("click", () => toggleFocusFullscreen());
