@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e3d31'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23e8a838'/%3E%3Cpath d='M16 48c4-6 28-6 32 0' fill='none' stroke='%23c8282b' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='32' r='4' fill='none' stroke='%23201810' stroke-width='2.5'/%3E%3Ccircle cx='38' cy='32' r='4' fill='none' stroke='%23201810' stroke-width='2.5'/%3E%3Cline x1='30' y1='32' x2='34' y2='32' stroke='%23201810' stroke-width='2.5'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
@@ -44,8 +44,8 @@
       --radius-lg: 20px;
       --radius-pill: 999px;
       --shadow-panel: 0 18px 46px rgba(0, 0, 0, 0.42);
-      --font-display: "Fraunces", "Noto Sans Bengali", Georgia, serif;
-      --font-ui: "Plus Jakarta Sans", "Noto Sans Bengali", "Kohinoor Bangla", "Lohit Assamese", system-ui, -apple-system, sans-serif;
+      --font-display: "Fraunces", "Noto Sans Devanagari", "Noto Sans Bengali", Georgia, serif;
+      --font-ui: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
     }
 
     *, *::before, *::after {
@@ -1327,17 +1327,86 @@
     @media (max-width: 720px) {
       .hide-xs { display: none; }
     }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #focus-controls-bar {
+      position: fixed;
+      top: max(10px, var(--safe-top));
+      right: max(12px, var(--safe-right));
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .focus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(18, 27, 23, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    }
+
+    .focus-pill.stop {
+      background: var(--gamusa-red);
+      border-color: rgba(255, 165, 165, 0.65);
+      color: #fff;
+    }
+
+    body.focus-mode #focus-controls-bar,
+    #app.focus-mode #focus-controls-bar {
+      display: inline-flex;
+    }
+
+    body.focus-mode .hud-top,
+    body.focus-mode .hud-bottom,
+    body.focus-mode #caption-bar,
+    body.focus-mode #chat-drawer,
+    body.focus-mode .hud-credits-chip,
+    #app.focus-mode .hud-top,
+    #app.focus-mode .hud-bottom,
+    #app.focus-mode #caption-bar,
+    #app.focus-mode #chat-drawer,
+    #app.focus-mode .hud-credits-chip {
+      display: none !important;
+    }
+
+    body.focus-mode #scene-canvas,
+    #app.focus-mode #scene-canvas {
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+    }
   </style>
 </head>
 <body>
-  <canvas id="scene-canvas" aria-label="3D Assamese Einstein Baba Classroom"></canvas>
+  <div id="app">
+  <canvas id="scene-canvas" aria-label="3D Einstein Baba Classroom"></canvas>
 
   <!-- Graceful fallback SVG illustration if WebGL fails -->
   <div id="fallback-scene" aria-hidden="true">
     <svg viewBox="0 0 360 360" width="320" height="320" style="max-height:78vh">
       <rect x="20" y="30" width="320" height="170" rx="12" fill="#1d4436" stroke="#8a5a36" stroke-width="10"/>
       <text x="180" y="96" text-anchor="middle" fill="#f7e8b6" font-size="22" font-weight="700">E = mc²   V = IR</text>
-      <text x="180" y="132" text-anchor="middle" fill="#eaf5ee" font-size="16">দশম শ্ৰেণীৰ বিজ্ঞান</text>
+      <text x="180" y="132" text-anchor="middle" fill="#eaf5ee" font-size="16">Class 10 Science</text>
       <circle cx="180" cy="222" r="56" fill="#f4f2ec"/>
       <circle cx="145" cy="206" r="28" fill="#f4f2ec"/>
       <circle cx="215" cy="206" r="28" fill="#f4f2ec"/>
@@ -1366,17 +1435,17 @@
       </svg>
     </div>
     <div class="rotate-gamusa-bar"></div>
-    <h2 class="rotate-title-as">অনুগ্ৰহ কৰি ফোনটো পথালিকৈ ঘূৰাওক</h2>
-    <p class="rotate-title-en">Please rotate your phone horizontally into <strong>Landscape mode</strong> to enter Assamese Einstein Baba Classroom.</p>
+    <h2 class="rotate-title-as">कृपया फोन को लैंडस्केप में घुमाएँ</h2>
+    <p class="rotate-title-en">Please rotate your phone horizontally into <strong>Landscape mode</strong> to enter Einstein Baba Classroom.</p>
     <div class="rotate-credits">Credits: Sebabrat Das</div>
   </div>
 
   <!-- Main Menu Overlay -->
   <main id="menu-overlay" aria-label="Main Menu">
     <section class="menu-panel">
-      <p class="menu-eyebrow">ASSEB / SEBA • Class 10 Science</p>
-      <h1 class="menu-title">Assamese Einstein Baba</h1>
-      <p class="menu-subtitle">অসমীয়া আইনষ্টাইন বাবা • 3D Interactive Classroom</p>
+      <p class="menu-eyebrow">Class 10 General Science • Interactive 3D</p>
+      <h1 class="menu-title">Einstein Baba</h1>
+      <p class="menu-subtitle">English &amp; Hindi • Live Chalkboard Classroom</p>
 
       <div class="menu-actions">
         <button id="btn-enter-classroom" class="btn-primary" type="button">
@@ -1392,10 +1461,10 @@
 
       <div class="menu-settings-row">
         <div class="setting-group">
-          <span class="setting-label">Script</span>
-          <div class="segmented" role="group" aria-label="Assamese script mode">
-            <button type="button" data-mode="assamese_script" class="mode-btn active">অসমীয়া</button>
-            <button type="button" data-mode="assamese_roman" class="mode-btn">Roman</button>
+          <span class="setting-label">Language</span>
+          <div class="segmented" role="group" aria-label="Language mode">
+            <button type="button" data-mode="english" class="mode-btn active">English</button>
+            <button type="button" data-mode="hindi" class="mode-btn" aria-label="Hindi">हिंदी</button>
           </div>
         </div>
         <div class="setting-group">
@@ -1423,16 +1492,19 @@
           <span>Menu</span>
         </button>
         <button id="btn-hud-chapter" class="hud-pill chapter-pill" type="button" title="Switch chapter">
-          <span id="hud-chapter-label">Ch 1 • ৰাসায়নিক বিক্ৰিয়া</span>
+          <span id="hud-chapter-label">Ch 1 • Chemical Reactions and Equations</span>
         </button>
       </div>
 
       <div class="hud-cluster">
-        <div class="hud-segmented" role="group" aria-label="Script toggle">
-          <button type="button" data-mode="assamese_script" class="mode-btn active">অসমীয়া</button>
-          <button type="button" data-mode="assamese_roman" class="mode-btn">Roman</button>
+        <div class="hud-segmented" role="group" aria-label="Language toggle">
+          <button type="button" data-mode="english" class="mode-btn active">English</button>
+          <button type="button" data-mode="hindi" class="mode-btn" aria-label="Hindi">हिंदी</button>
         </div>
         <button id="btn-hud-quality" class="hud-pill hide-xs" type="button" title="Toggle 3D quality">HQ</button>
+        <button id="fullscreenBtn" class="hud-pill" type="button" aria-pressed="false" aria-label="Toggle Fullscreen Focus mode" title="Fullscreen / Focus mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
         <button id="btn-toggle-drawer" class="hud-pill accent" type="button" aria-expanded="false">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
           <span>Textbook</span>
@@ -1536,7 +1608,19 @@
     </div>
   </div>
 
+  <div id="focus-controls-bar" aria-hidden="true">
+    <button id="btn-focus-stop" class="focus-pill stop" type="button" style="display:none" aria-label="Stop Baba">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span>Stop</span>
+    </button>
+    <button id="btn-focus-exit" class="focus-pill" type="button" aria-label="Exit fullscreen focus mode">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      <span>Controls</span>
+    </button>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
+  </div><!-- /#app -->
 
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
@@ -1912,7 +1996,7 @@
     ------------------------------------------------------------------ */
     const state = {
       screen: "menu", // 'menu' | 'classroom'
-      mode: localStorage.getItem("eb_mode") === "assamese_roman" ? "assamese_roman" : "assamese_script",
+      mode: localStorage.getItem("eb_mode") === "hindi" ? "hindi" : "english",
       quality: localStorage.getItem("eb_quality") === "low" ? "low" : "high",
       chapterNum: 1,
       drawerOpen: false,
@@ -1930,16 +2014,28 @@
           return false;
         }
       })(),
+      focusMode: false,
+      fullscreenRequestedNative: false,
       askAbortController: null,
       boardWrite: {
         active: false,
         lines: [],
+        slots: [],
         visibleCount: 0,
         charIndex: 0,
         accumulator: 0,
-        tipX: 64,
-        tipY: 332,
+        tipX: 48,
+        tipY: 112,
         dustTimer: 0
+      },
+      boardWipe: {
+        active: false,
+        progress: 0,
+        duration: 0.68,
+        pendingReply: "",
+        clearOnly: false,
+        sweepY: 165,
+        dustPuffs: []
       },
       lastBabaReply: "",
       quizIndex: 0,
@@ -1964,20 +2060,25 @@
     }
 
     function chapterTitle(ch) {
-      return state.mode === "assamese_roman" ? ch.roman : ch.as;
+      return ch.en;
     }
 
     function welcomeMessage() {
       const ch = getActiveChapter();
-      if (state.mode === "assamese_roman") {
-        return `Nomoskar moromór chatro-chatri! Moi tumalokor Assamese Einstein Baba. Aji ami Chapter ${ch.num}: ${ch.roman} (${ch.en}) pohim. Tumi jikono proshno xudhiba para—likhi ba Mic butam dabi!`;
+      if (state.mode === "hindi") {
+        return `नमस्ते प्यारे विद्यार्थियों! मैं तुम्हारा आइंस्टाइन बाबा हूँ। आज हम अध्याय ${ch.num}: ${ch.en} पढ़ेंगे। कोई भी विज्ञान प्रश्न पूछो—लिखकर या Mic बटन दबाकर!`;
       }
-      return `নমস্কাৰ মৰমৰ ছাত্ৰ-ছাত্ৰী! মই তোমালোকৰ অসমীয়া আইনষ্টাইন বাবা। আজি আমি পাঠ ${ch.num}: ${ch.as} (${ch.en}) পঢ়িম। যিকোনো প্ৰশ্ন সোধা—লিখি বা মাইক বুটাম টিপি!`;
+      return `Hello dear students! I am your Einstein Baba. Today we'll study Chapter ${ch.num}: ${ch.en}. Ask any Class 10 Science question by typing or tapping the Mic button!`;
     }
 
     /* ------------------------------------------------------------------
        DOM REFERENCES
     ------------------------------------------------------------------ */
+    const appEl = document.getElementById("app");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const focusControlsBar = document.getElementById("focus-controls-bar");
+    const btnFocusExit = document.getElementById("btn-focus-exit");
+    const btnFocusStop = document.getElementById("btn-focus-stop");
     const canvas = document.getElementById("scene-canvas");
     const fallbackScene = document.getElementById("fallback-scene");
     const menuOverlay = document.getElementById("menu-overlay");
@@ -2495,22 +2596,22 @@
         // Top header
         ctx.textAlign = "center";
         ctx.fillStyle = "#f7d47c";
-        ctx.font = "700 32px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-        const headerTxt = state.mode === "assamese_roman"
-          ? `Assamese Einstein Baba • Ch ${ch.num}`
-          : `অসমীয়া আইনষ্টাইন বাবা • পাঠ ${ch.num}`;
-        ctx.fillText(headerTxt, w * 0.5, 80);
+        ctx.font = "700 30px 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+        const headerTxt = state.mode === "hindi"
+          ? `आइंस्टाइन बाबा • अध्याय ${ch.num}`
+          : `Einstein Baba • Ch ${ch.num}`;
+        ctx.fillText(headerTxt, w * 0.5, 72);
 
         // Left formula area
         ctx.textAlign = "left";
         ctx.fillStyle = "rgba(248, 244, 232, 0.92)";
-        ctx.font = "600 34px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-        const titleLine = state.mode === "assamese_roman" ? ch.roman : ch.as;
+        ctx.font = "600 30px 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+        const titleLine = ch.en;
         ctx.fillText(titleLine, 54, 152, 900);
 
         ctx.fillStyle = "rgba(214, 238, 226, 0.8)";
-        ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText(ch.en, 54, 192);
+        ctx.font = "500 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(state.mode === "hindi" ? "कक्षा 10 विज्ञान" : "Class 10 General Science", 54, 190);
 
         // Golden chalk formula box (positioned left of Baba so always unobstructed)
         ctx.strokeStyle = "rgba(247, 212, 124, 0.5)";
@@ -2534,7 +2635,7 @@
         ctx.textAlign = "left";
         ctx.fillStyle = "rgba(247, 212, 124, 0.68)";
         ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText("Class 10 Science • ASSEB / SEBA", 54, h - 42);
+        ctx.fillText(state.mode === "hindi" ? "Class 10 Science • हिंदी माध्यम" : "Class 10 Science • English", 54, h - 38);
 
         const baseCtx = boardBaseCanvas.getContext("2d");
         baseCtx.clearRect(0, 0, w, h);
@@ -2545,89 +2646,168 @@
         ctx.drawImage(boardBaseCanvas, 0, 0);
       }
 
-      // Live progressive chalk-writing overlay in safe left zone (clear of Baba & floating book)
-      if (state.boardWrite && state.boardWrite.lines && state.boardWrite.lines.length > 0) {
-        const bw = state.boardWrite;
-        const boxX = 48;
-        const boxY = 306;
-        const boxW = 342;
-        const boxH = 138;
+      const drawFullSlateSurface = () => {
+        const slateGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 60, w * 0.5, h * 0.5, w * 0.62);
+        slateGrad.addColorStop(0, "#235140");
+        slateGrad.addColorStop(1, "#153328");
+        ctx.fillStyle = slateGrad;
+        ctx.fillRect(30, 84, w - 60, h - 134);
+        // Subtle horizontal chalk-wiped texture lines
+        ctx.fillStyle = "rgba(255, 255, 245, 0.032)";
+        ctx.fillRect(46, 120, 920, 14);
+        ctx.fillRect(62, 236, 860, 18);
+        ctx.fillRect(54, 348, 420, 16);
+      };
 
+      const drawChalkLines = (bw) => {
+        if (!bw || !bw.lines || bw.lines.length === 0) return;
+        const slots = bw.slots || [];
         ctx.save();
-        ctx.fillStyle = "rgba(18, 46, 36, 0.90)";
-        ctx.strokeStyle = bw.active ? "rgba(255, 224, 130, 0.72)" : "rgba(248, 244, 232, 0.34)";
-        ctx.lineWidth = bw.active ? 2.2 : 1.5;
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(boxX, boxY, boxW, boxH, 10);
-        } else {
-          ctx.rect(boxX, boxY, boxW, boxH);
-        }
-        ctx.fill();
-        ctx.stroke();
-
-        // Subtle chalk lines heading indicator
         ctx.textAlign = "left";
-        ctx.fillStyle = bw.active ? "#ffe082" : "rgba(247, 212, 124, 0.78)";
-        ctx.font = "600 11px 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif";
-        ctx.fillText(bw.active ? "✎ WRITING..." : "✎ BABA NOTES", BOARD_SAFE_X, boxY + 13);
-
-        ctx.font = "600 18px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-        ctx.fillStyle = "#fff8e1";
-        ctx.shadowColor = "rgba(255, 248, 220, 0.25)";
-        ctx.shadowBlur = 4;
+        ctx.fillStyle = "rgba(247, 212, 124, 0.85)";
+        ctx.font = "600 12px 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(
+          bw.active
+            ? (state.mode === "hindi" ? "✎ बाबा लिख रहे हैं..." : "✎ EINSTEIN BABA WRITING...")
+            : (state.mode === "hindi" ? "✎ बोर्ड नोट्स" : "✎ CHALKBOARD NOTES"),
+          48,
+          96
+        );
 
         let tipX = BOARD_SAFE_X;
         let tipY = BOARD_SAFE_Y;
 
         for (let i = 0; i < bw.lines.length; i++) {
-          const lineY = BOARD_SAFE_Y + i * BOARD_LINE_HEIGHT;
+          const slot = slots[i] || { x: 48, y: 112 + i * 24, maxW: 356, fontSize: 18, lineH: 24 };
+          ctx.font = `600 ${slot.fontSize}px 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif`;
+          ctx.fillStyle = i === 0 ? "#ffe596" : "#fff8e1";
+          ctx.shadowColor = "rgba(255, 248, 220, 0.22)";
+          ctx.shadowBlur = 3.5;
+
           if (i < bw.visibleCount) {
-            ctx.fillText(bw.lines[i], BOARD_SAFE_X, lineY, BOARD_MAX_WIDTH);
-            tipX = BOARD_SAFE_X + Math.min(BOARD_MAX_WIDTH, ctx.measureText(bw.lines[i]).width);
-            tipY = lineY;
+            ctx.fillText(bw.lines[i], slot.x, slot.y, slot.maxW);
+            tipX = slot.x + Math.min(slot.maxW, ctx.measureText(bw.lines[i]).width);
+            tipY = slot.y;
           } else if (i === bw.visibleCount && bw.active) {
             const glyphs = segmentGraphemes(bw.lines[i]);
             const partial = glyphs.slice(0, bw.charIndex).join("");
             if (partial) {
-              ctx.fillText(partial, BOARD_SAFE_X, lineY, BOARD_MAX_WIDTH);
+              ctx.fillText(partial, slot.x, slot.y, slot.maxW);
             }
-            tipX = BOARD_SAFE_X + Math.min(BOARD_MAX_WIDTH, ctx.measureText(partial).width);
-            tipY = lineY;
+            tipX = slot.x + Math.min(slot.maxW, ctx.measureText(partial).width);
+            tipY = slot.y;
           }
         }
 
         bw.tipX = tipX;
         bw.tipY = tipY;
 
-        // Glowing chalk-tip marker + light dust specks while actively writing
+        // Subtle glowing chalk-tip marker while actively writing
         if (bw.active) {
-          const pulse = 0.75 + 0.25 * Math.sin((performance.now ? performance.now() : Date.now()) * 0.018);
-          const markerX = Math.min(boxX + boxW - 10, tipX + 3);
+          const pulse = 0.78 + 0.22 * Math.sin((performance.now ? performance.now() : Date.now()) * 0.018);
+          const markerX = Math.min(w - 38, tipX + 4);
           const markerY = tipY - 5;
 
-          const glow = ctx.createRadialGradient(markerX, markerY, 1, markerX, markerY, 16 * pulse);
+          const glow = ctx.createRadialGradient(markerX, markerY, 1, markerX, markerY, 18 * pulse);
           glow.addColorStop(0, "rgba(255, 252, 232, 0.96)");
-          glow.addColorStop(0.4, "rgba(255, 218, 120, 0.58)");
+          glow.addColorStop(0.42, "rgba(255, 218, 120, 0.56)");
           glow.addColorStop(1, "rgba(255, 218, 120, 0)");
           ctx.shadowBlur = 0;
           ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(markerX, markerY, 16 * pulse, 0, Math.PI * 2);
+          ctx.arc(markerX, markerY, 18 * pulse, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = "#fffdf5";
           ctx.beginPath();
-          ctx.arc(markerX, markerY, 3.2, 0, Math.PI * 2);
+          ctx.arc(markerX, markerY, 3.4, 0, Math.PI * 2);
           ctx.fill();
 
-          // Tiny trailing chalk dust flecks
-          ctx.fillStyle = "rgba(255, 250, 230, 0.48)";
+          ctx.fillStyle = "rgba(255, 250, 230, 0.5)";
           ctx.beginPath();
           ctx.arc(markerX - 8, markerY + 5, 1.5, 0, Math.PI * 2);
-          ctx.arc(markerX - 3, markerY + 8, 1.2, 0, Math.PI * 2);
+          ctx.arc(markerX - 3, markerY + 8, 1.3, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
+      };
+
+      // Full-board chalk notes overlay (when writing or displaying a full answer)
+      const hasNotes = Boolean(state.boardWrite && state.boardWrite.lines && state.boardWrite.lines.length > 0);
+      const isWiping = Boolean(state.boardWipe && state.boardWipe.active);
+
+      if (hasNotes && !isWiping) {
+        ctx.save();
+        drawFullSlateSurface();
+        ctx.restore();
+        drawChalkLines(state.boardWrite);
+      } else if (isWiping) {
+        const wp = state.boardWipe;
+        const p = Math.max(0, Math.min(1, wp.progress));
+        const duster = getDusterPose(p);
+
+        // Draw whatever was previously on the board underneath
+        if (hasNotes) {
+          ctx.save();
+          drawFullSlateSurface();
+          ctx.restore();
+          drawChalkLines(state.boardWrite);
+        }
+
+        // Clean wiped slate bands trailing behind the felt duster
+        ctx.save();
+        const wipeTopH = Math.max(0, Math.min(h - 134, (p * 1.18) * (h - 134)));
+        const wipeGrad = ctx.createLinearGradient(0, 84, 0, 84 + wipeTopH);
+        wipeGrad.addColorStop(0, "rgba(26, 60, 48, 0.98)");
+        wipeGrad.addColorStop(0.85, "rgba(26, 60, 48, 0.92)");
+        wipeGrad.addColorStop(1, "rgba(26, 60, 48, 0.0)");
+        ctx.fillStyle = wipeGrad;
+        ctx.fillRect(30, 84, w - 60, wipeTopH);
+
+        // Soft diagonal chalk-smudge trail behind the duster
+        ctx.fillStyle = "rgba(248, 246, 232, 0.14)";
+        for (const puff of wp.dustPuffs) {
+          if (puff.alpha <= 0.01) continue;
+          ctx.globalAlpha = puff.alpha;
+          ctx.beginPath();
+          ctx.arc(puff.x, puff.y, puff.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Animated wooden-backed felt duster
+        ctx.save();
+        ctx.translate(duster.x, duster.y);
+        ctx.rotate(Math.sin(p * Math.PI * 4) * 0.14);
+        // Dust-halo
+        const halo = ctx.createRadialGradient(0, 6, 8, 0, 6, 68);
+        halo.addColorStop(0, "rgba(255, 252, 238, 0.38)");
+        halo.addColorStop(1, "rgba(255, 252, 238, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 6, 68, 0, Math.PI * 2);
+        ctx.fill();
+        // Felt pad
+        ctx.fillStyle = "#ece6d6";
+        ctx.fillRect(-46, 2, 92, 16);
+        ctx.fillStyle = "#d5cbb5";
+        ctx.fillRect(-46, 12, 92, 6);
+        // Wooden handle block
+        ctx.fillStyle = "#7a4a2a";
+        ctx.fillRect(-48, -16, 96, 20);
+        ctx.strokeStyle = "#4d2d18";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-48, -16, 96, 20);
+        // Specular highlight
+        ctx.fillStyle = "rgba(255, 224, 180, 0.28)";
+        ctx.fillRect(-42, -13, 84, 5);
+        ctx.restore();
+
+        // Status tag on board while wiping
+        ctx.fillStyle = "rgba(255, 224, 130, 0.85)";
+        ctx.font = "600 12px 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(state.mode === "hindi" ? "🧽 बोर्ड साफ़ हो रहा है..." : "🧽 WIPING BOARD...", 48, 96);
         ctx.restore();
       }
 
@@ -2653,8 +2833,8 @@
       ctx.fillText(`CH ${ch.num}`, w * 0.5, 68);
 
       ctx.fillStyle = "#2b2117";
-      ctx.font = "700 24px 'Noto Sans Bengali', sans-serif";
-      ctx.fillText(state.mode === "assamese_roman" ? ch.roman : ch.as, w * 0.5, 118, 204);
+      ctx.font = "700 20px 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif";
+      ctx.fillText(ch.en, w * 0.5, 118, 204);
 
       // Decorative science diagram
       ctx.strokeStyle = "#25634f";
@@ -3844,10 +4024,69 @@
             leftForearmPivot.rotation.set(-0.52 - Math.sin(t * 1.3) * 0.04, 0, 0.12);
           }
 
-          // Live chalkboard writing progression + right arm blend toward board
-          if (state.boardWrite && state.boardWrite.active && state.boardWrite.lines.length > 0) {
+          // Animated felt duster wipe progression + right arm tracking the duster sweep
+          if (state.boardWipe && state.boardWipe.active) {
+            const wp = state.boardWipe;
+            wp.progress += dt / Math.max(0.25, wp.duration || 0.68);
+            const p = Math.min(1, wp.progress);
+            const sweep = getDusterPose(p);
+            wp.sweepY = sweep.y;
+            wp.dustPuffs.push({
+              x: sweep.x + (Math.random() - 0.5) * 26,
+              y: sweep.y + (Math.random() - 0.5) * 20,
+              r: 6 + Math.random() * 14,
+              vx: (Math.random() - 0.5) * 28,
+              vy: 14 + Math.random() * 24,
+              alpha: 0.42 + Math.random() * 0.22
+            });
+            if (wp.dustPuffs.length > 48) wp.dustPuffs.splice(0, wp.dustPuffs.length - 48);
+            for (const puff of wp.dustPuffs) {
+              puff.x += puff.vx * dt;
+              puff.y += puff.vy * dt;
+              puff.r += dt * 10;
+              puff.alpha = Math.max(0, puff.alpha - dt * 0.82);
+            }
+
+            if (wp.progress >= 1) {
+              wp.active = false;
+              wp.progress = 1;
+              const pending = wp.pendingReply;
+              const clearOnly = wp.clearOnly;
+              wp.pendingReply = "";
+              wp.clearOnly = false;
+              wp.dustPuffs = [];
+              if (pending && !clearOnly) {
+                launchBoardWriting(pending);
+              } else {
+                state.boardWrite.lines = [];
+                state.boardWrite.slots = [];
+                state.boardWrite.active = false;
+                updateChalkboardTexture();
+                updateDockStatus();
+              }
+            } else {
+              updateChalkboardTexture();
+              // Track Baba's right arm across the board with the felt duster
+              const normX = Math.max(0, Math.min(1, (sweep.x - 42) / 940));
+              const normY = Math.max(0, Math.min(1, (sweep.y - 90) / 360));
+              const wipeArmX = -1.18 - normY * 0.28;
+              const wipeArmY = -0.38 + normX * 0.62;
+              const wipeArmZ = 0.28 + normX * 0.22 + Math.sin(t * 24) * 0.035;
+              const wipeForeX = -0.46 + normY * 0.16;
+              const wipeForeZ = -0.10 + Math.cos(t * 24) * 0.04;
+              const blend = Math.min(1, dt * 11);
+              rightArmPivot.rotation.x += (wipeArmX - rightArmPivot.rotation.x) * blend;
+              rightArmPivot.rotation.y += (wipeArmY - rightArmPivot.rotation.y) * blend;
+              rightArmPivot.rotation.z += (wipeArmZ - rightArmPivot.rotation.z) * blend;
+              rightForearmPivot.rotation.x += (wipeForeX - rightForearmPivot.rotation.x) * blend;
+              rightForearmPivot.rotation.z += (wipeForeZ - rightForearmPivot.rotation.z) * blend;
+            }
+          }
+
+          // Live full-board chalkboard writing progression + right arm blend toward chalk tip
+          if (state.boardWrite && state.boardWrite.active && state.boardWrite.lines.length > 0 && !(state.boardWipe && state.boardWipe.active)) {
             const bw = state.boardWrite;
-            const charsPerSec = 28;
+            const charsPerSec = 36;
             bw.accumulator += dt * charsPerSec;
             bw.dustTimer += dt;
             let dirty = false;
@@ -3868,19 +4107,19 @@
               }
             }
 
-            if (dirty || bw.dustTimer >= 0.09) {
-              if (bw.dustTimer >= 0.09) bw.dustTimer = 0;
+            if (dirty || bw.dustTimer >= 0.08) {
+              if (bw.dustTimer >= 0.08) bw.dustTimer = 0;
               updateChalkboardTexture();
             }
 
-            // Smoothly blend Baba's right arm/forearm toward the board while writing
+            // Smoothly blend Baba's right arm/forearm toward the active chalk tip across the full board
             if (bw.active) {
-              const normX = Math.max(0, Math.min(1, (bw.tipX - BOARD_SAFE_X) / BOARD_MAX_WIDTH));
-              const normY = Math.max(0, Math.min(1, (bw.tipY - BOARD_SAFE_Y) / (BOARD_LINE_HEIGHT * BOARD_MAX_LINES)));
-              const writeArmX = -1.28 - normY * 0.24 + Math.sin(t * 20) * 0.025;
-              const writeArmY = -0.32 + normX * 0.22;
-              const writeArmZ = 0.22 + normX * 0.16 + Math.cos(t * 16) * 0.02;
-              const writeForeX = -0.58 + normY * 0.18 + Math.sin(t * 22) * 0.03;
+              const normX = Math.max(0, Math.min(1, (bw.tipX - 46) / 932));
+              const normY = Math.max(0, Math.min(1, (bw.tipY - 94) / 360));
+              const writeArmX = -1.22 - normY * 0.28 + Math.sin(t * 20) * 0.025;
+              const writeArmY = -0.36 + normX * 0.56;
+              const writeArmZ = 0.20 + normX * 0.22 + Math.cos(t * 16) * 0.02;
+              const writeForeX = -0.56 + normY * 0.18 + Math.sin(t * 22) * 0.03;
               const writeForeZ = -0.14 + Math.sin(t * 18) * 0.025;
               const blend = Math.min(1, dt * 8.5);
               rightArmPivot.rotation.x += (writeArmX - rightArmPivot.rotation.x) * blend;
@@ -3897,7 +4136,7 @@
       animate();
     }
 
-    window.addEventListener("resize", () => {
+    function resizeScene() {
       state.portraitBlocked = window.matchMedia("(orientation: portrait)").matches;
       if (renderer && camera && webglReady) {
         const w = window.innerWidth;
@@ -3907,7 +4146,97 @@
         renderer.setSize(w, h, false);
         updateCameraGoal();
       }
-    });
+    }
+
+    let resizeFollowTimer = null;
+    function scheduleSceneResize() {
+      resizeScene();
+      clearTimeout(resizeFollowTimer);
+      resizeFollowTimer = setTimeout(resizeScene, 140);
+    }
+
+    function isNativeFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function applyFocusModeClass(active) {
+      state.focusMode = Boolean(active);
+      document.body.classList.toggle("focus-mode", state.focusMode);
+      if (appEl) appEl.classList.toggle("focus-mode", state.focusMode);
+      if (fullscreenBtn) {
+        fullscreenBtn.setAttribute("aria-pressed", String(state.focusMode));
+        fullscreenBtn.title = state.focusMode ? "Exit Fullscreen / Focus mode" : "Fullscreen / Focus mode";
+      }
+      if (focusControlsBar) {
+        focusControlsBar.setAttribute("aria-hidden", String(!state.focusMode));
+      }
+      scheduleSceneResize();
+      updateDockStatus();
+    }
+
+    function syncFocusFromFullscreen() {
+      if (!isNativeFullscreenActive() && state.fullscreenRequestedNative) {
+        state.fullscreenRequestedNative = false;
+        if (state.focusMode) applyFocusModeClass(false);
+      }
+    }
+
+    async function enterFocusFullscreen() {
+      if (state.activeModal) closeModal();
+      if (state.drawerOpen) setDrawerOpen(false);
+      applyFocusModeClass(true);
+
+      const target = appEl || document.documentElement;
+      const reqFs = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (reqFs && !isNativeFullscreenActive()) {
+        try {
+          state.fullscreenRequestedNative = true;
+          const res = reqFs.call(target, { navigationUI: "hide" });
+          if (res && typeof res.catch === "function") {
+            await res.catch(() => { state.fullscreenRequestedNative = false; });
+          }
+        } catch {
+          state.fullscreenRequestedNative = false;
+        }
+      }
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          const lockRes = screen.orientation.lock("landscape");
+          if (lockRes && typeof lockRes.catch === "function") lockRes.catch(() => {});
+        }
+      } catch {}
+      scheduleSceneResize();
+    }
+
+    async function exitFocusFullscreen() {
+      state.fullscreenRequestedNative = false;
+      applyFocusModeClass(false);
+      if (isNativeFullscreenActive()) {
+        try {
+          const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFs) {
+            const res = exitFs.call(document);
+            if (res && typeof res.catch === "function") await res.catch(() => {});
+          }
+        } catch {}
+      }
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === "function") {
+          screen.orientation.unlock();
+        }
+      } catch {}
+      scheduleSceneResize();
+    }
+
+    function toggleFocusFullscreen() {
+      if (state.focusMode || isNativeFullscreenActive()) {
+        exitFocusFullscreen();
+      } else {
+        enterFocusFullscreen();
+      }
+    }
+
+    window.addEventListener("resize", resizeScene);
 
     window.addEventListener("pointermove", (e) => {
       state.pointerX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
@@ -3920,11 +4249,27 @@
     let activeUtterance = null;
     let recognition = null;
 
-    const BOARD_SAFE_X = 64;
-    const BOARD_SAFE_Y = 332;
-    const BOARD_LINE_HEIGHT = 23;
-    const BOARD_MAX_WIDTH = 308;
-    const BOARD_MAX_LINES = 5;
+    const BOARD_SAFE_X = 48;
+    const BOARD_SAFE_Y = 112;
+    const BOARD_LINE_HEIGHT = 24;
+    const BOARD_MAX_WIDTH = 928;
+    const BOARD_MAX_LINES = 24;
+
+    function getDusterPose(progress) {
+      // Smooth 2-pass horizontal zig-zag sweep covering the full usable slate area
+      const p = Math.max(0, Math.min(1, progress));
+      const passes = 2;
+      const scaled = p * passes;
+      const passIdx = Math.min(passes - 1, Math.floor(scaled));
+      const local = Math.min(1, scaled - passIdx);
+      const eased = local * local * (3 - 2 * local);
+      const xStart = 58, xEnd = 966;
+      const x = passIdx % 2 === 0
+        ? xStart + (xEnd - xStart) * eased
+        : xEnd - (xEnd - xStart) * eased;
+      const y = 165 + (passIdx + eased * 0.65) * 145;
+      return { x, y };
+    }
 
     function segmentGraphemes(str) {
       if (typeof Intl !== "undefined" && Intl.Segmenter) {
@@ -3936,88 +4281,180 @@
       return Array.from(String(str || ""));
     }
 
-    function splitReplyIntoChalkLines(rawText) {
+    function buildBoardSlots(fontSize) {
+      const lineH = Math.round(fontSize * 1.38);
+      const slots = [];
+      // Zone A: Full-width upper slate banner above Baba's head & book
+      for (let y = 110; y <= 184; y += lineH) {
+        slots.push({ x: 48, y, maxW: 926, fontSize, lineH });
+      }
+      // Zone B: Full-height left column (always clear of Baba, book, and open drawer)
+      const colStartY = Math.max(198, slots.length ? slots[slots.length - 1].y + lineH + 10 : 198);
+      for (let y = colStartY; y <= 452; y += lineH) {
+        slots.push({ x: 48, y, maxW: 356, fontSize, lineH });
+      }
+      // Zone C: Upper-right column clear of Baba & floating textbook
+      for (let y = colStartY; y <= 338; y += lineH) {
+        slots.push({ x: 616, y, maxW: 358, fontSize, lineH });
+      }
+      return slots;
+    }
+
+    function wrapTextIntoSlots(cleaned, ctx, fontSize) {
+      const slots = buildBoardSlots(fontSize);
+      const fontDecl = `600 ${fontSize}px 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif`;
+      if (ctx) {
+        ctx.save();
+        ctx.font = fontDecl;
+      }
+
+      const lines = [];
+      const usedSlots = [];
+      const paragraphs = cleaned.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+      let overflow = false;
+
+      for (const para of paragraphs) {
+        const words = para.split(" ");
+        let current = "";
+        let slot = slots[lines.length];
+        if (!slot) { overflow = true; break; }
+
+        const fits = (cand, maxW) => ctx ? ctx.measureText(cand).width <= maxW : cand.length <= Math.floor(maxW / (fontSize * 0.56));
+
+        for (const word of words) {
+          slot = slots[lines.length];
+          if (!slot) { overflow = true; break; }
+          const next = current ? `${current} ${word}` : word;
+          if (fits(next, slot.maxW)) {
+            current = next;
+          } else {
+            if (current) {
+              lines.push(current);
+              usedSlots.push(slot);
+              current = "";
+              slot = slots[lines.length];
+              if (!slot) { overflow = true; break; }
+            }
+            if (fits(word, slot.maxW)) {
+              current = word;
+            } else {
+              let chunk = "";
+              for (const ch of segmentGraphemes(word)) {
+                if (!slot) { overflow = true; break; }
+                if (chunk && !fits(chunk + ch, slot.maxW)) {
+                  lines.push(chunk);
+                  usedSlots.push(slot);
+                  slot = slots[lines.length];
+                  chunk = slot ? ch : "";
+                  if (!slot) { overflow = true; break; }
+                } else {
+                  chunk += ch;
+                }
+              }
+              current = slot ? chunk : "";
+            }
+          }
+          if (overflow) break;
+        }
+        if (current && !overflow) {
+          slot = slots[lines.length];
+          if (slot) {
+            lines.push(current);
+            usedSlots.push(slot);
+          } else {
+            overflow = true;
+          }
+        }
+        if (overflow) break;
+      }
+
+      if (ctx) ctx.restore();
+      return { lines, slots: usedSlots, overflow };
+    }
+
+    function layoutFullBoardChalk(rawText) {
       const cleaned = String(rawText || "")
         .replace(/\*\*/g, "")
         .replace(/[`#_*]/g, "")
         .replace(/\r/g, "")
         .replace(/[ \t]+/g, " ")
         .trim();
-      if (!cleaned) return [];
+      if (!cleaned) return { lines: [], slots: [] };
 
       const ctx = boardCanvas ? boardCanvas.getContext("2d") : null;
-      if (ctx) {
-        ctx.save();
-        ctx.font = "600 18px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-      }
-      const fits = (candidate) => ctx ? ctx.measureText(candidate).width <= BOARD_MAX_WIDTH : candidate.length <= 28;
+      const fontSizes = [21, 19, 17, 15, 14];
+      let chosen = null;
 
-      const out = [];
-      const paragraphs = cleaned.split(/\n+/).map((p) => p.trim()).filter(Boolean);
-      for (const para of paragraphs) {
-        const words = para.split(" ");
-        let current = "";
-        for (const word of words) {
-          const next = current ? `${current} ${word}` : word;
-          if (fits(next)) {
-            current = next;
-          } else {
-            if (current) out.push(current);
-            if (out.length >= BOARD_MAX_LINES) break;
-            if (fits(word)) {
-              current = word;
-            } else {
-              // Break long token/equation safely by grapheme
-              let chunk = "";
-              for (const ch of segmentGraphemes(word)) {
-                if (chunk && !fits(chunk + ch)) {
-                  out.push(chunk);
-                  if (out.length >= BOARD_MAX_LINES) break;
-                  chunk = ch;
-                } else {
-                  chunk += ch;
-                }
-              }
-              current = out.length < BOARD_MAX_LINES ? chunk : "";
-            }
+      for (const size of fontSizes) {
+        const res = wrapTextIntoSlots(cleaned, ctx, size);
+        chosen = res;
+        if (!res.overflow) break;
+      }
+
+      if (chosen && chosen.overflow && chosen.lines.length > 0) {
+        const idx = chosen.lines.length - 1;
+        const slot = chosen.slots[idx];
+        const parts = segmentGraphemes(chosen.lines[idx]);
+        if (ctx) {
+          ctx.save();
+          ctx.font = `600 ${slot.fontSize}px 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif`;
+          while (parts.length > 3 && ctx.measureText(parts.join("") + "…").width > slot.maxW) {
+            parts.pop();
           }
-          if (out.length >= BOARD_MAX_LINES) break;
-        }
-        if (current && out.length < BOARD_MAX_LINES) out.push(current);
-        if (out.length >= BOARD_MAX_LINES) break;
-      }
-
-      if (ctx) ctx.restore();
-
-      const totalJoined = cleaned.replace(/\s+/g, " ");
-      const shownJoined = out.join(" ").replace(/\s+/g, " ");
-      if (out.length === BOARD_MAX_LINES && shownJoined.length < totalJoined.length) {
-        let last = out[out.length - 1];
-        const parts = segmentGraphemes(last);
-        while (parts.length > 3 && !fits(parts.join("") + "…")) {
+          ctx.restore();
+        } else if (parts.length > 3) {
           parts.pop();
         }
-        out[out.length - 1] = parts.join("").trimEnd() + "…";
+        chosen.lines[idx] = parts.join("").trimEnd() + "…";
       }
-      return out;
+
+      return chosen || { lines: [], slots: [] };
     }
 
-    function startBoardWriting(replyText) {
-      const lines = splitReplyIntoChalkLines(replyText);
-      state.boardWrite.lines = lines;
+    function splitReplyIntoChalkLines(rawText) {
+      return layoutFullBoardChalk(rawText).lines;
+    }
+
+    function launchBoardWriting(replyText) {
+      const layout = layoutFullBoardChalk(replyText);
+      const firstSlot = layout.slots[0];
+      state.boardWrite.lines = layout.lines;
+      state.boardWrite.slots = layout.slots;
       state.boardWrite.visibleCount = 0;
       state.boardWrite.charIndex = 0;
       state.boardWrite.accumulator = 0;
-      state.boardWrite.tipX = BOARD_SAFE_X;
-      state.boardWrite.tipY = BOARD_SAFE_Y;
+      state.boardWrite.tipX = firstSlot ? firstSlot.x : BOARD_SAFE_X;
+      state.boardWrite.tipY = firstSlot ? firstSlot.y : BOARD_SAFE_Y;
       state.boardWrite.dustTimer = 0;
-      state.boardWrite.active = lines.length > 0;
+      state.boardWrite.active = layout.lines.length > 0;
       updateChalkboardTexture();
       updateDockStatus();
     }
 
-    function stopAllBabaActivity() {
+    function beginBoardWipe(pendingReply = "", clearOnly = false, duration = 0.68) {
+      state.boardWrite.active = false;
+      state.boardWipe.active = true;
+      state.boardWipe.progress = 0;
+      state.boardWipe.duration = duration;
+      state.boardWipe.pendingReply = pendingReply;
+      state.boardWipe.clearOnly = Boolean(clearOnly);
+      state.boardWipe.sweepY = 165;
+      state.boardWipe.dustPuffs = [];
+      updateChalkboardTexture();
+      updateDockStatus();
+    }
+
+    function startBoardWriting(replyText) {
+      if (!String(replyText || "").trim()) return;
+      beginBoardWipe(replyText, false, 0.68);
+    }
+
+    function stopAllBabaActivity(opts = {}) {
+      const animateWipe = Boolean(opts && opts.animateWipe);
+      const hadBoardText = Boolean(state.boardWrite && state.boardWrite.lines && state.boardWrite.lines.length > 0);
+      const wasWiping = Boolean(state.boardWipe && state.boardWipe.active);
       const wasAsking = state.isAsking;
+
       if (state.askAbortController) {
         const ctrl = state.askAbortController;
         state.askAbortController = null;
@@ -4028,13 +4465,28 @@
 
       if (state.boardWrite) {
         state.boardWrite.active = false;
-        state.boardWrite.lines = [];
-        state.boardWrite.visibleCount = 0;
         state.boardWrite.charIndex = 0;
         state.boardWrite.accumulator = 0;
-        state.boardWrite.tipX = BOARD_SAFE_X;
-        state.boardWrite.tipY = BOARD_SAFE_Y;
         state.boardWrite.dustTimer = 0;
+      }
+
+      if (animateWipe && hadBoardText && !wasWiping) {
+        beginBoardWipe("", true, 0.56);
+      } else {
+        if (state.boardWipe) {
+          state.boardWipe.active = false;
+          state.boardWipe.progress = 0;
+          state.boardWipe.pendingReply = "";
+          state.boardWipe.clearOnly = false;
+          state.boardWipe.dustPuffs = [];
+        }
+        if (state.boardWrite) {
+          state.boardWrite.lines = [];
+          state.boardWrite.slots = [];
+          state.boardWrite.visibleCount = 0;
+          state.boardWrite.tipX = BOARD_SAFE_X;
+          state.boardWrite.tipY = BOARD_SAFE_Y;
+        }
       }
 
       stopSpeaking();
@@ -4045,7 +4497,8 @@
 
     function updateDockStatus() {
       const isWriting = Boolean(state.boardWrite && state.boardWrite.active);
-      const canStop = state.isSpeaking || state.isAsking || isWriting;
+      const isWiping = Boolean(state.boardWipe && state.boardWipe.active);
+      const canStop = state.isSpeaking || state.isAsking || isWriting || isWiping;
       eqBars.classList.toggle("active", state.isSpeaking);
       btnSpeak.classList.toggle("speaking", canStop);
       btnMic.classList.toggle("listening", state.isListening);
@@ -4053,6 +4506,10 @@
       speakIconStop.style.display = canStop ? "block" : "none";
       speakLabel.textContent = canStop ? "Stop" : "Speak";
       micLabel.textContent = state.isListening ? "Stop" : "Mic";
+
+      if (btnFocusStop) {
+        btnFocusStop.style.display = canStop ? "inline-flex" : "none";
+      }
 
       if (btnMute) {
         btnMute.classList.toggle("muted", Boolean(state.voiceMuted));
@@ -4066,6 +4523,8 @@
         dockStatusText.textContent = "Listening...";
       } else if (state.isAsking) {
         dockStatusText.textContent = "Thinking...";
+      } else if (isWiping) {
+        dockStatusText.textContent = "Wiping...";
       } else if (isWriting && state.isSpeaking) {
         dockStatusText.textContent = "Speaking & Writing...";
       } else if (isWriting) {
@@ -4131,9 +4590,9 @@
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return null;
-      const priority = state.mode === "assamese_script"
-        ? ["as-IN", "as", "bn-IN", "bn-BD", "bn", "hi-IN", "en-IN"]
-        : ["en-IN", "as-IN", "bn-IN", "en-GB", "en-US"];
+      const priority = state.mode === "hindi"
+        ? ["hi-IN", "hi", "en-IN", "en-US", "en-GB"]
+        : ["en-IN", "en-US", "en-GB", "en"];
       for (const code of priority) {
         const matches = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase()));
         if (matches.length) {
@@ -4164,7 +4623,7 @@
         utt.voice = voice;
         utt.lang = voice.lang;
       } else {
-        utt.lang = state.mode === "assamese_script" ? "as-IN" : "en-IN";
+        utt.lang = state.mode === "hindi" ? "hi-IN" : "en-IN";
       }
       // Slightly deeper professor pitch and measured rate for clarity
       utt.rate = 0.89;
@@ -4241,7 +4700,7 @@
 
       stopAllBabaActivity();
       recognition = new SpeechRec();
-      recognition.lang = state.mode === "assamese_script" ? "as-IN" : "en-IN";
+      recognition.lang = state.mode === "hindi" ? "hi-IN" : "en-IN";
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
@@ -4262,8 +4721,8 @@
       recognition.onerror = (event) => {
         state.isListening = false;
         updateDockStatus();
-        if (event.error === "language-not-supported" && recognition.lang === "as-IN") {
-          showToast("Assamese mic pack unavailable; try typing or switching to Roman mode.");
+        if (event.error === "language-not-supported" && recognition.lang === "hi-IN") {
+          showToast("Hindi mic pack unavailable; try typing or switching to English mode.");
         } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           showToast("Microphone permission denied. Enable mic access to speak.");
         } else if (event.error !== "aborted" && event.error !== "no-speech") {
@@ -4293,7 +4752,7 @@
        UI RENDERING, NAVIGATION & API CALL (`POST /api/ask`)
     ------------------------------------------------------------------ */
     function setMode(mode) {
-      state.mode = mode === "assamese_roman" ? "assamese_roman" : "assamese_script";
+      state.mode = mode === "hindi" ? "hindi" : "english";
       localStorage.setItem("eb_mode", state.mode);
       document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
       syncChapterLabels();
@@ -4315,10 +4774,10 @@
       hudChapterLabel.textContent = label;
       menuChapterPreview.textContent = label;
       drawerChapterTitle.textContent = `Chapter ${ch.num} • ${ch.en}`;
-      drawerChapterSub.textContent = chapterTitle(ch);
-      chatInput.placeholder = state.mode === "assamese_roman"
-        ? "Proshno likha (e.g., Ohm's law ki?)..."
-        : "প্ৰশ্ন লিখা (যেনে: ওমৰ সূত্ৰ কি?)...";
+      drawerChapterSub.textContent = state.mode === "hindi" ? "कक्षा 10 विज्ञान • हिंदी" : "Class 10 Science • English";
+      chatInput.placeholder = state.mode === "hindi"
+        ? "अपना प्रश्न लिखें (जैसे: ओम का नियम क्या है?)..."
+        : "Ask a question (e.g., What is Ohm's law?)...";
     }
 
     function selectChapter(num, enter = true) {
@@ -4332,9 +4791,9 @@
       state.nodTimer = 1.1;
 
       const ch = getActiveChapter();
-      const intro = state.mode === "assamese_roman"
-        ? `Cholo, aji ami Chapter ${ch.num}: ${ch.roman} (${ch.en}) xikim! Mul formula: ${ch.formula}. Ki janibo bisara?`
-        : `ব’লা, আজি আমি পাঠ ${ch.num}: ${ch.as} (${ch.en}) শিকিম! মূল সূত্ৰ: ${ch.formula}। কি জানিব বিচাৰা?`;
+      const intro = state.mode === "hindi"
+        ? `चलो, आज हम अध्याय ${ch.num}: ${ch.en} सीखते हैं! मुख्य सूत्र: ${ch.formula}। क्या जानना चाहते हो?`
+        : `Let's study Chapter ${ch.num}: ${ch.en}! Key formula: ${ch.formula}. What would you like to ask?`;
       pushMessage("baba", intro);
       state.lastBabaReply = intro;
 
@@ -4355,6 +4814,7 @@
 
     function backToMenu() {
       stopSpeaking();
+      if (state.focusMode) exitFocusFullscreen();
       setDrawerOpen(false);
       closeModal();
       state.screen = "menu";
@@ -4429,7 +4889,16 @@
 
     function renderStarterChips() {
       const ch = getActiveChapter();
-      const prompts = state.mode === "assamese_roman" ? ch.promptsRoman : ch.promptsAs;
+      const shortFormula = ch.formula.split("|")[0].trim();
+      const prompts = state.mode === "hindi"
+        ? [
+            `${ch.en} को आसान हिंदी में समझाओ।`,
+            `${shortFormula} सूत्र का क्या अर्थ है?`
+          ]
+        : [
+            `Explain ${ch.en} with a simple example.`,
+            `What is the meaning and SI unit of ${shortFormula}?`
+          ];
       starterChipsEl.innerHTML = "";
       prompts.forEach((p) => {
         const btn = document.createElement("button");
@@ -4443,9 +4912,11 @@
 
     function renderNotesPane() {
       const ch = getActiveChapter();
-      document.getElementById("notes-title").textContent = `Chapter ${ch.num}: ${chapterTitle(ch)}`;
-      document.getElementById("notes-en").textContent = ch.en;
-      document.getElementById("notes-summary").textContent = state.mode === "assamese_roman" ? ch.summaryRoman : ch.summaryAs;
+      document.getElementById("notes-title").textContent = `Chapter ${ch.num}: ${ch.en}`;
+      document.getElementById("notes-en").textContent = state.mode === "hindi" ? "कक्षा 10 विज्ञान नोट्स" : "Class 10 Science Key Notes";
+      document.getElementById("notes-summary").textContent = state.mode === "hindi"
+        ? `इस अध्याय (${ch.en}) के मुख्य सूत्र और परिभाषाएँ समझने के लिए 'Ask Baba' दबाएँ।`
+        : `Key concept overview for ${ch.en}. Tap "Ask Baba to Explain This Chapter" for a step-by-step lesson with formulas and SI units.`;
       document.getElementById("notes-formula").textContent = ch.formula;
     }
 
@@ -4465,7 +4936,7 @@
       renderMessages();
 
       const ch = getActiveChapter();
-      const chapterLabel = `Chapter ${ch.num}: ${ch.en} (${ch.as})`;
+      const chapterLabel = `Chapter ${ch.num}: ${ch.en}`;
 
       try {
         const resp = await fetch("/api/ask", {
@@ -4502,7 +4973,7 @@
           true
         );
       } finally {
-        if (state.askAbortController === controller) {
+        if (state.askAbortController === controller || !state.askAbortController) {
           state.askAbortController = null;
           state.isAsking = false;
           btnSendChat.disabled = false;
@@ -4523,13 +4994,13 @@
       modalSearch.value = "";
 
       if (type === "chapters") {
-        modalTitle.textContent = state.mode === "assamese_roman" ? "16 Science Chapters" : "১৬টা বিজ্ঞান অধ্যায়";
+        modalTitle.textContent = state.mode === "hindi" ? "16 विज्ञान अध्याय" : "16 Science Chapters";
         renderChaptersModal("");
       } else if (type === "quiz") {
-        modalTitle.textContent = state.mode === "assamese_roman" ? "Quick Science Quiz" : "দ্ৰুত বিজ্ঞান কুইজ";
+        modalTitle.textContent = state.mode === "hindi" ? "त्वरित विज्ञान क्विज़" : "Quick Science Quiz";
         renderQuizModal();
       } else if (type === "formulas") {
-        modalTitle.textContent = state.mode === "assamese_roman" ? "Class 10 Formulas" : "দশম শ্ৰেণীৰ সূত্ৰসমূহ";
+        modalTitle.textContent = state.mode === "hindi" ? "कक्षा 10 के सूत्र" : "Class 10 Formulas";
         renderFormulasModal();
       }
     }
@@ -4583,9 +5054,9 @@
     function renderQuizModal() {
       if (state.quizFinished) {
         const pct = Math.round((state.quizScore / QUIZ_BANK.length) * 100);
-        const cheer = state.mode === "assamese_roman"
-          ? (pct >= 75 ? "Xabax moromór! Tumi bor bhal korisa!" : "Bhal sesta! Aru ebar obhyax korile pura 100% paba.")
-          : (pct >= 75 ? "ছাব্বাছ মৰমৰ! তুমি বৰ ভাল কৰিছা!" : "ভাল চেষ্টা! আৰু এবাৰ অভ্যাস কৰিলে ১০০% পাবা।");
+        const cheer = state.mode === "hindi"
+          ? (pct >= 75 ? "शाबाश! तुमने बहुत अच्छा किया!" : "अच्छा प्रयास! एक बार फिर अभ्यास करो, 100% पाओगे।")
+          : (pct >= 75 ? "Well done! Excellent grasp of Class 10 Science!" : "Good effort! Try one more round to reach 100%.");
         modalBody.innerHTML = `
           <div style="text-align:center;padding:18px 8px">
             <div style="font-family:var(--font-display);font-size:clamp(32px,5vw,46px);color:var(--amber-bright);font-weight:700">${state.quizScore} / ${QUIZ_BANK.length}</div>
@@ -4608,9 +5079,9 @@
       }
 
       const item = QUIZ_BANK[state.quizIndex];
-      const qText = state.mode === "assamese_roman" ? item.qRoman : item.qAs;
-      const opts = state.mode === "assamese_roman" ? item.optsRoman : item.optsAs;
-      const exp = state.mode === "assamese_roman" ? item.expRoman : item.expAs;
+      const qText = item.qRoman;
+      const opts = item.optsRoman;
+      const exp = item.expRoman;
       const progressPct = ((state.quizIndex + 1) / QUIZ_BANK.length) * 100;
 
       modalBody.innerHTML = `
@@ -4660,8 +5131,8 @@
             state.encourageTimer = 1.0;
           }
           const prefix = idx === item.ans
-            ? (state.mode === "assamese_roman" ? "✔ Hothik! " : "✔ শুদ্ধ! ")
-            : (state.mode === "assamese_roman" ? "✖ Kotha nai! " : "✖ একো নহয়! ");
+            ? (state.mode === "hindi" ? "✔ सही! " : "✔ Correct! ")
+            : (state.mode === "hindi" ? "✖ कोई बात नहीं! " : "✖ Nice try! ");
           fbEl.innerHTML = `<div class="quiz-feedback"><strong>${prefix}</strong>${escapeHtml(exp)}</div>`;
           nextBtn.style.display = "inline-flex";
           const topScore = modalBody.querySelector(".quiz-top strong");
@@ -4711,8 +5182,8 @@
 
       const grid = document.getElementById("formulas-grid");
       list.forEach((f) => {
-        const title = state.mode === "assamese_roman" ? f.titleRoman : f.titleAs;
-        const desc = state.mode === "assamese_roman" ? f.descRoman : f.descAs;
+        const title = f.titleRoman;
+        const desc = f.descRoman;
         const card = document.createElement("div");
         card.className = "formula-card";
         card.innerHTML = `
@@ -4754,8 +5225,8 @@
 
     btnMic.addEventListener("click", toggleMic);
     btnSpeak.addEventListener("click", () => {
-      if (state.isSpeaking || state.isAsking || (state.boardWrite && state.boardWrite.active)) {
-        stopAllBabaActivity();
+      if (state.isSpeaking || state.isAsking || (state.boardWrite && state.boardWrite.active) || (state.boardWipe && state.boardWipe.active)) {
+        stopAllBabaActivity({ animateWipe: true });
       } else if (state.voiceMuted) {
         showToast("Voice is muted (write-only mode). Tap Muted to enable voice.");
       } else {
@@ -4771,11 +5242,33 @@
         showToast(state.voiceMuted ? "Voice muted — write-only chalkboard mode." : "Voice unmuted.");
       });
     }
+    if (fullscreenBtn) {
+      fullscreenBtn.addEventListener("click", () => toggleFocusFullscreen());
+    }
+    if (btnFocusExit) {
+      btnFocusExit.addEventListener("click", () => exitFocusFullscreen());
+    }
+    if (btnFocusStop) {
+      btnFocusStop.addEventListener("click", () => stopAllBabaActivity({ animateWipe: true }));
+    }
     canvas.addEventListener("click", () => {
-      if (state.screen === "classroom" && (state.isSpeaking || state.isAsking || state.boardWrite.active || state.boardWrite.lines.length > 0)) {
-        stopAllBabaActivity();
+      if (
+        state.screen === "classroom" &&
+        (state.isSpeaking || state.isAsking || state.boardWrite.active || state.boardWipe.active || state.boardWrite.lines.length > 0)
+      ) {
+        stopAllBabaActivity({ animateWipe: true });
       }
     });
+
+    document.addEventListener("fullscreenchange", () => {
+      syncFocusFromFullscreen();
+      scheduleSceneResize();
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      syncFocusFromFullscreen();
+      scheduleSceneResize();
+    });
+    window.addEventListener("orientationchange", () => scheduleSceneResize());
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => setMode(btn.dataset.mode));
@@ -4789,16 +5282,16 @@
 
     document.getElementById("btn-notes-read").addEventListener("click", () => {
       const ch = getActiveChapter();
-      const text = state.mode === "assamese_roman" ? ch.summaryRoman : ch.summaryAs;
+      const text = state.mode === "hindi" ? ch.en + ". " + ch.formula : ch.summaryRoman ? ch.en + ". " + ch.formula : ch.en;
       speakText(`${chapterTitle(ch)}. ${text}`);
     });
     document.getElementById("btn-notes-ask").addEventListener("click", () => {
       const ch = getActiveChapter();
       switchDrawerTab("chat");
       askBaba(
-        state.mode === "assamese_roman"
-          ? `Chapter ${ch.num} (${ch.en}) xohojbhabe udahoronxoho bujai diya.`
-          : `পাঠ ${ch.num} (${ch.as}) সহজভাৱে উদাহৰণসহ বুজাই দিয়া।`
+        state.mode === "hindi"
+          ? `अध्याय ${ch.num} (${ch.en}) को सरल हिंदी में मुख्य सूत्र, SI मात्रक और उदाहरण सहित समझाओ।`
+          : `Explain Chapter ${ch.num} (${ch.en}) simply with key formulas, SI units, and one everyday example.`
       );
     });
     document.getElementById("btn-notes-switch").addEventListener("click", () => openModal("chapters"));
@@ -4820,6 +5313,7 @@
       if (e.key === "Escape") {
         if (state.activeModal) closeModal();
         else if (state.drawerOpen) setDrawerOpen(false);
+        else if (state.focusMode) exitFocusFullscreen();
       }
     });
 
