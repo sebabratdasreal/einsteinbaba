@@ -4337,7 +4337,7 @@
       clkTex.colorSpace = THREE.SRGBColorSpace;
       const wallClock = new THREE.Group();
       wallClock.position.set(-2.78, 2.78, -2.13);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 10, 32), brassMat);
+      const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 10, 32), brassMat);
       const dial = new THREE.Mesh(new THREE.CircleGeometry(0.27, 32), new THREE.MeshStandardMaterial({ map: clkTex, roughness: 0.5 }));
       dial.position.z = 0.005;
       const hHand = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.13, 0.008), new THREE.MeshBasicMaterial({ color: 0x1d1a16 }));
@@ -4349,7 +4349,7 @@
       const sHand = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.21, 0.008), new THREE.MeshBasicMaterial({ color: 0xc8372d }));
       sHand.geometry.translate(0, 0.09, 0);
       sHand.position.z = 0.021;
-      wallClock.add(rim, dial, hHand, mHand, sHand);
+      wallClock.add(clockRim, dial, hHand, mHand, sHand);
       window._wallClockHands = { hHand, mHand, sHand };
       scene.add(wallClock);
 
