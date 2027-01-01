@@ -3294,18 +3294,48 @@
           drawChalkLines(state.boardWrite);
         }
 
-        // Clean wiped slate bands trailing behind the felt duster
+        // Exact pass-by-pass clean wipe trailing strictly behind the moving felt duster pad
         ctx.save();
-        const wipeTopH = Math.max(0, Math.min(h - 134, (p * 1.18) * (h - 134)));
-        const wipeGrad = ctx.createLinearGradient(0, 84, 0, 84 + wipeTopH);
-        wipeGrad.addColorStop(0, "rgba(26, 60, 48, 0.98)");
-        wipeGrad.addColorStop(0.85, "rgba(26, 60, 48, 0.92)");
-        wipeGrad.addColorStop(1, "rgba(26, 60, 48, 0.0)");
-        ctx.fillStyle = wipeGrad;
-        ctx.fillRect(30, 84, w - 60, wipeTopH);
+        const bandH = 112;
+        const padW = 54;
+        for (let r = 0; r <= duster.passIdx; r++) {
+          const bandCenterY = r === duster.passIdx ? duster.y : (148 + r * 102);
+          const bandTop = Math.max(82, bandCenterY - bandH * 0.56);
+          const bandBot = Math.min(h - 48, bandCenterY + bandH * 0.56);
+          const actualH = Math.max(0, bandBot - bandTop);
+          if (r < duster.passIdx) {
+            // Previously completed pass — clean slate
+            ctx.fillStyle = "rgba(24, 56, 44, 0.985)";
+            ctx.fillRect(30, bandTop, w - 60, actualH);
+          } else {
+            // Active pass — erase strictly behind the duster in its sweep direction!
+            if (duster.dir >= 0) {
+              const edgeX = Math.max(30, Math.min(w - 30, duster.x + padW * 0.2));
+              const grad = ctx.createLinearGradient(edgeX - 42, 0, edgeX + 12, 0);
+              grad.addColorStop(0, "rgba(24, 56, 44, 0.985)");
+              grad.addColorStop(0.75, "rgba(24, 56, 44, 0.90)");
+              grad.addColorStop(1, "rgba(24, 56, 44, 0.0)");
+              ctx.fillStyle = grad;
+              ctx.fillRect(30, bandTop, Math.max(0, edgeX + 12 - 30), actualH);
+            } else {
+              const edgeX = Math.max(30, Math.min(w - 30, duster.x - padW * 0.2));
+              const grad = ctx.createLinearGradient(edgeX + 42, 0, edgeX - 12, 0);
+              grad.addColorStop(0, "rgba(24, 56, 44, 0.985)");
+              grad.addColorStop(0.75, "rgba(24, 56, 44, 0.90)");
+              grad.addColorStop(1, "rgba(24, 56, 44, 0.0)");
+              ctx.fillStyle = grad;
+              ctx.fillRect(edgeX - 12, bandTop, Math.max(0, w - 30 - (edgeX - 12)), actualH);
+            }
+          }
+        }
+        // Subtle clean sheen over top margin once final pass completes
+        if (p > 0.92) {
+          ctx.fillStyle = `rgba(24, 56, 44, ${(p - 0.92) / 0.08 * 0.98})`;
+          ctx.fillRect(30, 84, w - 60, h - 134);
+        }
 
-        // Soft diagonal chalk-smudge trail behind the duster
-        ctx.fillStyle = "rgba(248, 246, 232, 0.14)";
+        // Soft chalk-smudge trail behind the duster
+        ctx.fillStyle = "rgba(248, 246, 232, 0.16)";
         for (const puff of wp.dustPuffs) {
           if (puff.alpha <= 0.01) continue;
           ctx.globalAlpha = puff.alpha;
@@ -4632,6 +4662,78 @@
       return "solution";
     }
 
+    // Analytical 2-bone IK solver for Albert's right arm (zero per-frame allocations)
+    const _ikTargetLocal = new THREE.Vector3();
+    const _ikDelta = new THREE.Vector3();
+    const _ikDir = new THREE.Vector3();
+    const _ikPole = new THREE.Vector3();
+    const _ikPlaneNormal = new THREE.Vector3();
+    const _ikBendDir = new THREE.Vector3();
+    const _ikElbowPos = new THREE.Vector3();
+    const _ikUpperDir = new THREE.Vector3();
+    const _ikForeDir = new THREE.Vector3();
+    const _ikNegY = new THREE.Vector3(0, -1, 0);
+    const _ikQuatUpper = new THREE.Quaternion();
+    const _ikQuatForeWorld = new THREE.Quaternion();
+    const _ikQuatInvUpper = new THREE.Quaternion();
+    const _ikQuatForeLocal = new THREE.Quaternion();
+
+    function solveRightArmToWorld(worldTarget, blend) {
+      if (!torsoPivot || !rightArmPivot || !rightForearmPivot) return;
+      // Ensure parent matrix reflects Baba's current walk/turn stance
+      babaRoot.updateMatrixWorld(true);
+
+      const L1 = 0.28; // upper arm length (matches rUpper)
+      const L2 = 0.34; // forearm + hand + chalk/duster tip length
+      const maxReach = L1 + L2 - 0.015;
+      const minReach = 0.14;
+
+      // Convert desired world-space board point into torsoPivot local space
+      _ikTargetLocal.copy(worldTarget);
+      torsoPivot.worldToLocal(_ikTargetLocal);
+      _ikDelta.copy(_ikTargetLocal).sub(rightArmPivot.position);
+
+      let dist = _ikDelta.length();
+      if (dist < 1e-4) return;
+      _ikDir.copy(_ikDelta).divideScalar(dist);
+      dist = Math.max(minReach, Math.min(maxReach, dist));
+
+      // Natural human teacher elbow pole: slightly downward and outward to right
+      _ikPole.set(0.55, -0.82, -0.18).normalize();
+      _ikPlaneNormal.crossVectors(_ikDir, _ikPole);
+      if (_ikPlaneNormal.lengthSq() < 1e-5) {
+        _ikPlaneNormal.set(1, 0, 0);
+      } else {
+        _ikPlaneNormal.normalize();
+      }
+      _ikBendDir.crossVectors(_ikPlaneNormal, _ikDir).normalize();
+
+      // Law of Cosines for exact elbow placement
+      const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
+      const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+
+      _ikElbowPos
+        .copy(rightArmPivot.position)
+        .addScaledVector(_ikDir, cosA * L1)
+        .addScaledVector(_ikBendDir, sinA * L1);
+
+      // Desired upper arm direction (shoulder -> elbow) in torsoPivot space
+      _ikUpperDir.copy(_ikElbowPos).sub(rightArmPivot.position).normalize();
+      _ikQuatUpper.setFromUnitVectors(_ikNegY, _ikUpperDir);
+
+      // Desired forearm direction (elbow -> exact board target) in torsoPivot space
+      _ikForeDir.copy(rightArmPivot.position).addScaledVector(_ikDir, dist).sub(_ikElbowPos).normalize();
+      _ikQuatForeWorld.setFromUnitVectors(_ikNegY, _ikForeDir);
+
+      // Convert forearm orientation to upper-arm local space
+      _ikQuatInvUpper.copy(_ikQuatUpper).invert();
+      _ikQuatForeLocal.multiplyQuaternions(_ikQuatInvUpper, _ikQuatForeWorld);
+
+      // Smoothly slerp shoulder & elbow quaternions so movement feels organic and alive
+      rightArmPivot.quaternion.slerp(_ikQuatUpper, blend);
+      rightForearmPivot.quaternion.slerp(_ikQuatForeLocal, blend);
+    }
+
     function startAnimationLoop() {
       if (rafId !== null) return;
       const shoulderWorld = new THREE.Vector3();
@@ -4735,6 +4837,7 @@
           // Compute board target in 3D world space when writing or wiping
           let activeBoardWorld = null;
           let targetRootX = 0;
+          let targetRootY = 0;
           let targetRootZ = -0.22;
           let targetRootYaw = 0;
 
@@ -4742,26 +4845,30 @@
             const p = Math.min(1, state.boardWipe.progress);
             const sweep = getDusterPose(p);
             activeBoardWorld = boardCanvasToWorld(sweep.x, sweep.y);
-            targetRootX = Math.max(-1.62, Math.min(1.42, activeBoardWorld.x - 0.28));
-            targetRootZ = -1.48;
-            // Face the board like a teacher wiping! Slight angle keeps profile readable
-            targetRootYaw = Math.PI * 0.90;
+            targetRootX = Math.max(-1.72, Math.min(1.50, activeBoardWorld.x - 0.14));
+            targetRootZ = -1.72;
+            // Gentle teacher reach when wiping upper rows so felt pad touches squarely
+            targetRootY = Math.max(0, Math.min(0.46, activeBoardWorld.y - 1.66));
+            // 3/4 teacher stance facing the board with right shoulder pushed forward toward the slate
+            targetRootYaw = Math.PI * 0.80;
           } else if (isWriting) {
             activeBoardWorld = boardCanvasToWorld(state.boardWrite.tipX, state.boardWrite.tipY);
-            targetRootX = Math.max(-1.62, Math.min(1.42, activeBoardWorld.x - 0.30));
-            targetRootZ = -1.48;
-            // Face the board naturally while writing!
-            targetRootYaw = Math.PI * 0.87;
+            targetRootX = Math.max(-1.72, Math.min(1.50, activeBoardWorld.x - 0.16));
+            targetRootZ = -1.72;
+            // Subtle natural reach lift for higher lines so chalk tip meets the exact text!
+            targetRootY = Math.max(0, Math.min(0.54, activeBoardWorld.y - 1.64));
+            targetRootYaw = Math.PI * 0.78;
           } else if (state.isAsking) {
             // Subtle curious lean while thinking
             targetRootYaw = -0.18;
           }
 
-          // Smoothly walk & rotate Baba between student-facing and board-facing teacher poses!
-          const walkBlend = Math.min(1, dt * (atBoard ? 4.8 : 3.2));
+          // Smoothly walk, rise slightly to reach high lines, & rotate Baba between student and board!
+          const walkBlend = Math.min(1, dt * (atBoard ? 6.2 : 3.4));
           babaRoot.position.x += (targetRootX - babaRoot.position.x) * walkBlend;
+          babaRoot.position.y += (targetRootY - babaRoot.position.y) * Math.min(1, dt * 5.2);
           babaRoot.position.z += (targetRootZ - babaRoot.position.z) * walkBlend;
-          babaRoot.rotation.y += (targetRootYaw - babaRoot.rotation.y) * Math.min(1, dt * 5.2);
+          babaRoot.rotation.y += (targetRootYaw - babaRoot.rotation.y) * Math.min(1, dt * 5.6);
 
           // Breathing + cheerful bounce when laughing/celebrating
           const breath = Math.sin(t * 1.9);
@@ -4917,30 +5024,30 @@
           }
 
           // Hand & arm teaching gestures
-          const blend = Math.min(1, dt * 9.5);
+          const blend = Math.min(1, dt * 11.5);
           if (atBoard && activeBoardWorld) {
-            // Compute exact shoulder-to-board aim so right hand holds chalk/duster right at the board spot!
-            rightArmPivot.getWorldPosition(shoulderWorld);
-            const dy = activeBoardWorld.y - shoulderWorld.y;
-            const reachLift = Math.max(-0.55, Math.min(0.65, dy * 1.15));
-            const horizOff = activeBoardWorld.x - shoulderWorld.x;
+            // Exact 2-bone IK target on the board surface with realistic teacher micro-motion!
+            shoulderWorld.set(activeBoardWorld.x, activeBoardWorld.y, activeBoardWorld.z);
+            if (isWriting) {
+              // Subtle cursive figure-8 chalk writing stroke so hand looks genuinely alive!
+              shoulderWorld.x += Math.sin(t * 28.0) * 0.014;
+              shoulderWorld.y += Math.sin(t * 56.0) * 0.012 + Math.cos(t * 19.0) * 0.008;
+              shoulderWorld.z += 0.018;
+            } else if (isWiping) {
+              // Press felt duster flat against slate with rhythmic scrubbing wobble
+              shoulderWorld.x += Math.sin(t * 18.0) * 0.022;
+              shoulderWorld.y += Math.cos(t * 24.0) * 0.018;
+              shoulderWorld.z += 0.015;
+              if (heldDusterMesh) {
+                heldDusterMesh.rotation.set(Math.PI * 0.48, Math.sin(t * 18.0) * 0.14, 0);
+              }
+            }
+            solveRightArmToWorld(shoulderWorld, blend);
 
-            const writeArmX = -1.32 - reachLift * 0.85 + (isWiping ? 0 : Math.sin(t * 22) * 0.02);
-            const writeArmY = Math.max(-0.45, Math.min(0.45, horizOff * 0.55));
-            const writeArmZ = 0.18 + (isWiping ? Math.sin(t * 26) * 0.08 : Math.cos(t * 18) * 0.025);
-            const writeForeX = -0.32 - Math.max(0, reachLift * 0.25) + (isWiping ? Math.sin(t * 26) * 0.06 : Math.sin(t * 24) * 0.03);
-            const writeForeZ = isWiping ? Math.cos(t * 26) * 0.08 : -0.06;
-
-            rightArmPivot.rotation.x += (writeArmX - rightArmPivot.rotation.x) * blend;
-            rightArmPivot.rotation.y += (writeArmY - rightArmPivot.rotation.y) * blend;
-            rightArmPivot.rotation.z += (writeArmZ - rightArmPivot.rotation.z) * blend;
-            rightForearmPivot.rotation.x += (writeForeX - rightForearmPivot.rotation.x) * blend;
-            rightForearmPivot.rotation.z += (writeForeZ - rightForearmPivot.rotation.z) * blend;
-
-            // Left hand rests thoughtfully near chest/hip like a real teacher
-            leftArmPivot.rotation.x += (-0.28 - leftArmPivot.rotation.x) * blend;
-            leftArmPivot.rotation.z += (-0.24 - leftArmPivot.rotation.z) * blend;
-            leftForearmPivot.rotation.x += (-0.88 - leftForearmPivot.rotation.x) * blend;
+            // Left hand provides natural human teacher counterbalance while writing/wiping
+            leftArmPivot.rotation.x += ((isWiping ? -0.34 : -0.24) - leftArmPivot.rotation.x) * Math.min(1, dt * 8);
+            leftArmPivot.rotation.z += ((isWiping ? -0.32 : -0.22) - leftArmPivot.rotation.z) * Math.min(1, dt * 8);
+            leftForearmPivot.rotation.x += ((isWiping ? -0.96 : -0.82) - leftForearmPivot.rotation.x) * Math.min(1, dt * 8);
           } else if (emo === "idea") {
             // Finger raised up Eureka pose!
             rightArmPivot.rotation.set(-0.95, 0, 0.72);
@@ -5202,19 +5309,20 @@
     const BOARD_MAX_LINES = 24;
 
     function getDusterPose(progress) {
-      // Smooth 2-pass horizontal zig-zag sweep covering the full usable slate area
+      // Smooth 3-pass horizontal zig-zag sweep covering the full usable slate area
       const p = Math.max(0, Math.min(1, progress));
-      const passes = 2;
+      const passes = 3;
       const scaled = p * passes;
       const passIdx = Math.min(passes - 1, Math.floor(scaled));
       const local = Math.min(1, scaled - passIdx);
       const eased = local * local * (3 - 2 * local);
-      const xStart = 58, xEnd = 966;
-      const x = passIdx % 2 === 0
+      const xStart = 54, xEnd = 970;
+      const dir = passIdx % 2 === 0 ? 1 : -1;
+      const x = dir > 0
         ? xStart + (xEnd - xStart) * eased
         : xEnd - (xEnd - xStart) * eased;
-      const y = 165 + (passIdx + eased * 0.65) * 145;
-      return { x, y };
+      const y = 148 + passIdx * 102 + Math.sin(eased * Math.PI * 2) * 5;
+      return { x, y, passIdx, local, eased, dir };
     }
 
     function segmentGraphemes(str) {
