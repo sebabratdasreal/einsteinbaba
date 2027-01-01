@@ -646,6 +646,12 @@
       color: #fff;
     }
 
+    .dock-btn.muted {
+      background: var(--gamusa-red-soft);
+      border-color: rgba(243, 136, 136, 0.52);
+      color: #ffd7d7;
+    }
+
     .dock-status {
       display: inline-flex;
       align-items: center;
@@ -1447,6 +1453,11 @@
           <svg id="speak-icon-stop" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
           <span id="speak-label">Speak</span>
         </button>
+        <button id="btn-mute" class="dock-btn" type="button" aria-pressed="false" aria-label="Toggle voice mute (write-only chalkboard mode)" title="Mute voice (write-only mode)">
+          <svg id="mute-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="mute-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <span id="mute-label">Mute</span>
+        </button>
         <div class="dock-status" aria-live="polite">
           <span id="eq-bars" class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
           <span id="dock-status-text">Ready</span>
@@ -1911,6 +1922,25 @@
       isAsking: false,
       isListening: false,
       isSpeaking: false,
+      voiceMuted: (() => {
+        try {
+          const v = localStorage.getItem("eb_voice_muted");
+          return v === "1" || v === "true";
+        } catch {
+          return false;
+        }
+      })(),
+      askAbortController: null,
+      boardWrite: {
+        active: false,
+        lines: [],
+        visibleCount: 0,
+        charIndex: 0,
+        accumulator: 0,
+        tipX: 64,
+        tipY: 332,
+        dustTimer: 0
+      },
       lastBabaReply: "",
       quizIndex: 0,
       quizScore: 0,
@@ -1968,6 +1998,10 @@
     const speakLabel = document.getElementById("speak-label");
     const speakIconPlay = document.getElementById("speak-icon-play");
     const speakIconStop = document.getElementById("speak-icon-stop");
+    const btnMute = document.getElementById("btn-mute");
+    const muteLabel = document.getElementById("mute-label");
+    const muteIconOn = document.getElementById("mute-icon-on");
+    const muteIconOff = document.getElementById("mute-icon-off");
     const chatMessagesEl = document.getElementById("chat-messages");
     const starterChipsEl = document.getElementById("starter-chips");
     const chatForm = document.getElementById("chat-form");
@@ -2005,12 +2039,115 @@
     }
 
     function stripForSpeech(text) {
-      return String(text || "")
-        .replace(/\*\*/g, "")
-        .replace(/[`#_*]/g, " ")
-        .replace(/→/g, " gives ")
-        .replace(/\s+/g, " ")
-        .trim();
+      function prepareSpeechPronunciation(input) {
+        let s = String(input || "")
+          .replace(/\*\*/g, "")
+          .replace(/[`#_*]/g, " ")
+          .replace(/।/g, ". ");
+
+        // Chemical/math symbols and operators
+        const symbolMap = [
+          [/⇌/g, " is in equilibrium with "],
+          [/⇄/g, " reacts reversibly to give "],
+          [/→/g, " gives "],
+          [/×/g, " times "],
+          [/÷/g, " divided by "],
+          [/±/g, " plus or minus "],
+          [/≈/g, " approximately equals "],
+          [/≠/g, " not equal to "],
+          [/≤/g, " less than or equal to "],
+          [/≥/g, " greater than or equal to "],
+          [/∝/g, " is proportional to "],
+          [/∞/g, " infinity "],
+          [/°\s*C/g, " degrees Celsius "],
+          [/°\s*F/g, " degrees Fahrenheit "],
+          [/°/g, " degrees "],
+          [/Δ/g, " delta "],
+          [/Ω/g, " ohm "],
+          [/λ/g, " lambda "],
+          [/ρ/g, " rho "],
+          [/π/g, " pi "],
+          [/θ/g, " theta "],
+          [/μ/g, " micro "],
+          [/√/g, " square root of "],
+          [/²/g, " squared"],
+          [/³/g, " cubed"],
+          [/⁺/g, " plus"],
+          [/⁻/g, " minus"],
+          [/−/g, " minus "]
+        ];
+        for (const [re, rep] of symbolMap) s = s.replace(re, rep);
+
+        // Convert Unicode subscripts to plain digits for formula clarity
+        const subDigits = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₙ": " n" };
+        s = s.replace(/[₀₁₂₃₄₅₆₇₈₉ₙ]/g, (m) => subDigits[m] || m);
+
+        // Common chemical formulas & acronyms
+        const chemAcronymMap = [
+          [/\bH2SO4\b/g, "H 2 S O 4"],
+          [/\bCaCO3\b/g, "calcium carbonate"],
+          [/\bC6H12O6\b/g, "glucose"],
+          [/\bH2O\b/g, "H 2 O"],
+          [/\bCO2\b/g, "C O 2"],
+          [/\bO2\b/g, "O 2"],
+          [/\bO3\b/g, "O 3"],
+          [/\bCH4\b/g, "C H 4"],
+          [/\bNaCl\b/g, "N a C l"],
+          [/\bHCl\b/g, "H C l"],
+          [/\bNaOH\b/g, "N a O H"],
+          [/\bpH\b/g, "p H"],
+          [/\bUV\b/g, "U V"],
+          [/\bDNA\b/g, "D N A"],
+          [/\bATP\b/g, "A T P"],
+          [/\bEMF\b/g, "E M F"],
+          [/\bAC\b/g, "A C"],
+          [/\bDC\b/g, "D C"],
+          [/\bASSEB\b/g, "A S S E B"],
+          [/\bSEBA\b/g, "S E B A"]
+        ];
+        for (const [re, rep] of chemAcronymMap) s = s.replace(re, rep);
+
+        // Units & operators in equations
+        s = s
+          .replace(/\bm\/s\s*squared\b/gi, "meters per second squared")
+          .replace(/\bm\/s\^?2\b/gi, "meters per second squared")
+          .replace(/\bm\/s\b/gi, "meters per second")
+          .replace(/\bkm\/h\b/gi, "kilometers per hour")
+          .replace(/\bJ\/s\b/gi, "joules per second")
+          .replace(/\bJ\/C\b/gi, "joules per coulomb")
+          .replace(/\bHz\b/g, "hertz")
+          .replace(/\bkWh\b/g, "kilowatt hour")
+          .replace(/\bmmHg\b/g, "millimeters of mercury")
+          .replace(/\b1\/([fvu])\b/g, "1 over $1")
+          .replace(/\s*=\s*/g, " equals ")
+          .replace(/\s*\+\s*/g, " plus ")
+          .replace(/\s+-\s+/g, " minus ");
+
+        // Romanized Assamese science & greeting pronunciation smoothing
+        if (state.mode === "assamese_roman") {
+          const romanMap = [
+            [/\bNomoskar\b/gi, "Nohmoskaar"],
+            [/\bXabax\b/gi, "Shaabaash"],
+            [/\bXohojbhabe\b/gi, "Shohoj bhaabe"],
+            [/\bxohoj\b/gi, "shohoj"],
+            [/\bxudhiba\b/gi, "shudhiba"],
+            [/\bxikim\b/gi, "shikim"],
+            [/\bxutro\b/gi, "shutro"],
+            [/\bxutra\b/gi, "shutro"],
+            [/\bobhyax\b/gi, "obhyaash"],
+            [/\budahoronxoho\b/gi, "udaahoron shoho"],
+            [/\budahoron\b/gi, "udaahoron"],
+            [/\brashayanik\b/gi, "raashaayonik"],
+            [/\bbigyan\b/gi, "bigyaan"],
+            [/\bmoromór\b/gi, "moromor"]
+          ];
+          for (const [re, rep] of romanMap) s = s.replace(re, rep);
+        }
+
+        return s.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+      }
+
+      return prepareSpeechPronunciation(text);
     }
 
     /* ------------------------------------------------------------------
@@ -2029,6 +2166,8 @@
     let bookPageCanvas = null;
     let boardTex = null;
     let boardCanvas = null;
+    let boardBaseCanvas = null;
+    let boardBaseKey = "";
     let sparklePoints = null;
     let webglReady = false;
 
@@ -2325,68 +2464,172 @@
       const ch = getActiveChapter();
       const ctx = boardCanvas.getContext("2d");
       const w = boardCanvas.width, h = boardCanvas.height;
+      const baseKey = `${ch.num}|${state.mode}`;
 
-      // Deep emerald-sage chalkboard slate
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 60, w * 0.5, h * 0.5, w * 0.65);
-      bg.addColorStop(0, "#245443");
-      bg.addColorStop(1, "#16352a");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle wiped chalk dust smudges
-      ctx.fillStyle = "rgba(255, 255, 245, 0.045)";
-      for (let i = 0; i < 24; i++) {
-        ctx.fillRect(Math.random() * w * 0.7, Math.random() * h, 140 + Math.random() * 220, 12 + Math.random() * 26);
+      if (!boardBaseCanvas || boardBaseCanvas.width !== w || boardBaseCanvas.height !== h) {
+        boardBaseCanvas = document.createElement("canvas");
+        boardBaseCanvas.width = w;
+        boardBaseCanvas.height = h;
+        boardBaseKey = "";
       }
 
-      // Soft chalk border rule
-      ctx.strokeStyle = "rgba(250, 244, 224, 0.25)";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(22, 22, w - 44, h - 44);
+      if (boardBaseKey !== baseKey) {
+        // Deep emerald-sage chalkboard slate
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 60, w * 0.5, h * 0.5, w * 0.65);
+        bg.addColorStop(0, "#245443");
+        bg.addColorStop(1, "#16352a");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
 
-      // Top header
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#f7d47c";
-      ctx.font = "700 32px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-      const headerTxt = state.mode === "assamese_roman"
-        ? `Assamese Einstein Baba • Ch ${ch.num}`
-        : `অসমীয়া আইনষ্টাইন বাবা • পাঠ ${ch.num}`;
-      ctx.fillText(headerTxt, w * 0.5, 80);
+        // Subtle wiped chalk dust smudges
+        ctx.fillStyle = "rgba(255, 255, 245, 0.045)";
+        for (let i = 0; i < 24; i++) {
+          ctx.fillRect(Math.random() * w * 0.7, Math.random() * h, 140 + Math.random() * 220, 12 + Math.random() * 26);
+        }
 
-      // Left formula area
-      ctx.textAlign = "left";
-      ctx.fillStyle = "rgba(248, 244, 232, 0.92)";
-      ctx.font = "600 34px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-      const titleLine = state.mode === "assamese_roman" ? ch.roman : ch.as;
-      ctx.fillText(titleLine, 54, 152, 900);
+        // Soft chalk border rule
+        ctx.strokeStyle = "rgba(250, 244, 224, 0.25)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(22, 22, w - 44, h - 44);
 
-      ctx.fillStyle = "rgba(214, 238, 226, 0.8)";
-      ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(ch.en, 54, 192);
+        // Top header
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f7d47c";
+        ctx.font = "700 32px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+        const headerTxt = state.mode === "assamese_roman"
+          ? `Assamese Einstein Baba • Ch ${ch.num}`
+          : `অসমীয়া আইনষ্টাইন বাবা • পাঠ ${ch.num}`;
+        ctx.fillText(headerTxt, w * 0.5, 80);
 
-      // Golden chalk formula box (positioned left of Baba so always unobstructed)
-      ctx.strokeStyle = "rgba(247, 212, 124, 0.5)";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(52, 216, 336, 82);
-      ctx.fillStyle = "#fff4cf";
-      ctx.font = "700 24px 'Plus Jakarta Sans', monospace";
-      const formulaShort = ch.formula.split("|")[0].trim();
-      ctx.fillText(formulaShort, 68, 265, 304);
+        // Left formula area
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(248, 244, 232, 0.92)";
+        ctx.font = "600 34px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+        const titleLine = state.mode === "assamese_roman" ? ch.roman : ch.as;
+        ctx.fillText(titleLine, 54, 152, 900);
 
-      // Classic small chalkboard equations stacked cleanly on far-left
-      ctx.fillStyle = "rgba(248, 244, 232, 0.58)";
-      ctx.font = "italic 22px Georgia, serif";
-      ctx.fillText("E = mc²   •   V = I × R", 54, 344);
-      ctx.fillText("pH = −log[H⁺]", 54, 378);
+        ctx.fillStyle = "rgba(214, 238, 226, 0.8)";
+        ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(ch.en, 54, 192);
 
-      // Right doodle raised clear of floating book
-      drawChalkboardDoodle(ctx, ch.doodle, 825, 235);
+        // Golden chalk formula box (positioned left of Baba so always unobstructed)
+        ctx.strokeStyle = "rgba(247, 212, 124, 0.5)";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(52, 216, 336, 82);
+        ctx.fillStyle = "#fff4cf";
+        ctx.font = "700 24px 'Plus Jakarta Sans', monospace";
+        const formulaShort = ch.formula.split("|")[0].trim();
+        ctx.fillText(formulaShort, 68, 265, 304);
 
-      // Bottom-left Class 10 badge (clear of Baba & floating book)
-      ctx.textAlign = "left";
-      ctx.fillStyle = "rgba(247, 212, 124, 0.68)";
-      ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("Class 10 Science • ASSEB / SEBA", 54, h - 42);
+        // Classic small chalkboard equations stacked cleanly on far-left
+        ctx.fillStyle = "rgba(248, 244, 232, 0.58)";
+        ctx.font = "italic 22px Georgia, serif";
+        ctx.fillText("E = mc²   •   V = I × R", 54, 344);
+        ctx.fillText("pH = −log[H⁺]", 54, 378);
+
+        // Right doodle raised clear of floating book
+        drawChalkboardDoodle(ctx, ch.doodle, 825, 235);
+
+        // Bottom-left Class 10 badge (clear of Baba & floating book)
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(247, 212, 124, 0.68)";
+        ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Class 10 Science • ASSEB / SEBA", 54, h - 42);
+
+        const baseCtx = boardBaseCanvas.getContext("2d");
+        baseCtx.clearRect(0, 0, w, h);
+        baseCtx.drawImage(boardCanvas, 0, 0);
+        boardBaseKey = baseKey;
+      } else {
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(boardBaseCanvas, 0, 0);
+      }
+
+      // Live progressive chalk-writing overlay in safe left zone (clear of Baba & floating book)
+      if (state.boardWrite && state.boardWrite.lines && state.boardWrite.lines.length > 0) {
+        const bw = state.boardWrite;
+        const boxX = 48;
+        const boxY = 306;
+        const boxW = 342;
+        const boxH = 138;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(18, 46, 36, 0.90)";
+        ctx.strokeStyle = bw.active ? "rgba(255, 224, 130, 0.72)" : "rgba(248, 244, 232, 0.34)";
+        ctx.lineWidth = bw.active ? 2.2 : 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+        } else {
+          ctx.rect(boxX, boxY, boxW, boxH);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle chalk lines heading indicator
+        ctx.textAlign = "left";
+        ctx.fillStyle = bw.active ? "#ffe082" : "rgba(247, 212, 124, 0.78)";
+        ctx.font = "600 11px 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif";
+        ctx.fillText(bw.active ? "✎ WRITING..." : "✎ BABA NOTES", BOARD_SAFE_X, boxY + 13);
+
+        ctx.font = "600 18px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "#fff8e1";
+        ctx.shadowColor = "rgba(255, 248, 220, 0.25)";
+        ctx.shadowBlur = 4;
+
+        let tipX = BOARD_SAFE_X;
+        let tipY = BOARD_SAFE_Y;
+
+        for (let i = 0; i < bw.lines.length; i++) {
+          const lineY = BOARD_SAFE_Y + i * BOARD_LINE_HEIGHT;
+          if (i < bw.visibleCount) {
+            ctx.fillText(bw.lines[i], BOARD_SAFE_X, lineY, BOARD_MAX_WIDTH);
+            tipX = BOARD_SAFE_X + Math.min(BOARD_MAX_WIDTH, ctx.measureText(bw.lines[i]).width);
+            tipY = lineY;
+          } else if (i === bw.visibleCount && bw.active) {
+            const glyphs = segmentGraphemes(bw.lines[i]);
+            const partial = glyphs.slice(0, bw.charIndex).join("");
+            if (partial) {
+              ctx.fillText(partial, BOARD_SAFE_X, lineY, BOARD_MAX_WIDTH);
+            }
+            tipX = BOARD_SAFE_X + Math.min(BOARD_MAX_WIDTH, ctx.measureText(partial).width);
+            tipY = lineY;
+          }
+        }
+
+        bw.tipX = tipX;
+        bw.tipY = tipY;
+
+        // Glowing chalk-tip marker + light dust specks while actively writing
+        if (bw.active) {
+          const pulse = 0.75 + 0.25 * Math.sin((performance.now ? performance.now() : Date.now()) * 0.018);
+          const markerX = Math.min(boxX + boxW - 10, tipX + 3);
+          const markerY = tipY - 5;
+
+          const glow = ctx.createRadialGradient(markerX, markerY, 1, markerX, markerY, 16 * pulse);
+          glow.addColorStop(0, "rgba(255, 252, 232, 0.96)");
+          glow.addColorStop(0.4, "rgba(255, 218, 120, 0.58)");
+          glow.addColorStop(1, "rgba(255, 218, 120, 0)");
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(markerX, markerY, 16 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fffdf5";
+          ctx.beginPath();
+          ctx.arc(markerX, markerY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny trailing chalk dust flecks
+          ctx.fillStyle = "rgba(255, 250, 230, 0.48)";
+          ctx.beginPath();
+          ctx.arc(markerX - 8, markerY + 5, 1.5, 0, Math.PI * 2);
+          ctx.arc(markerX - 3, markerY + 8, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
       boardTex.needsUpdate = true;
     }
@@ -3600,6 +3843,53 @@
             leftArmPivot.rotation.set(-0.22 - Math.sin(t * 1.1) * 0.03, 0, -0.20);
             leftForearmPivot.rotation.set(-0.52 - Math.sin(t * 1.3) * 0.04, 0, 0.12);
           }
+
+          // Live chalkboard writing progression + right arm blend toward board
+          if (state.boardWrite && state.boardWrite.active && state.boardWrite.lines.length > 0) {
+            const bw = state.boardWrite;
+            const charsPerSec = 28;
+            bw.accumulator += dt * charsPerSec;
+            bw.dustTimer += dt;
+            let dirty = false;
+
+            while (bw.accumulator >= 1 && bw.active) {
+              bw.accumulator -= 1;
+              const lineStr = bw.lines[bw.visibleCount] || "";
+              const glyphs = segmentGraphemes(lineStr);
+              bw.charIndex += 1;
+              dirty = true;
+              if (bw.charIndex >= glyphs.length) {
+                bw.visibleCount += 1;
+                bw.charIndex = 0;
+                if (bw.visibleCount >= bw.lines.length) {
+                  bw.active = false;
+                  updateDockStatus();
+                }
+              }
+            }
+
+            if (dirty || bw.dustTimer >= 0.09) {
+              if (bw.dustTimer >= 0.09) bw.dustTimer = 0;
+              updateChalkboardTexture();
+            }
+
+            // Smoothly blend Baba's right arm/forearm toward the board while writing
+            if (bw.active) {
+              const normX = Math.max(0, Math.min(1, (bw.tipX - BOARD_SAFE_X) / BOARD_MAX_WIDTH));
+              const normY = Math.max(0, Math.min(1, (bw.tipY - BOARD_SAFE_Y) / (BOARD_LINE_HEIGHT * BOARD_MAX_LINES)));
+              const writeArmX = -1.28 - normY * 0.24 + Math.sin(t * 20) * 0.025;
+              const writeArmY = -0.32 + normX * 0.22;
+              const writeArmZ = 0.22 + normX * 0.16 + Math.cos(t * 16) * 0.02;
+              const writeForeX = -0.58 + normY * 0.18 + Math.sin(t * 22) * 0.03;
+              const writeForeZ = -0.14 + Math.sin(t * 18) * 0.025;
+              const blend = Math.min(1, dt * 8.5);
+              rightArmPivot.rotation.x += (writeArmX - rightArmPivot.rotation.x) * blend;
+              rightArmPivot.rotation.y += (writeArmY - rightArmPivot.rotation.y) * blend;
+              rightArmPivot.rotation.z += (writeArmZ - rightArmPivot.rotation.z) * blend;
+              rightForearmPivot.rotation.x += (writeForeX - rightForearmPivot.rotation.x) * blend;
+              rightForearmPivot.rotation.z += (writeForeZ - rightForearmPivot.rotation.z) * blend;
+            }
+          }
         }
 
         renderer.render(scene, camera);
@@ -3630,21 +3920,160 @@
     let activeUtterance = null;
     let recognition = null;
 
+    const BOARD_SAFE_X = 64;
+    const BOARD_SAFE_Y = 332;
+    const BOARD_LINE_HEIGHT = 23;
+    const BOARD_MAX_WIDTH = 308;
+    const BOARD_MAX_LINES = 5;
+
+    function segmentGraphemes(str) {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        try {
+          const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+          return Array.from(seg.segment(str), (s) => s.segment);
+        } catch {}
+      }
+      return Array.from(String(str || ""));
+    }
+
+    function splitReplyIntoChalkLines(rawText) {
+      const cleaned = String(rawText || "")
+        .replace(/\*\*/g, "")
+        .replace(/[`#_*]/g, "")
+        .replace(/\r/g, "")
+        .replace(/[ \t]+/g, " ")
+        .trim();
+      if (!cleaned) return [];
+
+      const ctx = boardCanvas ? boardCanvas.getContext("2d") : null;
+      if (ctx) {
+        ctx.save();
+        ctx.font = "600 18px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+      }
+      const fits = (candidate) => ctx ? ctx.measureText(candidate).width <= BOARD_MAX_WIDTH : candidate.length <= 28;
+
+      const out = [];
+      const paragraphs = cleaned.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+      for (const para of paragraphs) {
+        const words = para.split(" ");
+        let current = "";
+        for (const word of words) {
+          const next = current ? `${current} ${word}` : word;
+          if (fits(next)) {
+            current = next;
+          } else {
+            if (current) out.push(current);
+            if (out.length >= BOARD_MAX_LINES) break;
+            if (fits(word)) {
+              current = word;
+            } else {
+              // Break long token/equation safely by grapheme
+              let chunk = "";
+              for (const ch of segmentGraphemes(word)) {
+                if (chunk && !fits(chunk + ch)) {
+                  out.push(chunk);
+                  if (out.length >= BOARD_MAX_LINES) break;
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              current = out.length < BOARD_MAX_LINES ? chunk : "";
+            }
+          }
+          if (out.length >= BOARD_MAX_LINES) break;
+        }
+        if (current && out.length < BOARD_MAX_LINES) out.push(current);
+        if (out.length >= BOARD_MAX_LINES) break;
+      }
+
+      if (ctx) ctx.restore();
+
+      const totalJoined = cleaned.replace(/\s+/g, " ");
+      const shownJoined = out.join(" ").replace(/\s+/g, " ");
+      if (out.length === BOARD_MAX_LINES && shownJoined.length < totalJoined.length) {
+        let last = out[out.length - 1];
+        const parts = segmentGraphemes(last);
+        while (parts.length > 3 && !fits(parts.join("") + "…")) {
+          parts.pop();
+        }
+        out[out.length - 1] = parts.join("").trimEnd() + "…";
+      }
+      return out;
+    }
+
+    function startBoardWriting(replyText) {
+      const lines = splitReplyIntoChalkLines(replyText);
+      state.boardWrite.lines = lines;
+      state.boardWrite.visibleCount = 0;
+      state.boardWrite.charIndex = 0;
+      state.boardWrite.accumulator = 0;
+      state.boardWrite.tipX = BOARD_SAFE_X;
+      state.boardWrite.tipY = BOARD_SAFE_Y;
+      state.boardWrite.dustTimer = 0;
+      state.boardWrite.active = lines.length > 0;
+      updateChalkboardTexture();
+      updateDockStatus();
+    }
+
+    function stopAllBabaActivity() {
+      const wasAsking = state.isAsking;
+      if (state.askAbortController) {
+        const ctrl = state.askAbortController;
+        state.askAbortController = null;
+        try { ctrl.abort(); } catch {}
+      }
+      state.isAsking = false;
+      if (btnSendChat) btnSendChat.disabled = false;
+
+      if (state.boardWrite) {
+        state.boardWrite.active = false;
+        state.boardWrite.lines = [];
+        state.boardWrite.visibleCount = 0;
+        state.boardWrite.charIndex = 0;
+        state.boardWrite.accumulator = 0;
+        state.boardWrite.tipX = BOARD_SAFE_X;
+        state.boardWrite.tipY = BOARD_SAFE_Y;
+        state.boardWrite.dustTimer = 0;
+      }
+
+      stopSpeaking();
+      updateChalkboardTexture();
+      updateDockStatus();
+      if (wasAsking) renderMessages();
+    }
+
     function updateDockStatus() {
+      const isWriting = Boolean(state.boardWrite && state.boardWrite.active);
+      const canStop = state.isSpeaking || state.isAsking || isWriting;
       eqBars.classList.toggle("active", state.isSpeaking);
-      btnSpeak.classList.toggle("speaking", state.isSpeaking);
+      btnSpeak.classList.toggle("speaking", canStop);
       btnMic.classList.toggle("listening", state.isListening);
-      speakIconPlay.style.display = state.isSpeaking ? "none" : "block";
-      speakIconStop.style.display = state.isSpeaking ? "block" : "none";
-      speakLabel.textContent = state.isSpeaking ? "Stop" : "Speak";
+      speakIconPlay.style.display = canStop ? "none" : "block";
+      speakIconStop.style.display = canStop ? "block" : "none";
+      speakLabel.textContent = canStop ? "Stop" : "Speak";
       micLabel.textContent = state.isListening ? "Stop" : "Mic";
+
+      if (btnMute) {
+        btnMute.classList.toggle("muted", Boolean(state.voiceMuted));
+        btnMute.setAttribute("aria-pressed", String(Boolean(state.voiceMuted)));
+        if (muteIconOn) muteIconOn.style.display = state.voiceMuted ? "none" : "block";
+        if (muteIconOff) muteIconOff.style.display = state.voiceMuted ? "block" : "none";
+        if (muteLabel) muteLabel.textContent = state.voiceMuted ? "Muted" : "Mute";
+      }
 
       if (state.isListening) {
         dockStatusText.textContent = "Listening...";
       } else if (state.isAsking) {
         dockStatusText.textContent = "Thinking...";
+      } else if (isWriting && state.isSpeaking) {
+        dockStatusText.textContent = "Speaking & Writing...";
+      } else if (isWriting) {
+        dockStatusText.textContent = state.voiceMuted ? "Writing (Muted)..." : "Writing...";
       } else if (state.isSpeaking) {
         dockStatusText.textContent = "Speaking...";
+      } else if (state.voiceMuted) {
+        dockStatusText.textContent = "Muted";
       } else {
         dockStatusText.textContent = "Ready";
       }
@@ -3663,6 +4092,41 @@
       updateDockStatus();
     }
 
+    function scoreVoicePreference(voice) {
+      if (!voice) return -999;
+      const hay = `${voice.name || ""} ${voice.voiceURI || ""}`.toLowerCase();
+      let score = 0;
+      const maleHints = [
+        "male", "mister", "man", "rishi", "prabhat", "madhur", "bashkar",
+        "bhaskar", "pradeep", "ravi", "hemant", "neel", "arjun", "dev",
+        "bhabani", "naren", "sumit", "daniel", "oliver", "arthur", "george",
+        "james", "david", "mark", "alex", "fred", "thomas", "aaron", "guy",
+        "wavenet-b", "wavenet-d", "neural2-b", "neural2-d", "standard-b",
+        "standard-d", "studio-b"
+      ];
+      const femaleHints = [
+        "female", "woman", "girl", "heera", "kalpana", "swara", "neerja",
+        "tanishaa", "nabanita", "veena", "lekha", "sangeeta", "kanya",
+        "moira", "samantha", "karen", "tessa", "serena", "kate", "victoria",
+        "zira", "susan", "hazel", "priya", "ananya", "isha", "kavya",
+        "meera", "aditi", "raveena", "wavenet-a", "wavenet-c", "neural2-a",
+        "neural2-c", "standard-a", "standard-c"
+      ];
+      const hasWord = (hint) => new RegExp(`(?:^|[^a-z0-9])${hint}(?:$|[^a-z0-9])`).test(hay);
+      for (const hint of maleHints) {
+        if (hasWord(hint)) score += 30;
+      }
+      for (const hint of femaleHints) {
+        if (hasWord(hint)) score -= 35;
+      }
+      if (hay.includes("natural") || hay.includes("enhanced") || hay.includes("premium") || hay.includes("neural")) {
+        score += 8;
+      }
+      if (hay.includes("google")) score += 4;
+      if (voice.default) score += 1;
+      return score;
+    }
+
     function pickBestVoice() {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
@@ -3671,13 +4135,21 @@
         ? ["as-IN", "as", "bn-IN", "bn-BD", "bn", "hi-IN", "en-IN"]
         : ["en-IN", "as-IN", "bn-IN", "en-GB", "en-US"];
       for (const code of priority) {
-        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase()));
-        if (match) return match;
+        const matches = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase()));
+        if (matches.length) {
+          matches.sort((a, b) => scoreVoicePreference(b) - scoreVoicePreference(a));
+          return matches[0];
+        }
       }
-      return voices[0];
+      const ranked = [...voices].sort((a, b) => scoreVoicePreference(b) - scoreVoicePreference(a));
+      return ranked[0] || voices[0];
     }
 
     function speakText(rawText) {
+      if (state.voiceMuted) {
+        updateDockStatus();
+        return;
+      }
       const clean = stripForSpeech(rawText);
       if (!clean) return;
       if (!("speechSynthesis" in window)) {
@@ -3694,8 +4166,9 @@
       } else {
         utt.lang = state.mode === "assamese_script" ? "as-IN" : "en-IN";
       }
-      utt.rate = 0.94;
-      utt.pitch = 0.96;
+      // Slightly deeper professor pitch and measured rate for clarity
+      utt.rate = 0.89;
+      utt.pitch = 0.84;
 
       let lastBoundaryMs = 0;
       utt.onstart = () => {
@@ -3737,6 +4210,10 @@
 
       activeUtterance = utt;
       try {
+        // iOS Safari resume guard before speaking
+        window.speechSynthesis.resume();
+      } catch {}
+      try {
         window.speechSynthesis.speak(utt);
       } catch {
         stopSpeaking();
@@ -3762,7 +4239,7 @@
         return;
       }
 
-      stopSpeaking();
+      stopAllBabaActivity();
       recognition = new SpeechRec();
       recognition.lang = state.mode === "assamese_script" ? "as-IN" : "en-IN";
       recognition.interimResults = true;
@@ -3845,6 +4322,7 @@
     }
 
     function selectChapter(num, enter = true) {
+      stopAllBabaActivity();
       state.chapterNum = num;
       syncChapterLabels();
       updateChalkboardTexture();
@@ -3973,10 +4451,14 @@
 
     async function askBaba(rawQuestion) {
       const question = String(rawQuestion || "").trim();
-      if (!question || state.isAsking) return;
+      if (!question) return;
+
+      stopAllBabaActivity();
 
       chatInput.value = "";
       pushMessage("user", question);
+      const controller = new AbortController();
+      state.askAbortController = controller;
       state.isAsking = true;
       btnSendChat.disabled = true;
       updateDockStatus();
@@ -3989,6 +4471,7 @@
         const resp = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             question,
             chapter: chapterLabel,
@@ -3998,6 +4481,7 @@
 
         let data = null;
         try { data = await resp.json(); } catch { data = null; }
+        if (controller.signal.aborted || state.askAbortController !== controller) return;
 
         if (!resp.ok || !data || typeof data.reply !== "string") {
           const errMsg = (data && data.error) || `Request failed (HTTP ${resp.status}).`;
@@ -4007,19 +4491,24 @@
           pushMessage("baba", data.reply);
           state.lastBabaReply = data.reply;
           state.nodTimer = 1.2;
+          startBoardWriting(data.reply);
           speakText(data.reply);
         }
-      } catch {
+      } catch (err) {
+        if ((err && err.name === "AbortError") || controller.signal.aborted) return;
         pushMessage(
           "baba",
           "Could not reach /api/ask right now. Please check your internet connection or Worker deployment.",
           true
         );
       } finally {
-        state.isAsking = false;
-        btnSendChat.disabled = false;
-        updateDockStatus();
-        renderMessages();
+        if (state.askAbortController === controller) {
+          state.askAbortController = null;
+          state.isAsking = false;
+          btnSendChat.disabled = false;
+          updateDockStatus();
+          renderMessages();
+        }
       }
     }
 
@@ -4265,8 +4754,27 @@
 
     btnMic.addEventListener("click", toggleMic);
     btnSpeak.addEventListener("click", () => {
-      if (state.isSpeaking) stopSpeaking();
-      else speakText(state.lastBabaReply || welcomeMessage());
+      if (state.isSpeaking || state.isAsking || (state.boardWrite && state.boardWrite.active)) {
+        stopAllBabaActivity();
+      } else if (state.voiceMuted) {
+        showToast("Voice is muted (write-only mode). Tap Muted to enable voice.");
+      } else {
+        speakText(state.lastBabaReply || welcomeMessage());
+      }
+    });
+    if (btnMute) {
+      btnMute.addEventListener("click", () => {
+        state.voiceMuted = !state.voiceMuted;
+        localStorage.setItem("eb_voice_muted", state.voiceMuted ? "1" : "0");
+        if (state.voiceMuted) stopSpeaking();
+        updateDockStatus();
+        showToast(state.voiceMuted ? "Voice muted — write-only chalkboard mode." : "Voice unmuted.");
+      });
+    }
+    canvas.addEventListener("click", () => {
+      if (state.screen === "classroom" && (state.isSpeaking || state.isAsking || state.boardWrite.active || state.boardWrite.lines.length > 0)) {
+        stopAllBabaActivity();
+      }
     });
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
