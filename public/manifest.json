@@ -1,0 +1,20 @@
+{
+  "name": "Einstein Baba Classroom",
+  "short_name": "Einstein Baba",
+  "description": "Interactive 3D Class 10 Science Classroom with Albert Einstein Baba. Credits: Sebabrat Das.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#141f1a",
+  "theme_color": "#182720",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

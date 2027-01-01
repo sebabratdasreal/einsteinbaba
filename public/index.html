@@ -4,11 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#182720">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Einstein Baba">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Assamese Einstein Baba Classroom — Interactive 3D Class 10 Science tutor in Assamese Script and Romanized Assamese. Credits: Sebabrat Das.">
-  <title>Assamese Einstein Baba Classroom</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e3d31'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23e8a838'/%3E%3Cpath d='M16 48c4-6 28-6 32 0' fill='none' stroke='%23c8282b' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='32' r='4' fill='none' stroke='%23201810' stroke-width='2.5'/%3E%3Ccircle cx='38' cy='32' r='4' fill='none' stroke='%23201810' stroke-width='2.5'/%3E%3Cline x1='30' y1='32' x2='34' y2='32' stroke='%23201810' stroke-width='2.5'/%3E%3C/svg%3E">
+  <meta name="description" content="Einstein Baba Classroom — Interactive 3D Class 10 Science tutor in English & Hindi with Assamese word support. Created by Sebabrat Das.">
+  <title>Einstein Baba Classroom</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1442,6 +1446,433 @@
       width: 100%;
       height: 100dvh;
     }
+
+    /* ------------------------------------------------------------------
+       ANIMATED CREDITS: SEBABRAT DAS
+    ------------------------------------------------------------------ */
+    @keyframes creditShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes creditFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes sparklePop {
+      0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.18) rotate(22deg); }
+    }
+    .credits-badge,
+    .hud-credits-chip {
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #f7d47c, #fff8e1, #e6a83c, #ffd67a, #f7d47c);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      animation: creditShimmer 5.2s ease-in-out infinite;
+      font-weight: 700;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .credits-badge:hover,
+    .hud-credits-chip:hover {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 8px rgba(244, 190, 89, 0.55));
+    }
+    .credits-stage {
+      text-align: center;
+      padding: 20px 14px 16px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 25%, rgba(244, 190, 89, 0.16), rgba(20, 35, 29, 0.72) 70%);
+      border: 1px solid rgba(244, 190, 89, 0.34);
+    }
+    .credits-avatar-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #f7d47c, #c62e2e, #2c6e55, #f7d47c);
+      background-size: 300% 300%;
+      animation: creditShimmer 4s linear infinite, creditFloat 3.4s ease-in-out infinite;
+      box-shadow: 0 0 28px rgba(244, 190, 89, 0.38);
+      padding: 3px;
+    }
+    .credits-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #182720;
+      display: grid;
+      place-items: center;
+      font-family: 'Fraunces', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #f7d47c;
+      letter-spacing: 0.04em;
+    }
+    .credits-name-hero {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #f7d47c, #fffdf2, #f4be59, #ff8f70, #f7d47c);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: creditShimmer 3.8s ease-in-out infinite;
+      margin: 2px 0 6px;
+    }
+    .credits-role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(244, 190, 89, 0.14);
+      border: 1px solid rgba(244, 190, 89, 0.36);
+      color: #fde8b2;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .credits-sparkle {
+      position: absolute;
+      font-size: 16px;
+      color: #f7d47c;
+      pointer-events: none;
+      animation: sparklePop 2.4s ease-in-out infinite;
+    }
+    .credits-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .credits-mini-card {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 246, 224, 0.06);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+    .credits-mini-card strong {
+      display: block;
+      color: #fde3a1;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    /* ------------------------------------------------------------------
+       VOICE RECORDER BAR (Record -> Live Transcript -> Stop / Send)
+    ------------------------------------------------------------------ */
+    #voice-recorder-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(10px, var(--safe-bottom)) + 52px);
+      transform: translateX(-50%) translateY(14px);
+      z-index: 56;
+      width: min(500px, calc(100vw - 24px));
+      padding: 9px 12px;
+      border-radius: 18px;
+      background: rgba(16, 26, 22, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 118, 118, 0.45);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 100, 100, 0.12);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #voice-recorder-bar.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .rec-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rec-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd4d4;
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff4d4f;
+      box-shadow: 0 0 10px #ff4d4f;
+      animation: recPulse 1s ease-in-out infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.68); opacity: 0.45; }
+    }
+    .rec-timer {
+      font-variant-numeric: tabular-nums;
+      color: var(--amber-bright);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .rec-transcript {
+      min-height: 24px;
+      max-height: 54px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: #faf5ea;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 5px 9px;
+      user-select: text;
+    }
+    .rec-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .rec-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 246, 224, 0.1);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rec-btn.stop {
+      background: rgba(220, 58, 58, 0.25);
+      border-color: rgba(255, 130, 130, 0.55);
+      color: #ffe2e2;
+    }
+    .rec-btn.send {
+      background: linear-gradient(135deg, #f4be59, #d99124);
+      border-color: rgba(255, 232, 168, 0.7);
+      color: #1c1308;
+    }
+    .rec-lang-chip {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(244, 190, 89, 0.14);
+      color: #fde3a1;
+      border: 1px solid rgba(244, 190, 89, 0.3);
+      cursor: pointer;
+    }
+
+    /* ------------------------------------------------------------------
+       EMOTION REACTION BAR (IQ / Idea / Solution / Laugh / Wave)
+    ------------------------------------------------------------------ */
+    #emotion-bar {
+      position: fixed;
+      left: max(8px, var(--safe-left));
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 32;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(18, 28, 24, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 242, 212, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+    body.in-classroom #emotion-bar {
+      display: flex;
+    }
+    body.focus-mode #emotion-bar,
+    #app.focus-mode #emotion-bar {
+      display: none !important;
+    }
+    .emo-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: rgba(255, 246, 224, 0.06);
+      color: #fff;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .emo-btn:hover,
+    .emo-btn.active {
+      transform: scale(1.12);
+      background: rgba(244, 190, 89, 0.24);
+      border-color: rgba(244, 190, 89, 0.62);
+    }
+    #emotion-banner {
+      position: fixed;
+      top: calc(max(8px, var(--safe-top)) + 44px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px) scale(0.92);
+      z-index: 44;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: rgba(18, 28, 24, 0.86);
+      border: 1px solid rgba(244, 190, 89, 0.45);
+      color: #ffe8a8;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    }
+    #emotion-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Voice picker select inside drawer header/settings */
+    .voice-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 0 4px;
+      border-bottom: 1px solid rgba(255, 242, 212, 0.1);
+    }
+    .voice-picker-row label {
+      font-size: 10.5px;
+      color: var(--ink-dim);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .voice-select {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 24, 20, 0.85);
+      color: var(--ink);
+      font-size: 11px;
+      padding: 0 6px;
+      outline: none;
+    }
+
+    /* Install / Hide browser tabs modal card */
+    .install-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .install-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 246, 224, 0.06);
+      border: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      line-height: 1.42;
+    }
+    .install-step-num {
+      flex: 0 0 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(244, 190, 89, 0.2);
+      border: 1px solid rgba(244, 190, 89, 0.5);
+      color: #fde3a1;
+      font-weight: 700;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Ultra-short mobile landscape fit (Safari iOS with upper tabs visible: height ~310–380px) */
+    @media (max-height: 430px) {
+      #emotion-bar {
+        gap: 3px;
+        padding: 3px;
+        border-radius: 12px;
+      }
+      .emo-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        border-radius: 8px;
+      }
+      #voice-recorder-bar {
+        bottom: calc(max(6px, var(--safe-bottom)) + 40px);
+        padding: 7px 10px;
+        gap: 5px;
+      }
+      .rec-transcript {
+        max-height: 36px;
+        font-size: 11.5px;
+      }
+      .hud-top {
+        padding: max(4px, var(--safe-top)) max(6px, var(--safe-right)) 2px max(6px, var(--safe-left));
+      }
+      .hud-pill {
+        min-height: 27px;
+        padding: 2px 8px;
+        font-size: 10.5px;
+      }
+      .hud-bottom {
+        padding: 2px max(6px, var(--safe-right)) max(4px, var(--safe-bottom)) max(6px, var(--safe-left));
+      }
+      .dock-btn {
+        min-height: 27px;
+        padding: 0 7px;
+        font-size: 10.5px;
+      }
+      #chat-drawer {
+        width: min(315px, 42vw);
+      }
+      body.drawer-open .hud-top,
+      body.drawer-open .hud-bottom {
+        right: min(315px, 42vw);
+      }
+      .voice-picker-row {
+        padding: 3px 0;
+      }
+      .voice-select {
+        height: 23px;
+        font-size: 10.5px;
+      }
+    }
+    body.drawer-open #voice-recorder-bar {
+      left: calc((100vw - min(340px, 44vw)) / 2);
+      width: min(420px, calc(100vw - min(340px, 44vw) - 24px));
+    }
   </style>
 </head>
 <body>
@@ -1524,7 +1955,8 @@
       </div>
 
       <div class="menu-footer">
-        <span class="credits-badge">Credits: Sebabrat Das</span>
+        <button id="btn-menu-credits" class="credits-badge" type="button" style="background:none;border:0;padding:0;font-size:inherit;cursor:pointer;" title="View Credits">✨ Created by Sebabrat Das</button>
+        <button id="btn-menu-install" class="hud-pill" type="button" style="min-height:24px;padding:2px 9px;font-size:10.5px;" title="Hide browser tabs / Install App">Hide Tabs</button>
         <span id="menu-chapter-preview" class="menu-chapter-hint"></span>
       </div>
     </section>
@@ -1551,6 +1983,9 @@
         <button id="btn-hud-quality" class="hud-pill hide-xs" type="button" title="Toggle 3D quality">HQ</button>
         <button id="fullscreenBtn" class="hud-pill" type="button" aria-pressed="false" aria-label="Toggle Fullscreen Focus mode" title="Fullscreen / Focus mode">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+        <button id="btn-app-mode" class="hud-pill hide-xs" type="button" title="Hide upper browser tabs (Install App)">
+          <span>App Mode</span>
         </button>
         <button id="btn-toggle-drawer" class="hud-pill accent" type="button" aria-expanded="false">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
@@ -1585,7 +2020,7 @@
       </div>
     </div>
 
-    <div class="hud-credits-chip">Credits: Sebabrat Das</div>
+    <button id="btn-hud-credits" class="hud-credits-chip" type="button" style="border:0;background:transparent;" title="Credits: Sebabrat Das">✨ Sebabrat Das</button>
   </div>
 
   <!-- Textbook / Chat Drawer -->
@@ -1611,6 +2046,11 @@
     <div class="drawer-tabs" role="tablist">
       <button type="button" class="drawer-tab active" data-dtab="chat" role="tab" aria-selected="true">Ask Baba</button>
       <button type="button" class="drawer-tab" data-dtab="notes" role="tab" aria-selected="false">Chapter Notes</button>
+    </div>
+
+    <div class="voice-picker-row">
+      <label for="voice-select">🎙 Voice</label>
+      <select id="voice-select" class="voice-select" aria-label="Select Albert voice"></select>
     </div>
 
     <div class="drawer-body">
@@ -1664,6 +2104,34 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
       <span>Controls</span>
     </button>
+  </div>
+
+  <!-- Interactive Emotion Reactions Dock -->
+  <div id="emotion-bar" role="toolbar" aria-label="Albert Baba Emotions">
+    <button type="button" class="emo-btn" data-emo="iq" title="IQ Genius Mode">🧠</button>
+    <button type="button" class="emo-btn" data-emo="idea" title="Eureka Idea!">💡</button>
+    <button type="button" class="emo-btn" data-emo="solution" title="Solution Found!">✅</button>
+    <button type="button" class="emo-btn" data-emo="laugh" title="Laugh!">😄</button>
+    <button type="button" class="emo-btn" data-emo="wave" title="Greet / Wave">👋</button>
+  </div>
+  <div id="emotion-banner" aria-live="polite"></div>
+
+  <!-- Voice Recorder Bar (Record -> Live Transcript -> Stop / Send) -->
+  <div id="voice-recorder-bar" role="region" aria-label="Voice recorder" aria-hidden="true">
+    <div class="rec-top">
+      <div class="rec-status">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span id="rec-state-label">Recording...</span>
+        <span id="rec-timer" class="rec-timer">0:00</span>
+      </div>
+      <button id="rec-lang-chip" class="rec-lang-chip" type="button" title="Switch mic language">EN-IN</button>
+    </div>
+    <div id="rec-transcript" class="rec-transcript selectable">Speak your question now...</div>
+    <div class="rec-actions">
+      <button id="btn-rec-cancel" class="rec-btn" type="button">Cancel</button>
+      <button id="btn-rec-stop" class="rec-btn stop" type="button">⏹ Stop</button>
+      <button id="btn-rec-send" class="rec-btn send" type="button">Send to AI ➤</button>
+    </div>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
@@ -2078,22 +2546,35 @@
       boardWipe: {
         active: false,
         progress: 0,
-        duration: 0.68,
+        duration: 0.92,
         pendingReply: "",
+        pendingPages: null,
+        pendingPageIndex: 0,
         clearOnly: false,
         sweepY: 165,
         dustPuffs: []
       },
+      boardPages: [],
+      boardPageIndex: 0,
       lastBabaReply: "",
       quizIndex: 0,
       quizScore: 0,
       quizAnswered: false,
       quizFinished: false,
-      // 3D animation states
+      // 3D animation & human emotion states
       waveTimer: 0,
       nodTimer: 0,
       celebrateTimer: 0,
       encourageTimer: 0,
+      babaEmotion: null, // 'iq' | 'idea' | 'solution' | 'laugh' | 'wave'
+      babaEmotionTimer: 0,
+      babaEmotionDuration: 3.4,
+      selectedVoiceURI: (() => {
+        try { return localStorage.getItem("eb_voice_uri") || ""; } catch { return ""; }
+      })(),
+      micLang: (() => {
+        try { return localStorage.getItem("eb_mic_lang") || ""; } catch { return ""; }
+      })(),
       lipTarget: 0,
       lipCurrent: 0,
       syllableTimer: null,
@@ -2334,6 +2815,18 @@
     let rightLid = null;
     let leftBrow = null;
     let rightBrow = null;
+    let mustacheGroup = null;
+    let pointerChalkMesh = null;
+    let heldDusterMesh = null;
+    let fxIdeaGroup = null;
+    let fxIdeaBulbMat = null;
+    let fxIqGroup = null;
+    let fxSolutionGroup = null;
+    let fxLaughGroup = null;
+    let boardPlaneMesh = null;
+    let shelfEraserMesh = null;
+    let boardDustSystem = null;
+    let boardDustArr = [];
     let gamusaLeft = null;
     let gamusaRight = null;
     let blinkTimer = 2.4;
@@ -3178,20 +3671,23 @@
       bridge.position.set(0, 0.218, 0.208);
       headPivot.add(bridge);
 
-      // Thick White Iconic Einstein Mustache
+      // Thick White Iconic Einstein Mustache (animated group!)
+      mustacheGroup = new THREE.Group();
+      mustacheGroup.position.set(0, 0.118, 0.194);
+      headPivot.add(mustacheGroup);
       const mustacheParts = [
-        [0, 0.122, 0.198, 0.036, 0.025, 0.028, 0],
-        [-0.044, 0.116, 0.192, 0.046, 0.028, 0.028, 0.26],
-        [0.044, 0.116, 0.192, 0.046, 0.028, 0.028, -0.26],
-        [-0.088, 0.104, 0.172, 0.040, 0.022, 0.025, 0.42],
-        [0.088, 0.104, 0.172, 0.040, 0.022, 0.025, -0.42]
+        [0, 0.004, 0.004, 0.036, 0.025, 0.028, 0],
+        [-0.044, -0.002, -0.002, 0.046, 0.028, 0.028, 0.26],
+        [0.044, -0.002, -0.002, 0.046, 0.028, 0.028, -0.26],
+        [-0.088, -0.014, -0.022, 0.040, 0.022, 0.025, 0.42],
+        [0.088, -0.014, -0.022, 0.040, 0.022, 0.025, -0.42]
       ];
       mustacheParts.forEach(([x, y, z, sx, sy, sz, rz]) => {
         const tuft = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), hairMat);
         tuft.position.set(x, y, z);
         tuft.scale.set(sx, sy, sz);
         tuft.rotation.z = rz;
-        headPivot.add(tuft);
+        mustacheGroup.add(tuft);
       });
 
       // Warm Smile & Lip-Synced Mouth (closed serene smile when idle, opens on TTS)
@@ -3322,13 +3818,142 @@
       rHand.scale.set(0.92, 1.15, 0.65);
       rightForearmPivot.add(rHand);
 
-      const pointerChalk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.009, 0.009, 0.14, 8),
-        new THREE.MeshStandardMaterial({ color: 0xfffdf5, emissive: 0xfff1c4, emissiveIntensity: 0.25, roughness: 0.8 })
+      pointerChalkMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.010, 0.010, 0.145, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfffdf5, emissive: 0xfff1c4, emissiveIntensity: 0.35, roughness: 0.8 })
       );
-      pointerChalk.position.set(0.015, -0.32, 0.055);
-      pointerChalk.rotation.x = Math.PI * 0.36;
-      rightForearmPivot.add(pointerChalk);
+      pointerChalkMesh.position.set(0.012, -0.325, 0.068);
+      pointerChalkMesh.rotation.x = Math.PI * 0.42;
+      rightForearmPivot.add(pointerChalkMesh);
+
+      // 3D Wooden Felt Duster held in Baba's right hand while erasing!
+      heldDusterMesh = new THREE.Group();
+      heldDusterMesh.position.set(0.01, -0.305, 0.065);
+      heldDusterMesh.rotation.set(Math.PI * 0.48, 0, 0);
+      const dusterWood = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.042, 0.068),
+        new THREE.MeshStandardMaterial({ color: 0x7c4926, roughness: 0.65 })
+      );
+      const dusterFelt = new THREE.Mesh(
+        new THREE.BoxGeometry(0.178, 0.032, 0.066),
+        new THREE.MeshStandardMaterial({ color: 0xeae2cf, roughness: 0.96 })
+      );
+      dusterFelt.position.set(0, 0.034, 0);
+      heldDusterMesh.add(dusterWood, dusterFelt);
+      heldDusterMesh.visible = false;
+      rightForearmPivot.add(heldDusterMesh);
+
+      // ----------------------------------------------------------------
+      // 3D EMOTION FX GROUPS (Idea lightbulb, IQ rings, Solution burst, Laugh sparkles)
+      // ----------------------------------------------------------------
+      // 1) IDEA / EUREKA Lightbulb
+      fxIdeaGroup = new THREE.Group();
+      fxIdeaGroup.position.set(0.28, 0.56, 0.08);
+      fxIdeaGroup.visible = false;
+      fxIdeaBulbMat = new THREE.MeshStandardMaterial({
+        color: 0xfff2a8,
+        emissive: 0xffc83b,
+        emissiveIntensity: 2.2,
+        roughness: 0.15,
+        metalness: 0.05
+      });
+      const bulbGlass = new THREE.Mesh(new THREE.SphereGeometry(0.082, 18, 16), fxIdeaBulbMat);
+      bulbGlass.position.y = 0.06;
+      const bulbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.028, 0.055, 12), brassMat);
+      bulbBase.position.y = -0.025;
+      fxIdeaGroup.add(bulbGlass, bulbBase);
+      // Warm rays around the bulb
+      const rayMat = new THREE.MeshBasicMaterial({ color: 0xffe478 });
+      for (let r = 0; r < 8; r++) {
+        const ang = (r / 8) * Math.PI * 2;
+        const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.055, 6), rayMat);
+        ray.position.set(Math.cos(ang) * 0.135, 0.06 + Math.sin(ang) * 0.135, 0);
+        ray.rotation.z = ang - Math.PI / 2;
+        fxIdeaGroup.add(ray);
+      }
+      const ideaHalo = new THREE.Mesh(
+        new THREE.CircleGeometry(0.18, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffd257, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ideaHalo.position.set(0, 0.06, -0.01);
+      fxIdeaGroup.add(ideaHalo);
+      headPivot.add(fxIdeaGroup);
+
+      // 2) IQ / GENIUS Orbiting Gyro Rings & Formula Sprites
+      fxIqGroup = new THREE.Group();
+      fxIqGroup.position.set(0, 0.26, 0);
+      fxIqGroup.visible = false;
+      const iqRingMat = new THREE.MeshBasicMaterial({ color: 0x62f2d2, transparent: true, opacity: 0.72 });
+      const iqRingMat2 = new THREE.MeshBasicMaterial({ color: 0xf7d47c, transparent: true, opacity: 0.78 });
+      const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.008, 8, 48), iqRingMat);
+      ringA.rotation.set(Math.PI * 0.42, 0.35, 0);
+      const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.008, 8, 48), iqRingMat2);
+      ringB.rotation.set(Math.PI * 0.58, -0.45, 0.3);
+      fxIqGroup.add(ringA, ringB);
+      const makeBadgeSprite = (label, color = "#fff4be") => {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 64;
+        const cx = c.getContext("2d");
+        cx.fillStyle = "rgba(18, 34, 28, 0.85)";
+        cx.beginPath();
+        cx.roundRect(6, 10, 116, 44, 18);
+        cx.fill();
+        cx.strokeStyle = color;
+        cx.lineWidth = 3;
+        cx.stroke();
+        cx.fillStyle = color;
+        cx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
+        cx.textAlign = "center";
+        cx.textBaseline = "middle";
+        cx.fillText(label, 64, 33);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+        sp.scale.set(0.24, 0.12, 1);
+        return sp;
+      };
+      const iqLabels = [["IQ ∞", "#62f2d2", 0.46, 0.18, 0.1], ["E=mc²", "#f7d47c", -0.46, 0.16, 0.1], ["∑ π", "#ff9e7c", 0.0, 0.42, -0.05]];
+      iqLabels.forEach(([txt, col, x, y, z]) => {
+        const s = makeBadgeSprite(txt, col);
+        s.position.set(x, y, z);
+        fxIqGroup.add(s);
+      });
+      headPivot.add(fxIqGroup);
+
+      // 3) SOLUTION / SOLVED Radiant Starburst
+      fxSolutionGroup = new THREE.Group();
+      fxSolutionGroup.position.set(0, 0.56, 0.12);
+      fxSolutionGroup.visible = false;
+      const solSprite = makeBadgeSprite("✓ SOLVED", "#6ef2b0");
+      solSprite.scale.set(0.36, 0.18, 1);
+      fxSolutionGroup.add(solSprite);
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        const star = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.025, 0),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x6ef2b0 : 0xffdc70 })
+        );
+        star.position.set(Math.cos(ang) * 0.24, Math.sin(ang) * 0.14, 0.02);
+        fxSolutionGroup.add(star);
+      }
+      headPivot.add(fxSolutionGroup);
+
+      // 4) LAUGH / JOYFUL Chuckle Sparkles
+      fxLaughGroup = new THREE.Group();
+      fxLaughGroup.position.set(0, 0.22, 0.12);
+      fxLaughGroup.visible = false;
+      const laughBubbles = [
+        ["HA!", "#ffe282", -0.34, 0.18, 0.08],
+        ["HA!", "#ffb86b", 0.36, 0.22, 0.08],
+        ["😄", "#fff0a8", 0.0, 0.36, 0.1]
+      ];
+      laughBubbles.forEach(([txt, col, x, y, z]) => {
+        const s = makeBadgeSprite(txt, col);
+        s.scale.set(0.20, 0.10, 1);
+        s.position.set(x, y, z);
+        fxLaughGroup.add(s);
+      });
+      headPivot.add(fxLaughGroup);
 
       // Gentle initial idle arm pose
       leftArmPivot.rotation.set(-0.22, 0, -0.2);
@@ -3542,18 +4167,18 @@
 
       const boardGroup = new THREE.Group();
       boardGroup.position.set(0, 2.02, -2.12);
-      const boardPlane = new THREE.Mesh(
+      boardPlaneMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(4.1, 2.05),
         new THREE.MeshStandardMaterial({
           map: boardTex,
           emissive: 0x265946,
           emissiveMap: boardTex,
-          emissiveIntensity: 0.36,
-          roughness: 0.88
+          emissiveIntensity: 0.38,
+          roughness: 0.86
         })
       );
-      boardPlane.receiveShadow = true;
-      boardGroup.add(boardPlane);
+      boardPlaneMesh.receiveShadow = true;
+      boardGroup.add(boardPlaneMesh);
 
       // Chalkboard teak frame
       const frameTop = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.10, 0.10), woodMat);
@@ -3575,11 +4200,33 @@
         stick.position.set(cx, -0.995, 0.11);
         boardGroup.add(stick);
       });
-      const eraser = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.048, 0.065), darkWoodMat);
-      eraser.position.set(0.68, -0.985, 0.11);
-      boardGroup.add(eraser);
+      shelfEraserMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.048, 0.065), darkWoodMat);
+      shelfEraserMesh.position.set(0.68, -0.985, 0.11);
+      boardGroup.add(shelfEraserMesh);
 
       scene.add(boardGroup);
+
+      // 3D chalk dust puff particles emitted at the exact writing/wiping spot on the board
+      const dustGeo = new THREE.BufferGeometry();
+      const boardDustCount = 60;
+      const dustPos = new Float32Array(boardDustCount * 3);
+      boardDustArr = [];
+      for (let i = 0; i < boardDustCount; i++) {
+        dustPos[i * 3] = 0;
+        dustPos[i * 3 + 1] = -20;
+        dustPos[i * 3 + 2] = -2.05;
+        boardDustArr.push({ life: 0, vx: 0, vy: 0, vz: 0 });
+      }
+      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+      const dustMat = new THREE.PointsMaterial({
+        size: 0.065,
+        map: makeSoftCircleTexture("rgba(255,252,240,0.85)", "rgba(255,252,240,0)"),
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false
+      });
+      boardDustSystem = new THREE.Points(dustGeo, dustMat);
+      scene.add(boardDustSystem);
 
       // Side Walls
       const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.2), wallMat);
@@ -3921,8 +4568,75 @@
     let rafId = null;
     const clock = new THREE.Clock();
 
+    function boardCanvasToWorld(cx, cy) {
+      // Matches boardGroup at (0, 2.02, -2.12), PlaneGeometry(4.1, 2.05), canvas 1024x512
+      const wx = -2.05 + (Math.max(0, Math.min(1024, cx)) / 1024) * 4.1;
+      const wy = 3.045 - (Math.max(0, Math.min(512, cy)) / 512) * 2.05;
+      return { x: wx, y: wy, z: -2.09 };
+    }
+
+    let dustSpawnIdx = 0;
+    function spawnBoardDust(wx, wy, wz, count = 2, spread = 0.04) {
+      if (!boardDustSystem || !boardDustArr.length) return;
+      const pos = boardDustSystem.geometry.attributes.position;
+      for (let k = 0; k < count; k++) {
+        const i = dustSpawnIdx % boardDustArr.length;
+        dustSpawnIdx += 1;
+        pos.setXYZ(i, wx + (Math.random() - 0.5) * spread, wy + (Math.random() - 0.5) * spread, wz + 0.03);
+        boardDustArr[i].life = 0.45 + Math.random() * 0.45;
+        boardDustArr[i].vx = (Math.random() - 0.5) * 0.22;
+        boardDustArr[i].vy = -0.06 - Math.random() * 0.14;
+        boardDustArr[i].vz = 0.06 + Math.random() * 0.12;
+      }
+      pos.needsUpdate = true;
+    }
+
+    const EMOTION_LABELS = {
+      iq: "🧠 Genius IQ Mode!",
+      idea: "💡 Eureka! Great Idea!",
+      solution: "✅ Solution Unlocked!",
+      laugh: "😄 Ha ha! Fun Science!",
+      wave: "👋 Namaste! Hello!"
+    };
+    let emotionBannerTimer = null;
+
+    function triggerBabaEmotion(type, duration = 3.2, silent = false) {
+      if (!type || !EMOTION_LABELS[type]) return;
+      state.babaEmotion = type;
+      state.babaEmotionDuration = duration;
+      state.babaEmotionTimer = duration;
+      if (type === "wave") state.waveTimer = Math.max(state.waveTimer, 2.2);
+      if (type === "solution") state.celebrateTimer = Math.max(state.celebrateTimer, 2.4);
+      if (type === "laugh") state.encourageTimer = Math.max(state.encourageTimer, 2.2);
+
+      document.querySelectorAll(".emo-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.emo === type);
+      });
+      const banner = document.getElementById("emotion-banner");
+      if (banner && !silent) {
+        banner.textContent = EMOTION_LABELS[type];
+        banner.classList.add("show");
+        clearTimeout(emotionBannerTimer);
+        emotionBannerTimer = setTimeout(() => {
+          banner.classList.remove("show");
+        }, Math.min(2600, duration * 1000));
+      }
+    }
+
+    function detectEmotionFromText(text) {
+      const s = String(text || "").toLowerCase();
+      if (/\b(haha|ha ha|hehe|smile|laugh|funny|joke|joy|मज़ा|हँस|हंस|মুচকি|হাঁহি)\b/i.test(s)) return "laugh";
+      if (/\b(aha|eureka|idea|remember|tip|trick|secret|imagine|विचार|याद|आइडिया)\b/i.test(s)) return "idea";
+      if (/\b(solution|therefore|answer|result|proved|solved|formula|equation|उत्तर|हल|सूत्र|সমাধান)\b/i.test(s)) return "solution";
+      if (/\b(why|how|think|concept|law|theory|quantum|relativity|energy|atom|क्यों|कैसे|সিদ্ধান্ত|কিয়)\b/i.test(s)) return "iq";
+      return "solution";
+    }
+
     function startAnimationLoop() {
       if (rafId !== null) return;
+      const shoulderWorld = new THREE.Vector3();
+      let pageHoldTimer = 0;
+
       const animate = () => {
         rafId = requestAnimationFrame(animate);
         if (document.hidden || state.portraitBlocked || !webglReady) return;
@@ -3950,7 +4664,7 @@
           bm.material.opacity = bm.userData.baseOpacity * (0.86 + Math.sin(t * 0.9 + bm.userData.phase) * 0.14);
         });
 
-        // Subtle chalk dust drift
+        // Subtle ambient dust drift
         if (dustPoints) {
           const pos = dustPoints.geometry.attributes.position;
           const activeCount = state.quality === "high" ? 160 : 50;
@@ -3962,6 +4676,25 @@
             pos.setXY(i, x, y);
           }
           pos.needsUpdate = true;
+        }
+
+        // Update 3D chalk dust puff particles
+        if (boardDustSystem && boardDustArr.length) {
+          const pos = boardDustSystem.geometry.attributes.position;
+          let changed = false;
+          for (let i = 0; i < boardDustArr.length; i++) {
+            const d = boardDustArr[i];
+            if (d.life > 0) {
+              d.life -= dt;
+              const nx = pos.getX(i) + d.vx * dt;
+              const ny = pos.getY(i) + d.vy * dt;
+              const nz = pos.getZ(i) + d.vz * dt;
+              if (d.life <= 0) pos.setY(i, -20);
+              else pos.setXYZ(i, nx, ny, nz);
+              changed = true;
+            }
+          }
+          if (changed) pos.needsUpdate = true;
         }
 
         // Floating open 3D textbook gentle bobbing
@@ -3976,31 +4709,110 @@
 
         // Assamese Einstein Baba continuous animations
         if (babaRoot && torsoPivot && headPivot) {
-          // Breathing
-          const breath = Math.sin(t * 1.9);
-          torsoPivot.scale.y = 1 + breath * 0.014;
-          torsoPivot.position.y = 0.82 + breath * 0.008;
+          const isWiping = Boolean(state.boardWipe && state.boardWipe.active);
+          const isWriting = Boolean(state.boardWrite && state.boardWrite.active && state.boardWrite.lines.length > 0 && !isWiping);
+          const atBoard = isWiping || isWriting;
 
-          // Gamusa gentle sway
-          if (gamusaLeft && gamusaRight) {
-            gamusaLeft.rotation.x = 0.03 + breath * 0.018;
-            gamusaRight.rotation.x = 0.03 - breath * 0.015;
-            gamusaLeft.rotation.z = -0.02 + Math.sin(t * 1.5) * 0.012;
-            gamusaRight.rotation.z = 0.02 - Math.sin(t * 1.5) * 0.012;
-          }
-
-          // Timers for special expressions
+          // Update emotion timers
           if (state.waveTimer > 0) state.waveTimer = Math.max(0, state.waveTimer - dt);
           if (state.nodTimer > 0) state.nodTimer = Math.max(0, state.nodTimer - dt);
           if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
           if (state.encourageTimer > 0) state.encourageTimer = Math.max(0, state.encourageTimer - dt);
+          if (state.babaEmotionTimer > 0) {
+            state.babaEmotionTimer = Math.max(0, state.babaEmotionTimer - dt);
+            if (state.babaEmotionTimer <= 0) {
+              state.babaEmotion = null;
+              document.querySelectorAll(".emo-btn").forEach((b) => b.classList.remove("active"));
+            }
+          }
+          const emo = state.babaEmotion;
 
-          // Head nodding / tilt / listening
+          // Swap chalk stick vs felt duster & shelf eraser
+          if (pointerChalkMesh) pointerChalkMesh.visible = !isWiping;
+          if (heldDusterMesh) heldDusterMesh.visible = isWiping;
+          if (shelfEraserMesh) shelfEraserMesh.visible = !isWiping;
+
+          // Compute board target in 3D world space when writing or wiping
+          let activeBoardWorld = null;
+          let targetRootX = 0;
+          let targetRootZ = -0.22;
+          let targetRootYaw = 0;
+
+          if (isWiping) {
+            const p = Math.min(1, state.boardWipe.progress);
+            const sweep = getDusterPose(p);
+            activeBoardWorld = boardCanvasToWorld(sweep.x, sweep.y);
+            targetRootX = Math.max(-1.62, Math.min(1.42, activeBoardWorld.x - 0.28));
+            targetRootZ = -1.48;
+            // Face the board like a teacher wiping! Slight angle keeps profile readable
+            targetRootYaw = Math.PI * 0.90;
+          } else if (isWriting) {
+            activeBoardWorld = boardCanvasToWorld(state.boardWrite.tipX, state.boardWrite.tipY);
+            targetRootX = Math.max(-1.62, Math.min(1.42, activeBoardWorld.x - 0.30));
+            targetRootZ = -1.48;
+            // Face the board naturally while writing!
+            targetRootYaw = Math.PI * 0.87;
+          } else if (state.isAsking) {
+            // Subtle curious lean while thinking
+            targetRootYaw = -0.18;
+          }
+
+          // Smoothly walk & rotate Baba between student-facing and board-facing teacher poses!
+          const walkBlend = Math.min(1, dt * (atBoard ? 4.8 : 3.2));
+          babaRoot.position.x += (targetRootX - babaRoot.position.x) * walkBlend;
+          babaRoot.position.z += (targetRootZ - babaRoot.position.z) * walkBlend;
+          babaRoot.rotation.y += (targetRootYaw - babaRoot.rotation.y) * Math.min(1, dt * 5.2);
+
+          // Breathing + cheerful bounce when laughing/celebrating
+          const breath = Math.sin(t * 1.9);
+          let torsoBounce = breath * 0.008;
+          let torsoPitch = 0;
+          if (emo === "laugh") {
+            torsoBounce += Math.abs(Math.sin(t * 14.5)) * 0.032;
+            torsoPitch = -0.08 + Math.sin(t * 14.5) * 0.05;
+          } else if (emo === "solution") {
+            torsoBounce += Math.abs(Math.sin(t * 8.0)) * 0.018;
+          } else if (atBoard && activeBoardWorld) {
+            torsoPitch = 0.06;
+          }
+          torsoPivot.scale.y = 1 + breath * 0.014;
+          torsoPivot.position.y = 0.82 + torsoBounce;
+          torsoPivot.rotation.x += (torsoPitch - torsoPivot.rotation.x) * Math.min(1, dt * 8);
+
+          // Gamusa gentle sway
+          if (gamusaLeft && gamusaRight) {
+            gamusaLeft.rotation.x = 0.03 + breath * 0.018 + (emo === "laugh" ? Math.sin(t * 14) * 0.05 : 0);
+            gamusaRight.rotation.x = 0.03 - breath * 0.015 + (emo === "laugh" ? Math.cos(t * 14) * 0.05 : 0);
+            gamusaLeft.rotation.z = -0.02 + Math.sin(t * 1.5) * 0.012;
+            gamusaRight.rotation.z = 0.02 - Math.sin(t * 1.5) * 0.012;
+          }
+
+          // Head nodding / tilt / watching exact chalk spot on board
           let headPitch = Math.sin(t * 1.15) * 0.03;
           let headYaw = Math.sin(t * 0.58) * 0.06 + state.pointerX * 0.14;
           let headRoll = Math.sin(t * 0.72) * 0.03;
 
-          if (state.isSpeaking) {
+          if (atBoard && activeBoardWorld) {
+            // Look up/down directly at the chalk line height being written!
+            headPitch = Math.max(-0.36, Math.min(0.22, (1.92 - activeBoardWorld.y) * 0.36));
+            headYaw = Math.max(-0.28, Math.min(0.28, (activeBoardWorld.x - babaRoot.position.x - 0.18) * 0.35));
+            headRoll = 0.03;
+          } else if (emo === "laugh") {
+            headPitch = -0.18 + Math.sin(t * 16) * 0.10;
+            headYaw = Math.sin(t * 6.5) * 0.09;
+            headRoll = Math.sin(t * 9.0) * 0.08;
+          } else if (emo === "iq" || state.isAsking) {
+            headPitch = 0.06 + Math.sin(t * 1.8) * 0.03;
+            headYaw = 0.18 + Math.sin(t * 1.1) * 0.06;
+            headRoll = 0.14;
+          } else if (emo === "idea") {
+            headPitch = -0.12 + Math.sin(t * 5.2) * 0.04;
+            headYaw = -0.08;
+            headRoll = -0.08;
+          } else if (emo === "solution") {
+            headPitch = Math.sin(t * 10) * 0.09;
+            headYaw = Math.sin(t * 3.5) * 0.08;
+          } else if (state.isSpeaking) {
             headPitch += Math.sin(t * 5.2) * 0.05;
             headYaw += Math.sin(t * 2.4) * 0.06;
           } else if (state.isListening) {
@@ -4015,48 +4827,144 @@
           headPivot.rotation.y += (headYaw - headPivot.rotation.y) * Math.min(1, dt * 8);
           headPivot.rotation.z += (headRoll - headPivot.rotation.z) * Math.min(1, dt * 8);
 
-          // Natural blinking
+          // Natural blinking + happy squinting when laughing!
           blinkTimer -= dt;
           if (blinkTimer <= 0) {
             blinkPhase = 0.18;
-            blinkTimer = 2.6 + Math.random() * 2.8;
+            blinkTimer = 2.5 + Math.random() * 2.7;
           }
-          let lidScale = 0.06;
+          let lidScale = emo === "laugh" ? 0.68 : 0.06;
           if (blinkPhase > 0) {
             blinkPhase -= dt;
-            lidScale = Math.sin((blinkPhase / 0.18) * Math.PI) * 1.12;
+            lidScale = Math.max(lidScale, Math.sin((blinkPhase / 0.18) * Math.PI) * 1.12);
           }
           if (leftLid && rightLid) {
             leftLid.scale.y = Math.max(0.06, lidScale);
             rightLid.scale.y = Math.max(0.06, lidScale);
           }
 
-          // Eyebrow lift while speaking/celebrating
-          const browTargetY = 0.268 + (state.isSpeaking ? Math.abs(Math.sin(t * 4.2)) * 0.012 : 0) + (state.celebrateTimer > 0 ? 0.018 : 0);
+          // Expressive eyebrows
+          const browBase = 0.268;
+          const browExtra =
+            (emo === "idea" ? 0.024 : 0) +
+            (emo === "laugh" ? 0.014 : 0) +
+            (emo === "solution" ? 0.016 : 0) +
+            (state.isSpeaking ? Math.abs(Math.sin(t * 4.2)) * 0.012 : 0) +
+            (state.celebrateTimer > 0 ? 0.014 : 0);
           if (leftBrow && rightBrow) {
-            leftBrow.position.y += (browTargetY - leftBrow.position.y) * Math.min(1, dt * 10);
-            rightBrow.position.y = leftBrow.position.y;
+            const leftTarget = browBase + browExtra + (emo === "iq" ? 0.015 : 0);
+            const rightTarget = browBase + browExtra - (emo === "iq" ? 0.008 : 0);
+            leftBrow.position.y += (leftTarget - leftBrow.position.y) * Math.min(1, dt * 10);
+            rightBrow.position.y += (rightTarget - rightBrow.position.y) * Math.min(1, dt * 10);
           }
 
-          // Lip-sync mouth animation synced to Web Speech API TTS
-          const mouthGoal = state.isSpeaking ? state.lipTarget : 0;
+          // Lip-sync mouth + mustache bounce animation
+          const laughOpen = emo === "laugh" ? 0.52 + Math.abs(Math.sin(t * 16)) * 0.36 : 0;
+          const mouthGoal = Math.max(state.isSpeaking ? state.lipTarget : 0, laughOpen);
           state.lipCurrent += (mouthGoal - state.lipCurrent) * Math.min(1, dt * 20);
           if (mouthGroup && upperLip && lowerLip) {
             const openAmt = state.lipCurrent;
             mouthGroup.children[0].visible = openAmt > 0.05;
-            mouthGroup.children[0].scale.y = Math.max(0.05, openAmt * 0.95);
+            mouthGroup.children[0].scale.y = Math.max(0.05, openAmt * 0.98);
             mouthGroup.children[1].visible = openAmt > 0.22;
             upperLip.position.y = 0.016 + openAmt * 0.010;
-            lowerLip.position.y = 0.014 - openAmt * 0.028;
+            lowerLip.position.y = 0.014 - openAmt * 0.029;
+          }
+          if (mustacheGroup) {
+            mustacheGroup.position.y = 0.118 + state.lipCurrent * 0.007 + (emo === "laugh" ? Math.sin(t * 18) * 0.006 : 0);
+            mustacheGroup.rotation.z = emo === "laugh" ? Math.sin(t * 16) * 0.05 : (state.isSpeaking ? Math.sin(t * 8) * 0.02 : 0);
+          }
+
+          // 3D Emotion FX group visibility & animation
+          if (fxIdeaGroup) {
+            const showIdea = emo === "idea";
+            fxIdeaGroup.visible = showIdea;
+            if (showIdea) {
+              const pop = Math.min(1, (state.babaEmotionDuration - state.babaEmotionTimer) * 6);
+              fxIdeaGroup.scale.setScalar(0.75 + pop * 0.28 + Math.sin(t * 6) * 0.06);
+              fxIdeaGroup.position.y = 0.56 + Math.sin(t * 3.8) * 0.03;
+              if (fxIdeaBulbMat) fxIdeaBulbMat.emissiveIntensity = 1.9 + Math.sin(t * 10) * 0.65;
+            }
+          }
+          if (fxIqGroup) {
+            const showIq = emo === "iq" || state.isAsking;
+            fxIqGroup.visible = showIq;
+            if (showIq) {
+              fxIqGroup.rotation.y = t * 1.45;
+              fxIqGroup.children[0].rotation.z = t * 1.2;
+              fxIqGroup.children[1].rotation.x = -t * 1.1;
+            }
+          }
+          if (fxSolutionGroup) {
+            const showSol = emo === "solution";
+            fxSolutionGroup.visible = showSol;
+            if (showSol) {
+              fxSolutionGroup.position.y = 0.55 + Math.sin(t * 4.5) * 0.035;
+              for (let i = 1; i < fxSolutionGroup.children.length; i++) {
+                const ang = (i / 6) * Math.PI * 2 + t * 2.1;
+                fxSolutionGroup.children[i].position.set(Math.cos(ang) * 0.26, Math.sin(ang) * 0.14, 0.02);
+                fxSolutionGroup.children[i].rotation.y = t * 3;
+              }
+            }
+          }
+          if (fxLaughGroup) {
+            const showLaugh = emo === "laugh";
+            fxLaughGroup.visible = showLaugh;
+            if (showLaugh) {
+              fxLaughGroup.position.y = 0.22 + Math.abs(Math.sin(t * 7)) * 0.06;
+              fxLaughGroup.rotation.z = Math.sin(t * 6) * 0.05;
+            }
           }
 
           // Hand & arm teaching gestures
-          if (state.waveTimer > 0 || state.celebrateTimer > 0) {
-            // Warm joyful wave!
-            rightArmPivot.rotation.set(-0.55, 0, 1.35 + Math.sin(t * 9.5) * 0.18);
-            rightForearmPivot.rotation.set(-0.35, 0, 0.35 + Math.sin(t * 9.5) * 0.35);
-            leftArmPivot.rotation.set(-0.28, 0, -0.28);
-            leftForearmPivot.rotation.set(-0.62, 0, 0.18);
+          const blend = Math.min(1, dt * 9.5);
+          if (atBoard && activeBoardWorld) {
+            // Compute exact shoulder-to-board aim so right hand holds chalk/duster right at the board spot!
+            rightArmPivot.getWorldPosition(shoulderWorld);
+            const dy = activeBoardWorld.y - shoulderWorld.y;
+            const reachLift = Math.max(-0.55, Math.min(0.65, dy * 1.15));
+            const horizOff = activeBoardWorld.x - shoulderWorld.x;
+
+            const writeArmX = -1.32 - reachLift * 0.85 + (isWiping ? 0 : Math.sin(t * 22) * 0.02);
+            const writeArmY = Math.max(-0.45, Math.min(0.45, horizOff * 0.55));
+            const writeArmZ = 0.18 + (isWiping ? Math.sin(t * 26) * 0.08 : Math.cos(t * 18) * 0.025);
+            const writeForeX = -0.32 - Math.max(0, reachLift * 0.25) + (isWiping ? Math.sin(t * 26) * 0.06 : Math.sin(t * 24) * 0.03);
+            const writeForeZ = isWiping ? Math.cos(t * 26) * 0.08 : -0.06;
+
+            rightArmPivot.rotation.x += (writeArmX - rightArmPivot.rotation.x) * blend;
+            rightArmPivot.rotation.y += (writeArmY - rightArmPivot.rotation.y) * blend;
+            rightArmPivot.rotation.z += (writeArmZ - rightArmPivot.rotation.z) * blend;
+            rightForearmPivot.rotation.x += (writeForeX - rightForearmPivot.rotation.x) * blend;
+            rightForearmPivot.rotation.z += (writeForeZ - rightForearmPivot.rotation.z) * blend;
+
+            // Left hand rests thoughtfully near chest/hip like a real teacher
+            leftArmPivot.rotation.x += (-0.28 - leftArmPivot.rotation.x) * blend;
+            leftArmPivot.rotation.z += (-0.24 - leftArmPivot.rotation.z) * blend;
+            leftForearmPivot.rotation.x += (-0.88 - leftForearmPivot.rotation.x) * blend;
+          } else if (emo === "idea") {
+            // Finger raised up Eureka pose!
+            rightArmPivot.rotation.set(-0.95, 0, 0.72);
+            rightForearmPivot.rotation.set(-1.35 + Math.sin(t * 6) * 0.06, 0, 0.25);
+            leftArmPivot.rotation.set(-0.25, 0, -0.22);
+            leftForearmPivot.rotation.set(-0.62, 0, 0.16);
+          } else if (emo === "iq" || state.isAsking) {
+            // Hand touching chin in deep genius thought!
+            rightArmPivot.rotation.set(-0.82, 0, 0.28);
+            rightForearmPivot.rotation.set(-1.58 + Math.sin(t * 2.5) * 0.04, 0, -0.45);
+            leftArmPivot.rotation.set(-0.35, 0, -0.28);
+            leftForearmPivot.rotation.set(-0.95, 0, 0.35);
+          } else if (emo === "laugh") {
+            // Joyful laughing arms!
+            rightArmPivot.rotation.set(-0.48 + Math.sin(t * 14) * 0.12, 0, 0.62);
+            rightForearmPivot.rotation.set(-1.15 + Math.cos(t * 14) * 0.16, 0, -0.25);
+            leftArmPivot.rotation.set(-0.48 + Math.cos(t * 14) * 0.12, 0, -0.62);
+            leftForearmPivot.rotation.set(-1.15 + Math.sin(t * 14) * 0.16, 0, 0.25);
+          } else if (state.waveTimer > 0 || state.celebrateTimer > 0 || emo === "solution") {
+            // Warm joyful wave / celebration!
+            rightArmPivot.rotation.set(-0.58, 0, 1.38 + Math.sin(t * 9.5) * 0.20);
+            rightForearmPivot.rotation.set(-0.35, 0, 0.36 + Math.sin(t * 9.5) * 0.35);
+            leftArmPivot.rotation.set(emo === "solution" ? -0.58 : -0.28, 0, emo === "solution" ? -1.18 : -0.28);
+            leftForearmPivot.rotation.set(-0.45, 0, -0.25);
           } else if (state.isSpeaking) {
             // Expressive professor explanation gestures
             rightArmPivot.rotation.set(-0.58 + Math.sin(t * 3.4) * 0.16, 0, 0.42 + Math.cos(t * 2.8) * 0.14);
@@ -4071,38 +4979,47 @@
             leftForearmPivot.rotation.set(-0.52 - Math.sin(t * 1.3) * 0.04, 0, 0.12);
           }
 
-          // Animated felt duster wipe progression + right arm tracking the duster sweep
+          // Animated felt duster wipe progression + 3D chalk dust cloud
           if (state.boardWipe && state.boardWipe.active) {
             const wp = state.boardWipe;
-            wp.progress += dt / Math.max(0.25, wp.duration || 0.68);
+            wp.progress += dt / Math.max(0.35, wp.duration || 0.92);
             const p = Math.min(1, wp.progress);
             const sweep = getDusterPose(p);
             wp.sweepY = sweep.y;
+            const dWorld = boardCanvasToWorld(sweep.x, sweep.y);
+            spawnBoardDust(dWorld.x, dWorld.y, dWorld.z, 2, 0.18);
+
             wp.dustPuffs.push({
-              x: sweep.x + (Math.random() - 0.5) * 26,
+              x: sweep.x + (Math.random() - 0.5) * 28,
               y: sweep.y + (Math.random() - 0.5) * 20,
               r: 6 + Math.random() * 14,
               vx: (Math.random() - 0.5) * 28,
               vy: 14 + Math.random() * 24,
-              alpha: 0.42 + Math.random() * 0.22
+              alpha: 0.45 + Math.random() * 0.22
             });
-            if (wp.dustPuffs.length > 48) wp.dustPuffs.splice(0, wp.dustPuffs.length - 48);
+            if (wp.dustPuffs.length > 52) wp.dustPuffs.splice(0, wp.dustPuffs.length - 52);
             for (const puff of wp.dustPuffs) {
               puff.x += puff.vx * dt;
               puff.y += puff.vy * dt;
               puff.r += dt * 10;
-              puff.alpha = Math.max(0, puff.alpha - dt * 0.82);
+              puff.alpha = Math.max(0, puff.alpha - dt * 0.78);
             }
 
             if (wp.progress >= 1) {
               wp.active = false;
               wp.progress = 1;
               const pending = wp.pendingReply;
+              const pendingPages = wp.pendingPages;
+              const pendingIdx = wp.pendingPageIndex || 0;
               const clearOnly = wp.clearOnly;
               wp.pendingReply = "";
+              wp.pendingPages = null;
+              wp.pendingPageIndex = 0;
               wp.clearOnly = false;
               wp.dustPuffs = [];
-              if (pending && !clearOnly) {
+              if (pendingPages && !clearOnly) {
+                launchBoardPage(pendingPages, pendingIdx);
+              } else if (pending && !clearOnly) {
                 launchBoardWriting(pending);
               } else {
                 state.boardWrite.lines = [];
@@ -4113,27 +5030,13 @@
               }
             } else {
               updateChalkboardTexture();
-              // Track Baba's right arm across the board with the felt duster
-              const normX = Math.max(0, Math.min(1, (sweep.x - 42) / 940));
-              const normY = Math.max(0, Math.min(1, (sweep.y - 90) / 360));
-              const wipeArmX = -1.18 - normY * 0.28;
-              const wipeArmY = -0.38 + normX * 0.62;
-              const wipeArmZ = 0.28 + normX * 0.22 + Math.sin(t * 24) * 0.035;
-              const wipeForeX = -0.46 + normY * 0.16;
-              const wipeForeZ = -0.10 + Math.cos(t * 24) * 0.04;
-              const blend = Math.min(1, dt * 11);
-              rightArmPivot.rotation.x += (wipeArmX - rightArmPivot.rotation.x) * blend;
-              rightArmPivot.rotation.y += (wipeArmY - rightArmPivot.rotation.y) * blend;
-              rightArmPivot.rotation.z += (wipeArmZ - rightArmPivot.rotation.z) * blend;
-              rightForearmPivot.rotation.x += (wipeForeX - rightForearmPivot.rotation.x) * blend;
-              rightForearmPivot.rotation.z += (wipeForeZ - rightForearmPivot.rotation.z) * blend;
             }
           }
 
-          // Live full-board chalkboard writing progression + right arm blend toward chalk tip
-          if (state.boardWrite && state.boardWrite.active && state.boardWrite.lines.length > 0 && !(state.boardWipe && state.boardWipe.active)) {
+          // Live chalkboard writing progression + auto page-turn duster wipe when board fills!
+          if (isWriting) {
             const bw = state.boardWrite;
-            const charsPerSec = 36;
+            const charsPerSec = 32;
             bw.accumulator += dt * charsPerSec;
             bw.dustTimer += dt;
             let dirty = false;
@@ -4149,31 +5052,27 @@
                 bw.charIndex = 0;
                 if (bw.visibleCount >= bw.lines.length) {
                   bw.active = false;
+                  // Check if there is another page queued because the board filled up!
+                  if (state.boardPages && state.boardPageIndex + 1 < state.boardPages.length) {
+                    pageHoldTimer = 1.15;
+                  }
                   updateDockStatus();
                 }
               }
             }
 
             if (dirty || bw.dustTimer >= 0.08) {
-              if (bw.dustTimer >= 0.08) bw.dustTimer = 0;
+              if (bw.dustTimer >= 0.08) {
+                bw.dustTimer = 0;
+                const cWorld = boardCanvasToWorld(bw.tipX, bw.tipY);
+                spawnBoardDust(cWorld.x, cWorld.y, cWorld.z, 1, 0.05);
+              }
               updateChalkboardTexture();
             }
-
-            // Smoothly blend Baba's right arm/forearm toward the active chalk tip across the full board
-            if (bw.active) {
-              const normX = Math.max(0, Math.min(1, (bw.tipX - 46) / 932));
-              const normY = Math.max(0, Math.min(1, (bw.tipY - 94) / 360));
-              const writeArmX = -1.22 - normY * 0.28 + Math.sin(t * 20) * 0.025;
-              const writeArmY = -0.36 + normX * 0.56;
-              const writeArmZ = 0.20 + normX * 0.22 + Math.cos(t * 16) * 0.02;
-              const writeForeX = -0.56 + normY * 0.18 + Math.sin(t * 22) * 0.03;
-              const writeForeZ = -0.14 + Math.sin(t * 18) * 0.025;
-              const blend = Math.min(1, dt * 8.5);
-              rightArmPivot.rotation.x += (writeArmX - rightArmPivot.rotation.x) * blend;
-              rightArmPivot.rotation.y += (writeArmY - rightArmPivot.rotation.y) * blend;
-              rightArmPivot.rotation.z += (writeArmZ - rightArmPivot.rotation.z) * blend;
-              rightForearmPivot.rotation.x += (writeForeX - rightForearmPivot.rotation.x) * blend;
-              rightForearmPivot.rotation.z += (writeForeZ - rightForearmPivot.rotation.z) * blend;
+          } else if (pageHoldTimer > 0 && !isWiping) {
+            pageHoldTimer -= dt;
+            if (pageHoldTimer <= 0 && state.boardPages && state.boardPageIndex + 1 < state.boardPages.length) {
+              beginBoardWipe("", false, 0.96, state.boardPages, state.boardPageIndex + 1);
             }
           }
         }
@@ -4462,6 +5361,53 @@
       return layoutFullBoardChalk(rawText).lines;
     }
 
+    function splitReplyIntoBoardPages(rawText) {
+      const cleaned = String(rawText || "")
+        .replace(/\*\*/g, "")
+        .replace(/[`#_*]/g, "")
+        .replace(/\r/g, "")
+        .replace(/[ \t]+/g, " ")
+        .trim();
+      if (!cleaned) return [];
+      const maxCharsPerPage = 230;
+      const sentences = cleaned.split(/(?<=[.!?।])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+      const pages = [];
+      let current = "";
+      for (const sent of sentences) {
+        const candidate = current ? `${current} ${sent}` : sent;
+        if (candidate.length <= maxCharsPerPage) {
+          current = candidate;
+        } else {
+          if (current) pages.push(current);
+          if (sent.length <= maxCharsPerPage) {
+            current = sent;
+          } else {
+            const words = sent.split(" ");
+            let chunk = "";
+            for (const w of words) {
+              const nxt = chunk ? `${chunk} ${w}` : w;
+              if (nxt.length <= maxCharsPerPage) {
+                chunk = nxt;
+              } else {
+                if (chunk) pages.push(chunk);
+                chunk = w;
+              }
+            }
+            current = chunk;
+          }
+        }
+      }
+      if (current) pages.push(current);
+      return pages.slice(0, 6);
+    }
+
+    function launchBoardPage(pages, pageIndex = 0) {
+      state.boardPages = Array.isArray(pages) ? pages : [];
+      state.boardPageIndex = pageIndex;
+      const pageText = state.boardPages[pageIndex] || "";
+      launchBoardWriting(pageText);
+    }
+
     function launchBoardWriting(replyText) {
       const layout = layoutFullBoardChalk(replyText);
       const firstSlot = layout.slots[0];
@@ -4478,12 +5424,14 @@
       updateDockStatus();
     }
 
-    function beginBoardWipe(pendingReply = "", clearOnly = false, duration = 0.68) {
+    function beginBoardWipe(pendingReply = "", clearOnly = false, duration = 0.92, pendingPages = null, pendingPageIndex = 0) {
       state.boardWrite.active = false;
       state.boardWipe.active = true;
       state.boardWipe.progress = 0;
       state.boardWipe.duration = duration;
       state.boardWipe.pendingReply = pendingReply;
+      state.boardWipe.pendingPages = pendingPages;
+      state.boardWipe.pendingPageIndex = pendingPageIndex;
       state.boardWipe.clearOnly = Boolean(clearOnly);
       state.boardWipe.sweepY = 165;
       state.boardWipe.dustPuffs = [];
@@ -4493,7 +5441,15 @@
 
     function startBoardWriting(replyText) {
       if (!String(replyText || "").trim()) return;
-      beginBoardWipe(replyText, false, 0.68);
+      const pages = splitReplyIntoBoardPages(replyText);
+      state.boardPages = pages;
+      state.boardPageIndex = 0;
+      const hasExisting = Boolean(state.boardWrite && state.boardWrite.lines && state.boardWrite.lines.length > 0);
+      if (hasExisting) {
+        beginBoardWipe("", false, 0.92, pages, 0);
+      } else {
+        launchBoardPage(pages, 0);
+      }
     }
 
     function stopAllBabaActivity(opts = {}) {
@@ -4606,51 +5562,97 @@
         "male", "mister", "man", "rishi", "prabhat", "madhur", "bashkar",
         "bhaskar", "pradeep", "ravi", "hemant", "neel", "arjun", "dev",
         "bhabani", "naren", "sumit", "daniel", "oliver", "arthur", "george",
-        "james", "david", "mark", "alex", "fred", "thomas", "aaron", "guy",
+        "james", "david", "mark", "alex", "thomas", "aaron", "guy", "ryan",
+        "andrew", "brian", "christopher", "eric", "steffan", "william",
+        "gordon", "lee", "malcolm", "reed", "nathan", "evan",
         "wavenet-b", "wavenet-d", "neural2-b", "neural2-d", "standard-b",
-        "standard-d", "studio-b"
+        "standard-d", "studio-b", "studio-d"
       ];
       const femaleHints = [
         "female", "woman", "girl", "heera", "kalpana", "swara", "neerja",
         "tanishaa", "nabanita", "veena", "lekha", "sangeeta", "kanya",
         "moira", "samantha", "karen", "tessa", "serena", "kate", "victoria",
         "zira", "susan", "hazel", "priya", "ananya", "isha", "kavya",
-        "meera", "aditi", "raveena", "wavenet-a", "wavenet-c", "neural2-a",
+        "meera", "aditi", "raveena", "ava", "allison", "aria", "jenny",
+        "sonia", "libby", "sara", "wavenet-a", "wavenet-c", "neural2-a",
         "neural2-c", "standard-a", "standard-c"
       ];
+      const noveltyBad = ["albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "deranged", "good news", "hysterical", "organ", "trinoids", "whisper", "zarvox", "espeak", "compact", "fred"];
       const hasWord = (hint) => new RegExp(`(?:^|[^a-z0-9])${hint}(?:$|[^a-z0-9])`).test(hay);
       for (const hint of maleHints) {
-        if (hasWord(hint)) score += 30;
+        if (hasWord(hint)) score += 36;
       }
       for (const hint of femaleHints) {
-        if (hasWord(hint)) score -= 35;
+        if (hasWord(hint)) score -= 42;
       }
-      if (hay.includes("natural") || hay.includes("enhanced") || hay.includes("premium") || hay.includes("neural")) {
-        score += 8;
+      for (const bad of noveltyBad) {
+        if (hay.includes(bad)) score -= 80;
       }
-      if (hay.includes("google")) score += 4;
+      if (hay.includes("natural") || hay.includes("enhanced") || hay.includes("premium") || hay.includes("neural") || hay.includes("online")) {
+        score += 14;
+      }
+      if (hay.includes("google")) score += 6;
       if (voice.default) score += 1;
       return score;
     }
 
-    function pickBestVoice() {
-      if (!("speechSynthesis" in window)) return null;
+    function getRankedVoicesForMode() {
+      if (!("speechSynthesis" in window)) return [];
       const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
+      if (!voices.length) return [];
       const priority = state.mode === "hindi"
-        ? ["hi-IN", "hi", "en-IN", "en-US", "en-GB"]
-        : ["en-IN", "en-US", "en-GB", "en"];
+        ? ["hi-in", "hi", "en-in", "en-gb", "en-us"]
+        : ["en-in", "en-gb", "en-us", "en"];
+      const pool = [];
+      const seen = new Set();
       for (const code of priority) {
-        const matches = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase()));
-        if (matches.length) {
-          matches.sort((a, b) => scoreVoicePreference(b) - scoreVoicePreference(a));
-          return matches[0];
+        const matches = voices
+          .filter((v) => v.lang && v.lang.toLowerCase().startsWith(code))
+          .sort((a, b) => scoreVoicePreference(b) - scoreVoicePreference(a));
+        for (const m of matches) {
+          const id = m.voiceURI || m.name;
+          if (!seen.has(id)) {
+            seen.add(id);
+            pool.push(m);
+          }
         }
       }
-      const ranked = [...voices].sort((a, b) => scoreVoicePreference(b) - scoreVoicePreference(a));
-      return ranked[0] || voices[0];
+      if (!pool.length) {
+        return [...voices].sort((a, b) => scoreVoicePreference(b) - scoreVoicePreference(a));
+      }
+      return pool;
     }
 
+    function pickBestVoice() {
+      const ranked = getRankedVoicesForMode();
+      if (!ranked.length) return null;
+      if (state.selectedVoiceURI) {
+        const exact = (window.speechSynthesis.getVoices() || []).find((v) => v.voiceURI === state.selectedVoiceURI);
+        if (exact) return exact;
+      }
+      return ranked[0];
+    }
+
+    function populateVoicePicker() {
+      const sel = document.getElementById("voice-select");
+      if (!sel) return;
+      const ranked = getRankedVoicesForMode().slice(0, 18);
+      if (!ranked.length) {
+        sel.innerHTML = `<option value="">Auto (Default Male)</option>`;
+        return;
+      }
+      const chosen = pickBestVoice();
+      sel.innerHTML = `<option value="">Auto (Best Male)</option>` + ranked.map((v) => {
+        const isSel = state.selectedVoiceURI && state.selectedVoiceURI === v.voiceURI;
+        const label = `${v.name} (${v.lang})`.slice(0, 44);
+        return `<option value="${escapeHtml(v.voiceURI)}"${isSel ? " selected" : ""}>${escapeHtml(label)}</option>`;
+      }).join("");
+      if (!state.selectedVoiceURI && chosen) {
+        sel.title = `Active auto voice: ${chosen.name} (${chosen.lang})`;
+      }
+    }
+
+    let speechQueueToken = 0;
     function speakText(rawText) {
       if (state.voiceMuted) {
         updateDockStatus();
@@ -4663,72 +5665,201 @@
         return;
       }
       stopSpeaking();
+      const token = ++speechQueueToken;
 
-      const utt = new SpeechSynthesisUtterance(clean);
-      const voice = pickBestVoice();
-      if (voice) {
-        utt.voice = voice;
-        utt.lang = voice.lang;
-      } else {
-        utt.lang = state.mode === "hindi" ? "hi-IN" : "en-IN";
+      // Split into natural sentence chunks so iOS Safari never drops long answers
+      const rawChunks = clean.split(/(?<=[.!?।])\s+/).map((s) => s.trim()).filter(Boolean);
+      const chunks = [];
+      for (const rc of rawChunks) {
+        if (rc.length <= 200) {
+          chunks.push(rc);
+        } else {
+          const parts = rc.match(/.{1,190}(?:\s|$)/g) || [rc];
+          parts.forEach((p) => { if (p.trim()) chunks.push(p.trim()); });
+        }
       }
-      // Slightly deeper professor pitch and measured rate for clarity
-      utt.rate = 0.89;
-      utt.pitch = 0.84;
+      if (!chunks.length) return;
 
+      const voice = pickBestVoice();
       let lastBoundaryMs = 0;
-      utt.onstart = () => {
-        state.isSpeaking = true;
-        state.lipTarget = 0.65;
-        captionBar.textContent = clean.slice(0, 180) + (clean.length > 180 ? "…" : "");
-        if (!state.drawerOpen && state.screen === "classroom") captionBar.classList.add("visible");
-        updateDockStatus();
+      let chunkIdx = 0;
 
-        // Smooth syllable animation fallback so Baba lip-syncs in every browser
+      const startLipFallback = () => {
         clearInterval(state.syllableTimer);
         let step = 0;
         state.syllableTimer = setInterval(() => {
           if (!state.isSpeaking) return;
           if (Date.now() - lastBoundaryMs > 180) {
             step += 1;
-            state.lipTarget = step % 5 === 0 ? 0.14 : 0.35 + ((Math.sin(step * 1.9) + 1) * 0.32);
+            state.lipTarget = step % 5 === 0 ? 0.14 : 0.34 + ((Math.sin(step * 1.9) + 1) * 0.34);
           }
-        }, 95);
+        }, 92);
       };
 
-      utt.onboundary = () => {
-        lastBoundaryMs = Date.now();
-        state.lipTarget = 0.55 + Math.random() * 0.42;
-      };
-
-      const finish = () => {
-        if (activeUtterance === utt) {
+      const speakNext = () => {
+        if (token !== speechQueueToken || state.voiceMuted) return;
+        if (chunkIdx >= chunks.length) {
           stopSpeaking();
+          return;
+        }
+        const piece = chunks[chunkIdx++];
+        const utt = new SpeechSynthesisUtterance(piece);
+        if (voice) {
+          utt.voice = voice;
+          utt.lang = voice.lang;
+        } else {
+          utt.lang = state.mode === "hindi" ? "hi-IN" : "en-IN";
+        }
+        // Warm, human male professor tone tuned per language
+        utt.rate = state.mode === "hindi" ? 0.90 : 0.93;
+        utt.pitch = state.mode === "hindi" ? 0.85 : 0.87;
+        utt.volume = 1.0;
+
+        utt.onstart = () => {
+          if (token !== speechQueueToken) return;
+          state.isSpeaking = true;
+          state.lipTarget = 0.62;
+          captionBar.textContent = piece.slice(0, 180) + (piece.length > 180 ? "…" : "");
+          if (!state.drawerOpen && state.screen === "classroom") captionBar.classList.add("visible");
+          updateDockStatus();
+          startLipFallback();
+        };
+        utt.onboundary = () => {
+          lastBoundaryMs = Date.now();
+          state.lipTarget = 0.55 + Math.random() * 0.42;
+        };
+        utt.onend = () => {
+          if (token !== speechQueueToken) return;
+          setTimeout(speakNext, 95);
+        };
+        utt.onerror = () => {
+          if (token !== speechQueueToken) return;
+          stopSpeaking();
+        };
+
+        activeUtterance = utt;
+        try { window.speechSynthesis.resume(); } catch {}
+        try {
+          window.speechSynthesis.speak(utt);
+        } catch {
+          stopSpeaking();
+          showToast("Speech playback unavailable right now.");
         }
       };
-      utt.onend = finish;
-      utt.onerror = () => {
-        if (activeUtterance === utt) {
-          stopSpeaking();
-          showToast("Couldn't play audio on this device. Check sound settings.");
-        }
-      };
 
-      activeUtterance = utt;
-      try {
-        // iOS Safari resume guard before speaking
-        window.speechSynthesis.resume();
-      } catch {}
-      try {
-        window.speechSynthesis.speak(utt);
-      } catch {
-        stopSpeaking();
-        showToast("Speech playback unavailable right now.");
-      }
+      speakNext();
     }
 
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => { /* warm voice cache */ };
+      window.speechSynthesis.onvoiceschanged = () => { populateVoicePicker(); };
+      setTimeout(populateVoicePicker, 250);
+    }
+
+    /* ------------------------------------------------------------------
+       VOICE RECORDER: Start -> Live Transcript + Timer -> Stop / Send
+    ------------------------------------------------------------------ */
+    let recTimerInterval = null;
+    let recStartMs = 0;
+    let recDraftText = "";
+    let recShouldSendOnEnd = false;
+    let recCancelled = false;
+
+    const getEffectiveMicLang = () => {
+      if (state.micLang) return state.micLang;
+      return state.mode === "hindi" ? "hi-IN" : "en-IN";
+    };
+
+    const syncRecLangChip = () => {
+      const chip = document.getElementById("rec-lang-chip");
+      if (chip) chip.textContent = getEffectiveMicLang();
+    };
+
+    const formatRecTime = (ms) => {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    };
+
+    const openRecorderBar = (recording = true) => {
+      const bar = document.getElementById("voice-recorder-bar");
+      const label = document.getElementById("rec-state-label");
+      const stopBtn = document.getElementById("btn-rec-stop");
+      if (!bar) return;
+      syncRecLangChip();
+      bar.classList.add("open");
+      bar.setAttribute("aria-hidden", "false");
+      if (label) label.textContent = recording ? "Recording..." : "Recorded — tap Send";
+      if (stopBtn) stopBtn.style.display = recording ? "inline-flex" : "none";
+    };
+
+    const closeRecorderBar = () => {
+      const bar = document.getElementById("voice-recorder-bar");
+      if (!bar) return;
+      bar.classList.remove("open");
+      bar.setAttribute("aria-hidden", "true");
+      clearInterval(recTimerInterval);
+      recTimerInterval = null;
+    };
+
+    function stopMicOnly() {
+      recShouldSendOnEnd = false;
+      recCancelled = false;
+      if (recognition) {
+        try { recognition.stop(); } catch {}
+      }
+      state.isListening = false;
+      clearInterval(recTimerInterval);
+      recTimerInterval = null;
+      const label = document.getElementById("rec-state-label");
+      const stopBtn = document.getElementById("btn-rec-stop");
+      if (label) label.textContent = recDraftText ? "Stopped — ready to send" : "No speech captured";
+      if (stopBtn) stopBtn.style.display = "none";
+      if (recDraftText) chatInput.value = recDraftText;
+      updateDockStatus();
+    }
+
+    function sendRecordedSpeech() {
+      const q = (recDraftText || chatInput.value || "").trim();
+      if (state.isListening && recognition) {
+        recShouldSendOnEnd = true;
+        recCancelled = false;
+        try { recognition.stop(); } catch {}
+        return;
+      }
+      closeRecorderBar();
+      if (q) {
+        setDrawerOpen(true);
+        askBaba(q);
+      } else {
+        showToast("Speak a question first, then tap Send.");
+      }
+    }
+
+    function cancelRecording() {
+      recCancelled = true;
+      recShouldSendOnEnd = false;
+      recDraftText = "";
+      if (recognition) {
+        try { recognition.abort(); } catch {}
+      }
+      state.isListening = false;
+      closeRecorderBar();
+      updateDockStatus();
+    }
+
+    function cycleMicLang() {
+      const order = ["en-IN", "hi-IN", "as-IN"];
+      const curr = getEffectiveMicLang();
+      const next = order[(order.indexOf(curr) + 1) % order.length];
+      state.micLang = next;
+      try { localStorage.setItem("eb_mic_lang", next); } catch {}
+      syncRecLangChip();
+      showToast(`Mic language: ${next === "as-IN" ? "Assamese (as-IN)" : next === "hi-IN" ? "Hindi (hi-IN)" : "English (en-IN)"}`);
+      if (state.isListening) {
+        cancelRecording();
+        setTimeout(() => toggleMic(), 180);
+      }
     }
 
     function toggleMic() {
@@ -4741,36 +5872,56 @@
       }
 
       if (state.isListening && recognition) {
-        try { recognition.stop(); } catch {}
+        stopMicOnly();
         return;
       }
 
       stopAllBabaActivity();
+      recDraftText = "";
+      recShouldSendOnEnd = false;
+      recCancelled = false;
+      const transcriptEl = document.getElementById("rec-transcript");
+      const timerEl = document.getElementById("rec-timer");
+      if (transcriptEl) transcriptEl.textContent = "Speak your question now...";
+      if (timerEl) timerEl.textContent = "0:00";
+
       recognition = new SpeechRec();
-      recognition.lang = state.mode === "hindi" ? "hi-IN" : "en-IN";
+      recognition.lang = getEffectiveMicLang();
+      recognition.continuous = true;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       let finalTranscript = "";
       recognition.onstart = () => {
         state.isListening = true;
+        recStartMs = Date.now();
+        openRecorderBar(true);
+        clearInterval(recTimerInterval);
+        recTimerInterval = setInterval(() => {
+          if (timerEl) timerEl.textContent = formatRecTime(Date.now() - recStartMs);
+        }, 250);
         updateDockStatus();
       };
       recognition.onresult = (event) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalTranscript += piece;
+          if (event.results[i].isFinal) finalTranscript += piece + " ";
           else interim += piece;
         }
-        chatInput.value = (finalTranscript || interim).trim();
+        recDraftText = (finalTranscript + interim).trim();
+        if (transcriptEl) transcriptEl.textContent = recDraftText || "Listening...";
+        chatInput.value = recDraftText;
       };
       recognition.onerror = (event) => {
         state.isListening = false;
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
         updateDockStatus();
-        if (event.error === "language-not-supported" && recognition.lang === "hi-IN") {
-          showToast("Hindi mic pack unavailable; try typing or switching to English mode.");
+        if (event.error === "language-not-supported") {
+          showToast(`${recognition.lang} mic pack unavailable; tap language chip to switch.`);
         } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          closeRecorderBar();
           showToast("Microphone permission denied. Enable mic access to speak.");
         } else if (event.error !== "aborted" && event.error !== "no-speech") {
           showToast("Mic error. Please try again or type your question.");
@@ -4778,11 +5929,26 @@
       };
       recognition.onend = () => {
         state.isListening = false;
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
         updateDockStatus();
-        const q = chatInput.value.trim();
-        if (q) {
-          setDrawerOpen(true);
-          askBaba(q);
+        if (recCancelled) {
+          closeRecorderBar();
+          return;
+        }
+        const q = (recDraftText || chatInput.value || "").trim();
+        if (recShouldSendOnEnd) {
+          recShouldSendOnEnd = false;
+          closeRecorderBar();
+          if (q) {
+            setDrawerOpen(true);
+            askBaba(q);
+          }
+        } else {
+          openRecorderBar(false);
+          const label = document.getElementById("rec-state-label");
+          if (label) label.textContent = q ? "Stopped — tap Send to AI" : "No speech captured";
+          if (q) chatInput.value = q;
         }
       };
 
@@ -4790,6 +5956,7 @@
         recognition.start();
       } catch {
         state.isListening = false;
+        closeRecorderBar();
         updateDockStatus();
         showToast("Could not start microphone.");
       }
@@ -4812,6 +5979,8 @@
         state.lastBabaReply = state.messages[0].text;
         renderMessages();
       }
+      populateVoicePicker();
+      syncRecLangChip();
       if (state.activeModal) openModal(state.activeModal);
     }
 
@@ -4852,19 +6021,23 @@
 
     function enterClassroom() {
       state.screen = "classroom";
+      document.body.classList.add("in-classroom");
       menuOverlay.classList.add("hidden");
       classroomHud.classList.add("visible");
       classroomHud.setAttribute("aria-hidden", "false");
-      state.waveTimer = 1.9;
+      triggerBabaEmotion("wave", 2.2, true);
       updateCameraGoal();
+      populateVoicePicker();
     }
 
     function backToMenu() {
       stopSpeaking();
       if (state.focusMode) exitFocusFullscreen();
       setDrawerOpen(false);
+      closeRecorderBar();
       closeModal();
       state.screen = "menu";
+      document.body.classList.remove("in-classroom");
       classroomHud.classList.remove("visible");
       classroomHud.setAttribute("aria-hidden", "true");
       menuOverlay.classList.remove("hidden");
@@ -5009,6 +6182,8 @@
           pushMessage("baba", data.reply);
           state.lastBabaReply = data.reply;
           state.nodTimer = 1.2;
+          const emo = detectEmotionFromText(data.reply);
+          triggerBabaEmotion(emo, 4.0);
           startBoardWriting(data.reply);
           speakText(data.reply);
         }
@@ -5049,6 +6224,94 @@
       } else if (type === "formulas") {
         modalTitle.textContent = state.mode === "hindi" ? "कक्षा 10 के सूत्र" : "Class 10 Formulas";
         renderFormulasModal();
+      } else if (type === "credits") {
+        modalTitle.textContent = "Credits & Creator";
+        renderCreditsModal();
+      } else if (type === "install") {
+        modalTitle.textContent = "Hide Browser Tabs • Fullscreen App";
+        renderInstallModal();
+      }
+    }
+
+    function renderCreditsModal() {
+      modalBody.innerHTML = `
+        <div class="credits-stage">
+          <span class="credits-sparkle" style="top:14px;left:18%;animation-delay:0s">✦</span>
+          <span class="credits-sparkle" style="top:24px;right:16%;animation-delay:0.8s">✧</span>
+          <span class="credits-sparkle" style="bottom:32px;left:12%;animation-delay:1.4s">✦</span>
+          <span class="credits-sparkle" style="bottom:20px;right:14%;animation-delay:0.5s">★</span>
+          <div class="credits-avatar-ring">
+            <div class="credits-avatar-inner">SD</div>
+          </div>
+          <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-dim);font-weight:700;">Conceptualized &amp; Built With Passion By</div>
+          <div class="credits-name-hero">Sebabrat Das</div>
+          <div class="credits-role-pill">✨ Creator • Einstein Baba 3D Classroom</div>
+          <p style="margin:0 auto;max-width:440px;font-size:12.5px;line-height:1.5;color:var(--ink-muted);">
+            Bringing Class 10 General Science to life with an expressive 3D Albert Einstein Baba, live chalkboard writing, natural male English &amp; Hindi speech, and seamless Assamese question understanding.
+          </p>
+          <div class="credits-cards-grid">
+            <div class="credits-mini-card">
+              <strong>🧑‍🏫 Real Teacher Sync</strong>
+              Albert faces the board, tracks every chalk line, and wipes with the felt duster when filled.
+            </div>
+            <div class="credits-mini-card">
+              <strong>🧠 Human Emotions</strong>
+              IQ genius halo, Eureka lightbulb, Solved starburst, Laugh bounce &amp; greeting wave.
+            </div>
+            <div class="credits-mini-card">
+              <strong>🎙 Natural Voice &amp; Mic</strong>
+              Male EN/HI voice tuning, Assamese-aware answers, and Record → Stop → Send mic bar.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInstallModal() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      modalBody.innerHTML = `
+        <div style="font-size:12.5px;line-height:1.48;color:var(--ink-muted);">
+          ${isStandalone
+            ? "✅ You are already running <strong>Einstein Baba</strong> in true fullscreen app mode with zero browser tabs!"
+            : "Mobile browsers (especially <strong>Safari on iPhone/iPad</strong>) lock the upper tab &amp; address bar inside normal browser tabs. Launch Einstein Baba as a <strong>Home Screen App</strong> to hide <em>all</em> upper tabs and show only our 3D classroom!"}
+        </div>
+        <div class="install-steps">
+          <div class="install-step">
+            <div class="install-step-num">1</div>
+            <div><strong>${isIOS ? "iPhone / iPad Safari" : "On iPhone / iPad Safari"}:</strong> Tap the <strong>Share</strong> icon <span style="display:inline-block;padding:0 5px;border-radius:5px;background:rgba(255,255,255,0.1)">↑</span> in the toolbar, scroll down, and tap <strong>Add to Home Screen</strong>.</div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">2</div>
+            <div>Open <strong>Einstein Baba</strong> from your Home Screen icon. The upper browser tabs, bookmarks bar, and URL bar disappear completely!</div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">3</div>
+            <div><strong>Android Chrome / Desktop:</strong> Tap the button below to install or enter true fullscreen immediately.</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:flex-end;">
+          ${deferredInstallPrompt ? `<button id="btn-modal-pwa-install" class="btn-primary" type="button" style="min-height:36px;padding:6px 14px;font-size:12.5px;">📲 Install Fullscreen App</button>` : ""}
+          <button id="btn-modal-native-fs" class="btn-glass" type="button" style="min-height:36px;padding:6px 14px;font-size:12.5px;">⛶ Try Fullscreen Now</button>
+        </div>
+      `;
+      const pwaBtn = document.getElementById("btn-modal-pwa-install");
+      if (pwaBtn && deferredInstallPrompt) {
+        pwaBtn.addEventListener("click", async () => {
+          try {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+          } catch {}
+          deferredInstallPrompt = null;
+          closeModal();
+        });
+      }
+      const fsBtn = document.getElementById("btn-modal-native-fs");
+      if (fsBtn) {
+        fsBtn.addEventListener("click", () => {
+          closeModal();
+          enterFocusFullscreen();
+        });
       }
     }
 
@@ -5365,6 +6628,54 @@
     });
 
     /* ------------------------------------------------------------------
+       NEW FEATURE BINDINGS: CREDITS, INSTALL APP, EMOTIONS, RECORDER, VOICE
+    ------------------------------------------------------------------ */
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    const menuCreditsBtn = document.getElementById("btn-menu-credits");
+    if (menuCreditsBtn) menuCreditsBtn.addEventListener("click", () => openModal("credits"));
+    const hudCreditsBtn = document.getElementById("btn-hud-credits");
+    if (hudCreditsBtn) hudCreditsBtn.addEventListener("click", () => openModal("credits"));
+
+    const menuInstallBtn = document.getElementById("btn-menu-install");
+    if (menuInstallBtn) menuInstallBtn.addEventListener("click", () => openModal("install"));
+    const appModeBtn = document.getElementById("btn-app-mode");
+    if (appModeBtn) appModeBtn.addEventListener("click", () => openModal("install"));
+
+    document.querySelectorAll(".emo-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const emo = btn.dataset.emo;
+        triggerBabaEmotion(emo, 3.6);
+      });
+    });
+
+    const recStopBtn = document.getElementById("btn-rec-stop");
+    if (recStopBtn) recStopBtn.addEventListener("click", stopMicOnly);
+    const recSendBtn = document.getElementById("btn-rec-send");
+    if (recSendBtn) recSendBtn.addEventListener("click", sendRecordedSpeech);
+    const recCancelBtn = document.getElementById("btn-rec-cancel");
+    if (recCancelBtn) recCancelBtn.addEventListener("click", cancelRecording);
+    const recLangChip = document.getElementById("rec-lang-chip");
+    if (recLangChip) recLangChip.addEventListener("click", cycleMicLang);
+
+    const voiceSel = document.getElementById("voice-select");
+    if (voiceSel) {
+      voiceSel.addEventListener("change", () => {
+        state.selectedVoiceURI = voiceSel.value;
+        try { localStorage.setItem("eb_voice_uri", state.selectedVoiceURI); } catch {}
+        const chosen = pickBestVoice();
+        if (chosen) {
+          showToast(`Voice set: ${chosen.name}`);
+          if (!state.voiceMuted) speakText(state.mode === "hindi" ? "नमस्ते, मैं आइंस्टाइन बाबा हूँ।" : "Hello my friend! I am Albert Einstein Baba.");
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------
        INITIALIZE
     ------------------------------------------------------------------ */
     document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
@@ -5372,6 +6683,8 @@
     syncChapterLabels();
     renderStarterChips();
     renderNotesPane();
+    populateVoicePicker();
+    syncRecLangChip();
 
     const firstGreeting = welcomeMessage();
     state.lastBabaReply = firstGreeting;
