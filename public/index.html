@@ -3302,6 +3302,9 @@
         <button id="btn-hud-chapter" class="hud-pill chapter-pill" type="button" title="Switch chapter">
           <span id="hud-chapter-label">অধ্যায় ১ • ৰাসায়নিক বিক্ৰিয়া আৰু সমীকৰণ</span>
         </button>
+        <button id="btn-exit-chapter" class="hud-pill" type="button" title="Exit current chapter" style="display:none; background:rgba(190,48,48,0.88); color:#fff; border:1px solid rgba(255,180,180,0.45); padding:0 12px; gap:4px; font-weight:700;">
+          <span id="btn-exit-chapter-label">✕ এৰক</span>
+        </button>
       </div>
 
       <div class="hud-cluster">
@@ -9808,7 +9811,26 @@
               outPages.push(...splitReplyIntoBoardPages(sec));
             }
           }
-          return outPages.filter(Boolean).slice(0, 12);
+          const mergedPages = [];
+          const headingOnlyRe = /^(?:ধাৰণা|Concept)\s*[0-9০-৯]+[^\n]*$/i;
+          for (let i = 0; i < outPages.length; i++) {
+            const cur = outPages[i];
+            if (!cur) continue;
+            const isHeadingOrTiny =
+              (!cur.includes("\n") && headingOnlyRe.test(cur)) ||
+              (cur.length < 72 && !/[।!?]$/.test(cur));
+            if (isHeadingOrTiny && i + 1 < outPages.length) {
+              const combined = `${cur}\n${outPages[i + 1]}`;
+              const fitsCombined = !ctxAi ? combined.length <= 380 : !wrapTextIntoSlots(combined, ctxAi, 14).overflow;
+              if (fitsCombined) {
+                mergedPages.push(combined);
+                i += 1;
+                continue;
+              }
+            }
+            mergedPages.push(cur);
+          }
+          return mergedPages.filter(Boolean).slice(0, 12);
         }
       }
       const cleaned = rawStr
@@ -10838,6 +10860,8 @@
     function syncChapterLabels() {
       if (!state.userChoseChapter) {
         hudChapterLabel.textContent = isAs() ? "✨ যিকোনো প্ৰশ্ন / অধ্যায়" : "✨ Open Topics / Chapters";
+        const _exBtn = document.getElementById("btn-exit-chapter");
+        if (_exBtn) _exBtn.style.display = "none";
         menuChapterPreview.textContent = isAs() ? "মুকলি বিজ্ঞান • ১–১৬ অধ্যায়" : "Open Lab • Ch 1–16";
         drawerChapterTitle.textContent = isAs() ? "আইনষ্টাইন বাবা • মুকলি ক্লাছ" : "Einstein Baba • Open Lab";
         drawerChapterSub.textContent = isAs()
@@ -10853,6 +10877,10 @@
         ? `অধ্যায় ${toAssameseDigits(ch.num)} • ${ch.as}`
         : `Ch ${ch.num} • ${ch.en}`;
       hudChapterLabel.textContent = label;
+      const _exBtnOn = document.getElementById("btn-exit-chapter");
+      const _exLblOn = document.getElementById("btn-exit-chapter-label");
+      if (_exBtnOn) _exBtnOn.style.display = state.userChoseChapter ? "inline-flex" : "none";
+      if (_exLblOn) _exLblOn.textContent = isAs() ? "✕ এৰক" : "✕ Exit";
       menuChapterPreview.textContent = label;
       drawerChapterTitle.textContent = label;
       drawerChapterSub.textContent = isAs()
@@ -11882,6 +11910,19 @@
 
     document.getElementById("btn-back-menu").addEventListener("click", backToMenu);
     document.getElementById("btn-hud-chapter").addEventListener("click", () => openModal("chapters"));
+    const _btnExitChapter = document.getElementById("btn-exit-chapter");
+    if (_btnExitChapter) {
+      _btnExitChapter.addEventListener("click", () => {
+        stopAllBabaActivity({ clearBoard: true, resetCamera: true });
+        state.userChoseChapter = false;
+        applyChapterRoomTheme(state.chapterNum);
+        syncAllUI();
+        updateDockStatus();
+        showToast(isAs()
+          ? "অধ্যায়ৰ পৰা বাহিৰ ওলালোঁ — এতিয়া যিকোনো প্ৰশ্ন সোধক!"
+          : "Exited chapter — you can ask anything now!");
+      });
+    }
     const dtabChapters = document.getElementById("dtab-chapters");
     if (dtabChapters) dtabChapters.addEventListener("click", () => openModal("chapters"));
     document.getElementById("btn-hud-mysteries").addEventListener("click", () => openModal("mysteries"));
