@@ -4840,7 +4840,14 @@
     }
 
     function normalizeAssameseClient(text) {
-      return String(text || "").replace(/\u09B0/g, "\u09F0");
+      let s = String(text || "").normalize("NFC");
+      s = s.replace(/\u09B0/g, "\u09F0");
+      s = s.replace(/[\uFFFD\u200B\uFEFF]/g, "");
+      s = s.replace(/([\u0980-\u09FF])θ([\u0980-\u09FF])/g, "$1ঙ্গ$2");
+      s = s.replace(/([\u0980-\u09FF])β([\u0980-\u09FF])/g, "$1ভ$2");
+      s = s.replace(/β([\u0980-\u09FF])/g, "ভ$1");
+      s = s.replace(/\u09BE\u09BF/g, "\u09BE");
+      return s;
     }
 
     function toAssameseDigits(val) {
@@ -5364,6 +5371,10 @@
     let madFireSystem = null;
     let madFireArr = [];
     let madFireSpawnIdx = 0;
+    let roomWallMatRef = null;
+    let chapterDecorGroup = null;
+    let chapterDecorModels = {};
+    let currentRoomThemeKey = "";
     let fxTiredGroup = null;
     let babaBillboardGroup = null;
     let bbSlateMeshRef = null;
@@ -6991,6 +7002,7 @@
       const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72 });
       const darkWoodMat = new THREE.MeshStandardMaterial({ map: darkWoodTex, roughness: 0.68 });
       const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92 });
+      roomWallMatRef = wallMat;
       const brassMat = new THREE.MeshStandardMaterial({ color: 0xdda849, roughness: 0.3, metalness: 0.8 });
 
       // Floor
@@ -7104,6 +7116,69 @@
       boardGroupRef = boardGroup;
 
       scene.add(boardGroup);
+
+      // Subtle Chapter-Synced 3D Room Decoration (mounted cleanly in upper-left corner — zero board collision)
+      {
+        chapterDecorGroup = new THREE.Group();
+        chapterDecorGroup.position.set(-3.35, 3.05, -1.65);
+
+        // Physics accent: miniature rotating golden-cyan atom
+        const physG = new THREE.Group();
+        physG.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 14), new THREE.MeshBasicMaterial({ color: 0xffd54f })));
+        [0.45, -0.45, 1.2].forEach((ang, i) => {
+          const r = new THREE.Mesh(
+            new THREE.TorusGeometry(0.18, 0.009, 8, 32),
+            new THREE.MeshBasicMaterial({ color: i === 0 ? 0x4fc3f7 : (i === 1 ? 0xffb74d : 0xce93d8), transparent: true, opacity: 0.85 })
+          );
+          r.rotation.set(ang, i * 0.8, 0.25);
+          physG.add(r);
+        });
+        physG.visible = false;
+        chapterDecorGroup.add(physG);
+
+        // Chemistry accent: glowing molecular triad
+        const chemG = new THREE.Group();
+        [
+          { x: 0, y: 0.08, z: 0, c: 0x26c6da, r: 0.075 },
+          { x: -0.14, y: -0.07, z: 0.02, c: 0xff7043, r: 0.055 },
+          { x: 0.14, y: -0.07, z: -0.02, c: 0x66bb6a, r: 0.055 }
+        ].forEach((n) => {
+          const s = new THREE.Mesh(new THREE.SphereGeometry(n.r, 14, 14), new THREE.MeshStandardMaterial({ color: n.c, emissive: n.c, emissiveIntensity: 0.35, roughness: 0.3 }));
+          s.position.set(n.x, n.y, n.z);
+          chemG.add(s);
+        });
+        const ringC = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.007, 8, 36), new THREE.MeshBasicMaterial({ color: 0x4dd0e1, transparent: true, opacity: 0.6 }));
+        ringC.rotation.x = Math.PI * 0.38;
+        chemG.add(ringC);
+        chemG.visible = false;
+        chapterDecorGroup.add(chemG);
+
+        // Biology accent: subtle emerald-blue floating helix nodes
+        const bioG = new THREE.Group();
+        for (let i = 0; i < 6; i++) {
+          const yy = -0.15 + i * 0.06;
+          const aa = i * 0.9;
+          const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), new THREE.MeshBasicMaterial({ color: 0x66bb6a }));
+          s1.position.set(Math.cos(aa) * 0.10, yy, Math.sin(aa) * 0.10);
+          const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), new THREE.MeshBasicMaterial({ color: 0x29b6f6 }));
+          s2.position.set(-Math.cos(aa) * 0.10, yy, -Math.sin(aa) * 0.10);
+          bioG.add(s1, s2);
+        }
+        bioG.visible = false;
+        chapterDecorGroup.add(bioG);
+
+        // Environment accent: mini glowing globe + golden ring
+        const envG = new THREE.Group();
+        envG.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), new THREE.MeshStandardMaterial({ color: 0x26a69a, emissive: 0x1b5e20, emissiveIntensity: 0.25, roughness: 0.5 })));
+        const envRing = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.008, 8, 36), new THREE.MeshBasicMaterial({ color: 0xc5e1a5, transparent: true, opacity: 0.8 }));
+        envRing.rotation.x = Math.PI * 0.35;
+        envG.add(envRing);
+        envG.visible = false;
+        chapterDecorGroup.add(envG);
+
+        chapterDecorModels = { phys: physG, chem: chemG, bio: bioG, env: envG };
+        scene.add(chapterDecorGroup);
+      }
 
       // Glowing Fire / Spark / Ember Burst particle system for Mad Genius mode
       {
@@ -7401,13 +7476,8 @@
       // v18 Flying Drifting 3D Paper Notes (subtle magical classroom ambience!)
       window._flyingPapers = [];
       const paperMat = new THREE.MeshStandardMaterial({ color: 0xfbf5e6, side: THREE.DoubleSide, roughness: 0.92 });
-      for (let i = 0; i < 3; i++) {
-        const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.28), paperMat);
-        pm.position.set(-3.2 + i * 2.8, 2.6 + i * 0.3, -0.6 - i * 0.45);
-        pm.userData = { speed: 0.22 + i * 0.07, phase: i * 2.1, baseY: 2.35 + i * 0.28 };
-        scene.add(pm);
-        window._flyingPapers.push(pm);
-      }
+      // Kept clear of the chalkboard so zero flying cards ever block text or Einstein Baba
+      window._flyingPapers = [];
 
       // 1b) COLORFUL PERIODIC TABLE POSTER (Back wall left, beside chalkboard)
       const ptCanvas = document.createElement("canvas");
@@ -8628,6 +8698,11 @@
               }
             }
             if (fMoved) fPos.needsUpdate = true;
+          }
+          if (chapterDecorGroup && chapterDecorModels && currentRoomThemeKey && chapterDecorModels[currentRoomThemeKey]) {
+            const deco = chapterDecorModels[currentRoomThemeKey];
+            deco.rotation.y = t * 0.65;
+            chapterDecorGroup.position.y = 3.05 + Math.sin(t * 1.4) * 0.05;
           }
           if (handConjureGroup) {
             if (state.fxShowcaseTimer > 0) state.fxShowcaseTimer = Math.max(0, state.fxShowcaseTimer - dt);
@@ -10788,10 +10863,36 @@
         : "Ask a science question (e.g., What is Ohm's law?)...";
     }
 
+    const CHAPTER_ROOM_THEMES = {
+      phys: { wallTint: 0xfff3dc, boardEmissive: 0x1d4f59, boardIntensity: 0.42, lampColor: 0xffcf82 },
+      chem: { wallTint: 0xf4fff6, boardEmissive: 0x1b5c46, boardIntensity: 0.42, lampColor: 0xffe09c },
+      bio:  { wallTint: 0xf5ffef, boardEmissive: 0x225a3a, boardIntensity: 0.42, lampColor: 0xffe9b0 },
+      env:  { wallTint: 0xf2fcff, boardEmissive: 0x1d5654, boardIntensity: 0.40, lampColor: 0xfff0c8 }
+    };
+
+    function applyChapterRoomTheme(chapterNum) {
+      const ch = CHAPTERS.find((c) => c.num === chapterNum) || CHAPTERS[0];
+      const key = (ch && ch.subject && CHAPTER_ROOM_THEMES[ch.subject]) ? ch.subject : "chem";
+      const th = CHAPTER_ROOM_THEMES[key];
+      currentRoomThemeKey = key;
+      if (roomWallMatRef && roomWallMatRef.color) roomWallMatRef.color.setHex(th.wallTint);
+      if (boardPlaneMesh && boardPlaneMesh.material && boardPlaneMesh.material.emissive) {
+        boardPlaneMesh.material.emissive.setHex(th.boardEmissive);
+        boardPlaneMesh.material.emissiveIntensity = th.boardIntensity;
+      }
+      if (lampLight && lampLight.color) lampLight.color.setHex(th.lampColor);
+      if (chapterDecorModels) {
+        Object.keys(chapterDecorModels).forEach((k) => {
+          if (chapterDecorModels[k]) chapterDecorModels[k].visible = (k === key);
+        });
+      }
+    }
+
     function selectChapter(num, enter = true) {
       stopAllBabaActivity({ clearBoard: true, resetCamera: true });
       state.userChoseChapter = true;
       state.chapterNum = num;
+      applyChapterRoomTheme(num);
       syncAllUI();
       state.nodTimer = 1.1;
 
@@ -10812,6 +10913,7 @@
       menuOverlay.classList.add("hidden");
       classroomHud.classList.add("visible");
       classroomHud.setAttribute("aria-hidden", "false");
+      applyChapterRoomTheme(state.chapterNum);
       triggerBabaEmotion("wave", 2.2, true);
       syncCameraButtons();
       updateCameraGoal();
@@ -11795,7 +11897,21 @@
       });
     }
     document.getElementById("btn-hud-quality").addEventListener("click", () => applyQuality(state.quality === "high" ? "low" : "high"));
-    btnToggleDrawer.addEventListener("click", () => { SFX.whoosh(); setDrawerOpen(!state.drawerOpen); });
+    btnToggleDrawer.addEventListener("click", () => {
+      SFX.whoosh();
+      const willOpen = !state.drawerOpen;
+      if (willOpen && (state.awaitingUnderstand || state.fxShowcaseTimer > 0)) {
+        // Escape current lesson prompt cleanly so student can ask anything immediately
+        hideUnderstandPrompt();
+        state.fxShowcaseTimer = 0;
+        clearHandHologram();
+        state.madGeniusTimer = 0;
+      }
+      setDrawerOpen(willOpen);
+      if (willOpen && typeof chatInput !== "undefined" && chatInput) {
+        setTimeout(() => { try { chatInput.focus(); } catch {} }, 180);
+      }
+    });
     document.getElementById("btn-close-drawer").addEventListener("click", () => setDrawerOpen(false));
     document.getElementById("btn-drawer-quiz").addEventListener("click", () => openModal("quiz"));
     document.getElementById("btn-drawer-formulas").addEventListener("click", () => openModal("formulas"));
@@ -11959,7 +12075,7 @@
         if (state.activeModal) closeModal();
         else if (state.drawerOpen) setDrawerOpen(false);
         else if (state.focusMode) exitFocusFullscreen();
-        else if (state.cameraMode !== "normal" || state.isAsking || state.boardWrite.active || state.isSpeaking) stopAndResetCamera();
+        else if (state.awaitingUnderstand || state.fxShowcaseTimer > 0 || state.cameraMode !== "normal" || state.isAsking || state.boardWrite.active || state.isSpeaking) stopAndResetCamera();
       }
     });
 
