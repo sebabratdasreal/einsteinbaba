@@ -211,9 +211,9 @@ async function verifyTurnstile(request, env, body) {
   }
 }
 
-async function makeCacheKey(urlOrigin, mode, chapter, intent, question) {
+async function makeCacheKey(urlOrigin, mode, chapter, intent, question, currentConcept = "") {
   const normQ = question.toLowerCase().replace(/\s+/g, " ").trim();
-  const raw = `v1|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}`;
+  const raw = `v2|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}|${(currentConcept || "").slice(0, 80).toLowerCase()}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
   const hex = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -221,7 +221,7 @@ async function makeCacheKey(urlOrigin, mode, chapter, intent, question) {
   return new Request(`${urlOrigin}/__eb_cache/${hex}`, { method: "GET" });
 }
 
-function buildSystemPrompt(mode = "assamese", chapter = "", intent = "") {
+function buildSystemPrompt(mode = "assamese", chapter = "", intent = "", currentConcept = "") {
   const activeMode = normalizeMode(mode);
   const chapterLine = chapter
     ? `Active Class 10 Science Chapter: "${chapter}". Connect your explanation clearly to this chapter when relevant.`
@@ -229,10 +229,10 @@ function buildSystemPrompt(mode = "assamese", chapter = "", intent = "") {
 
   const intentHint =
     intent === "mystery"
-      ? "Focus on the scientific mystery behind the question: explain what we know, why it feels magical, and what scientists are still exploring."
+      ? "Teach this scientific mystery concept-by-concept: Concept 1 sets up the mystery, Concept 2 explains the science behind it, and the final concept closes with what makes it astonishing and complete."
       : intent === "simpler"
-      ? "The student did not understand the previous explanation. Switch to a brand-new everyday analogy, break it into tiny numbered steps, and avoid repeating jargon."
-      : "Explain clearly with a relatable everyday example, key formula/SI units if relevant, and one memorable takeaway.";
+      ? `The student did NOT understand the concept just shown${currentConcept ? `: "${currentConcept}"` : ""}. Re-explain ONLY that specific concept much more simply using a brand-new everyday analogy, tiny clear lines, and zero jargon. Finish cleanly with a short check-in takeaway.`
+      : "Teach strictly ONE concept per board screen: Concept 1 introduces the core idea simply, Concept 2 gives the formula/rule or mechanism, Concept 3 gives a real-life example, and the final concept wraps up cleanly with a complete conclusion.";
 
   const languageRules =
     activeMode === "assamese"
@@ -245,53 +245,63 @@ function buildSystemPrompt(mode = "assamese", chapter = "", intent = "") {
           "- Use Assamese danda '।' (U+0964) for sentence endings.",
           "- NEVER mix Hindi (Devanagari) or Bengali grammar/vocabulary.",
           "- Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard international notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J, E = mc²).",
-          "- Write concise, chalkboard-friendly lines (about 90–170 words) with clear numbered points or bullets.",
         ].join("\n")
       : [
           "LANGUAGE MODE: english (English).",
           "Reply strictly in clear, warm, easy-to-follow English suitable for Class 10 students.",
           "Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard notation.",
-          "Write short, punchy, chalkboard-friendly lines (about 80–160 words).",
         ].join("\n");
 
   return [
-    "You are 'Einstein Baba' (আইনষ্টাইন বাবা), a joyful, witty, expressive, encouraging science teacher inspired by Albert Einstein.",
+    "You are 'Einstein Baba' (আইনষ্টাইন বাবা), a joyful, witty, patient science teacher who teaches ONE concept at a time on a classroom chalkboard.",
     chapterLine,
     languageRules,
-    "Teaching style:",
-    "- Start with a brief, warm, playful opener (vary naturally: curiosity, gentle humor, or 'আহা!' / 'Aha!').",
+    "STRICT CONCEPT-BY-CONCEPT CHALKBOARD FORMAT (MANDATORY):",
     `- ${intentHint}`,
-    "- Include key formulas, balanced equations, and SI units clearly whenever relevant.",
-    "- Include a short, exciting 'জানো নে? / Fun Mystery' spark at the end when natural.",
-    "- Avoid markdown tables or heavy asterisk clutter. Short lines, numbered steps, or simple bullet points work best.",
+    "- ALWAYS split your answer into 2 to 4 concise chalkboard screens using [[BOARD]] on its own line BETWEEN concepts (for 'simpler', 1 or 2 short screens are perfect).",
+    "- EACH [[BOARD]] screen teaches EXACTLY ONE complete concept. Never dump everything onto one board.",
+    "- Put a short, clear heading on line 1 of every concept (e.g. 'ধাৰণা ১: ওমৰ সূত্ৰ' or 'Concept 1: Ohm\'s Law').",
+    "- Below the heading, write ONLY 2 to 4 short, easy-to-read lines (max ~220 characters total per board) so EVERY single word fits big and clearly on the chalkboard for everyone.",
+    "- NEVER truncate, trail off, or leave a sentence incomplete. EVERY [[BOARD]] screen MUST end on a finished sentence ('।', '.', '!', '?').",
+    "- NEVER leave a dangling colon (':'), dash ('—'), or lone number ('1.', '১.') at the end of a screen.",
+    "- Always make the FINAL concept end with a complete wrap-up/takeaway sentence (e.g. a quick summary or 'জানো নে? / Fun Fact') so the lesson never ends abruptly.",
+    "- Do NOT add '[[BOARD]]' at the very start or very end. Do NOT use markdown tables, heavy **asterisks**, or long paragraphs.",
     "- If asked something outside science, gently guide the student back with warmth and curiosity.",
-    "",
-    "CHALKBOARD PAGE BREAK RULES (CRITICAL):",
-    "- Divide your answer into 2 to 4 ready-to-display chalkboard screens using the exact marker [[BOARD]] on its own line between screens.",
-    "- Each [[BOARD]] screen must be ONE complete, self-contained human thought (about 2–4 short lines, ~35–55 words / max ~250 characters).",
-    "- Every [[BOARD]] screen MUST end on a finished sentence ('।', '.', '!', '?').",
-    "- NEVER break a numbered/bulleted point, formula, or heading across [[BOARD]].",
-    "- NEVER end a [[BOARD]] screen with a dangling intro (':', '—', 'ঃ') or a lone number ('1.', '১.', '2.', '২.', '২।'). Always keep each number together with its full explanation.",
-    "- Never put [[BOARD]] at the very beginning or very end of your reply.",
   ].join("\n\n");
+}
+
+function trimToCompleteEnding(text) {
+  const s = String(text || "").trim();
+  if (!s) return "";
+  if (/[।.!?]$/.test(s)) return s;
+  const lastEnd = Math.max(s.lastIndexOf("।"), s.lastIndexOf("."), s.lastIndexOf("!"), s.lastIndexOf("?"));
+  if (lastEnd >= Math.floor(s.length * 0.45)) {
+    return s.slice(0, lastEnd + 1).trim();
+  }
+  return s + (/[\u0980-\u09FF]/.test(s) ? "।" : ".");
 }
 
 function extractGeminiReply(data) {
   const candidates = Array.isArray(data?.candidates) ? data.candidates : [];
   if (candidates.length === 0) {
-    return { text: "", blockReason: data?.promptFeedback?.blockReason || "" };
+    return { text: "", blockReason: data?.promptFeedback?.blockReason || "", truncated: false };
   }
   const first = candidates[0];
   const parts = Array.isArray(first?.content?.parts) ? first.content.parts : [];
-  const text = parts
+  const rawText = parts
     .filter((part) => part && typeof part.text === "string" && !part.thought)
     .map((part) => part.text)
     .join("\n")
     .trim();
 
+  const finishReason = first?.finishReason || "";
+  const truncated = finishReason === "MAX_TOKENS";
+  const text = truncated ? trimToCompleteEnding(rawText) : rawText;
+
   return {
     text,
-    blockReason: first?.finishReason && first.finishReason !== "STOP" ? first.finishReason : "",
+    truncated,
+    blockReason: finishReason && finishReason !== "STOP" && finishReason !== "MAX_TOKENS" ? finishReason : "",
   };
 }
 
@@ -313,7 +323,7 @@ function getModelChain(env) {
 }
 
 function buildGenerationConfig(model, safeMinimal = false) {
-  const cfg = { maxOutputTokens: 1280 };
+  const cfg = { maxOutputTokens: 2048 };
   if (safeMinimal) return cfg;
   if (/^gemini-3\.5-flash-lite/i.test(model)) {
     cfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
@@ -337,10 +347,10 @@ function shouldFallbackForError(status, message) {
   return false;
 }
 
-async function callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, timeoutMs, safeMinimal) {
+async function callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, timeoutMs, safeMinimal, currentConcept = "") {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const requestPayload = {
-    systemInstruction: { parts: [{ text: buildSystemPrompt(mode, chapter, intent) }] },
+    systemInstruction: { parts: [{ text: buildSystemPrompt(mode, chapter, intent, currentConcept) }] },
     contents: [{ role: "user", parts: [{ text: userPrompt }] }],
     generationConfig: buildGenerationConfig(model, safeMinimal),
   };
@@ -418,6 +428,7 @@ async function handleAsk(request, env, ctx) {
 
   const chapter = sanitizeText(body.chapter, MAX_CHAPTER_LENGTH);
   const intent = sanitizeText(body.intent, 24).toLowerCase();
+  const currentConcept = sanitizeText(body.currentConcept, 420);
 
   // Optional Turnstile bot check (auto-enabled once TURNSTILE_SECRET is set)
   const turnstileOk = await verifyTurnstile(request, env, body);
@@ -438,7 +449,7 @@ async function handleAsk(request, env, ctx) {
 
   // Edge Cache lookup BEFORE rate-limit/API key hit (saves huge quota on popular questions!)
   const reqOrigin = new URL(request.url).origin;
-  const cacheKey = await makeCacheKey(reqOrigin, mode, chapter, intent, question);
+  const cacheKey = await makeCacheKey(reqOrigin, mode, chapter, intent, question, currentConcept);
   const edgeCache = caches.default;
   const cachedResp = await edgeCache.match(cacheKey);
   if (cachedResp) {
@@ -520,7 +531,7 @@ async function handleAsk(request, env, ctx) {
       }
 
       const attemptTimeout = Math.min(remainingMs, PER_MODEL_TIMEOUT_MS);
-      let result = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, attemptTimeout, false);
+      let result = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, attemptTimeout, false, currentConcept);
 
       if (!result.ok) {
         lastError = localizeWorkerError(
@@ -543,7 +554,7 @@ async function handleAsk(request, env, ctx) {
         if (/thinking|temperature|top_p|top_k|generation_config/i.test(msg400)) {
           const retryBudget = Math.min(deadline - Date.now(), PER_MODEL_TIMEOUT_MS);
           if (retryBudget > 1500) {
-            const retry = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, retryBudget, true);
+            const retry = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, retryBudget, true, currentConcept);
             if (retry.ok) {
               upstream = retry.upstream;
               data = retry.data;
@@ -589,7 +600,12 @@ async function handleAsk(request, env, ctx) {
         return jsonResponse({ error: lastError }, 502, {}, cors);
       }
 
-      const finalReply = mode === "assamese" ? normalizeAssameseScript(text) : text;
+      const cleanedReply = text
+        .replace(/^\s*\[\[BOARD\]\]\s*/i, "")
+        .replace(/\s*\[\[BOARD\]\]\s*$/i, "")
+        .replace(/(\[\[BOARD\]\]\s*){2,}/gi, "[[BOARD]]\n")
+        .trim();
+      const finalReply = trimToCompleteEnding(mode === "assamese" ? normalizeAssameseScript(cleanedReply) : cleanedReply);
       const payload = { reply: finalReply, model, mode, keySlot: kIdx + 1 };
 
       // Store in Cloudflare Edge Cache asynchronously
