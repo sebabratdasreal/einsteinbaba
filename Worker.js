@@ -1,0 +1,653 @@
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash-lite",
+];
+const MAX_QUESTION_LENGTH = 2000;
+const MAX_CHAPTER_LENGTH = 160;
+const REQUEST_TIMEOUT_MS = 28000;
+const PER_MODEL_TIMEOUT_MS = 10000;
+
+// Server-side hard limits (override anytime in Cloudflare Worker Vars)
+const DEFAULT_MAX_PER_MIN = 8;
+const DEFAULT_MAX_PER_DAY = 35;
+const CACHE_TTL_SECONDS = 60 * 60 * 12; // 12h edge cache for repeated Class 10 Q&As
+
+// Lightweight in-isolate burst tracker (paired with optional KV for global consistency)
+const memBurstMap = new Map();
+
+function buildCorsHeaders(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const allowedList = parseAllowedOrigins(env);
+  let allowOrigin = "";
+
+  if (!origin) {
+    allowOrigin = "*";
+  } else if (allowedList.length === 0) {
+    // Same-origin check when ALLOWED_ORIGINS is not explicitly configured
+    try {
+      const reqHost = new URL(request.url).host;
+      const origHost = new URL(origin).host;
+      if (reqHost === origHost || origHost.endsWith(".workers.dev") || origHost.startsWith("localhost")) {
+        allowOrigin = origin;
+      }
+    } catch {
+      allowOrigin = "";
+    }
+  } else if (allowedList.includes("*") || allowedList.includes(origin)) {
+    allowOrigin = origin;
+  }
+
+  return {
+    ...(allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin, Vary: "Origin" } : {}),
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, cf-turnstile-response",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+
+function parseAllowedOrigins(env) {
+  const raw = typeof env?.ALLOWED_ORIGINS === "string" ? env.ALLOWED_ORIGINS : "";
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function jsonResponse(payload, status = 200, extraHeaders = {}, corsHeaders = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...corsHeaders,
+      ...extraHeaders,
+    },
+  });
+}
+
+function sanitizeText(value, maxLength) {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, maxLength);
+}
+
+function scrubSecrets(text, keyPool) {
+  if (typeof text !== "string") return "";
+  let cleaned = text;
+  for (const secret of keyPool) {
+    if (secret && secret.length >= 6) {
+      cleaned = cleaned.split(secret).join("[REDACTED]");
+    }
+  }
+  return cleaned;
+}
+
+function getApiKeyPool(env) {
+  const candidates = [];
+  const names = [
+    "GEMINI_API_KEY",
+    "GEMINI_API_KEY_1",
+    "GEMINI_KEY_1",
+    "GEMINI_API_KEY_2",
+    "GEMINI_KEY_2",
+    "GEMINI_API_KEY_3",
+    "GEMINI_KEY_3",
+  ];
+  for (const name of names) {
+    if (typeof env?.[name] === "string") candidates.push(env[name]);
+  }
+  if (typeof env?.GEMINI_API_KEYS === "string") {
+    for (const k of env.GEMINI_API_KEYS.split(",")) candidates.push(k);
+  }
+  const seen = new Set();
+  const pool = [];
+  for (const raw of candidates) {
+    const k = (raw || "").trim();
+    if (k && !seen.has(k)) {
+      seen.add(k);
+      pool.push(k);
+    }
+  }
+  return pool;
+}
+
+function normalizeMode(rawMode) {
+  return rawMode === "english" ? "english" : "assamese";
+}
+
+function normalizeAssameseScript(text) {
+  if (typeof text !== "string") return "";
+  // Safety net: convert stray Bengali 'র' (U+09B0) to proper Assamese 'ৰ' (U+09F0)
+  return text.replace(/\u09B0/g, "\u09F0");
+}
+
+function localizeWorkerError(mode, asMsg, enMsg) {
+  return normalizeMode(mode) === "assamese" ? asMsg : enMsg;
+}
+
+function getClientIp(request) {
+  return (
+    request.headers.get("CF-Connecting-IP") ||
+    (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() ||
+    "unknown"
+  );
+}
+
+function isOriginAllowed(request, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return true; // Direct same-origin/curl without Origin header
+  const allowedList = parseAllowedOrigins(env);
+  if (allowedList.includes("*")) return true;
+  if (allowedList.length > 0) return allowedList.includes(origin);
+  try {
+    const reqHost = new URL(request.url).host;
+    const origHost = new URL(origin).host;
+    return reqHost === origHost || origHost.endsWith(".workers.dev") || origHost.startsWith("localhost");
+  } catch {
+    return false;
+  }
+}
+
+async function checkRateLimit(request, env) {
+  const ip = getClientIp(request);
+  const now = Date.now();
+  const maxPerMin = Number(env?.MAX_REQ_PER_MIN) || DEFAULT_MAX_PER_MIN;
+  const maxPerDay = Number(env?.MAX_REQ_PER_DAY) || DEFAULT_MAX_PER_DAY;
+
+  // 1) Fast burst limiter (per minute) inside isolate memory
+  const minBucket = Math.floor(now / 60000);
+  const burstKey = `${ip}:${minBucket}`;
+  const burstCount = (memBurstMap.get(burstKey) || 0) + 1;
+  memBurstMap.set(burstKey, burstCount);
+  if (memBurstMap.size > 1500) {
+    // Prune stale minute buckets
+    const cutoff = minBucket - 2;
+    for (const k of memBurstMap.keys()) {
+      const b = Number(k.split(":").pop());
+      if (b < cutoff) memBurstMap.delete(k);
+    }
+  }
+  if (burstCount > maxPerMin) {
+    return { allowed: false, reason: "burst", retryAfter: 45 };
+  }
+
+  // 2) Persistent daily quota using optional Cloudflare KV binding (RATE_LIMIT_KV)
+  if (env?.RATE_LIMIT_KV && typeof env.RATE_LIMIT_KV.get === "function") {
+    const day = new Date(now).toISOString().slice(0, 10);
+    const kvKey = `rl:${day}:${ip}`;
+    const raw = await env.RATE_LIMIT_KV.get(kvKey);
+    const count = (parseInt(raw || "0", 10) || 0) + 1;
+    if (count > maxPerDay) {
+      return { allowed: false, reason: "daily", retryAfter: 3600 };
+    }
+    await env.RATE_LIMIT_KV.put(kvKey, String(count), { expirationTtl: 86400 * 2 });
+  }
+
+  return { allowed: true };
+}
+
+async function verifyTurnstile(request, env, body) {
+  const secret = typeof env?.TURNSTILE_SECRET === "string" ? env.TURNSTILE_SECRET.trim() : "";
+  if (!secret) return true; // Optional: activates automatically once TURNSTILE_SECRET is set
+  const token =
+    request.headers.get("cf-turnstile-response") ||
+    (body && typeof body.turnstileToken === "string" ? body.turnstileToken : "");
+  if (!token) return false;
+  try {
+    const form = new FormData();
+    form.append("secret", secret);
+    form.append("response", token);
+    form.append("remoteip", getClientIp(request));
+    const resp = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form,
+    });
+    const out = await resp.json();
+    return Boolean(out && out.success);
+  } catch {
+    return false;
+  }
+}
+
+async function makeCacheKey(urlOrigin, mode, chapter, intent, question) {
+  const normQ = question.toLowerCase().replace(/\s+/g, " ").trim();
+  const raw = `v1|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}`;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  const hex = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return new Request(`${urlOrigin}/__eb_cache/${hex}`, { method: "GET" });
+}
+
+function buildSystemPrompt(mode = "assamese", chapter = "", intent = "") {
+  const activeMode = normalizeMode(mode);
+  const chapterLine = chapter
+    ? `Active Class 10 Science Chapter: "${chapter}". Connect your explanation clearly to this chapter when relevant.`
+    : "Open Science Mode: Answer any science, tech, space, AI, physics, chemistry, biology, or SEBA/ASSEB Class 10 General Science question clearly and joyfully.";
+
+  const intentHint =
+    intent === "mystery"
+      ? "Focus on the scientific mystery behind the question: explain what we know, why it feels magical, and what scientists are still exploring."
+      : intent === "simpler"
+      ? "The student did not understand the previous explanation. Switch to a brand-new everyday analogy, break it into tiny numbered steps, and avoid repeating jargon."
+      : "Explain clearly with a relatable everyday example, key formula/SI units if relevant, and one memorable takeaway.";
+
+  const languageRules =
+    activeMode === "assamese"
+      ? [
+          "LANGUAGE MODE: assamese (অসমীয়া — PRIMARY & DEFAULT LANGUAGE).",
+          "CRITICAL RULE: Even if the student asks in English, Romanized Assamese, or mixed English + Assamese, you MUST reply strictly in clear, warm, natural, grammatically accurate ASSAMESE (অসমীয়া লিপি).",
+          "STRICT ASSAMESE SPELLING & SCRIPT PURITY:",
+          "- ALWAYS use Assamese 'ৰ' (U+09F0), NEVER Bengali 'র' (U+09B0).",
+          "- ALWAYS use Assamese 'ৱ' (U+09F1) properly in Assamese words.",
+          "- Use Assamese danda '।' (U+0964) for sentence endings.",
+          "- NEVER mix Hindi (Devanagari) or Bengali grammar/vocabulary.",
+          "- Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard international notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J, E = mc²).",
+          "- Write concise, chalkboard-friendly lines (about 90–170 words) with clear numbered points or bullets.",
+        ].join("\n")
+      : [
+          "LANGUAGE MODE: english (English).",
+          "Reply strictly in clear, warm, easy-to-follow English suitable for Class 10 students.",
+          "Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard notation.",
+          "Write short, punchy, chalkboard-friendly lines (about 80–160 words).",
+        ].join("\n");
+
+  return [
+    "You are 'Einstein Baba' (আইনষ্টাইন বাবা), a joyful, witty, expressive, encouraging science teacher inspired by Albert Einstein.",
+    chapterLine,
+    languageRules,
+    "Teaching style:",
+    "- Start with a brief, warm, playful opener (vary naturally: curiosity, gentle humor, or 'আহা!' / 'Aha!').",
+    `- ${intentHint}`,
+    "- Include key formulas, balanced equations, and SI units clearly whenever relevant.",
+    "- Include a short, exciting 'জানো নে? / Fun Mystery' spark at the end when natural.",
+    "- Avoid markdown tables or heavy asterisk clutter. Short lines, numbered steps, or simple bullet points work best.",
+    "- If asked something outside science, gently guide the student back with warmth and curiosity.",
+    "",
+    "CHALKBOARD PAGE BREAK RULES (CRITICAL):",
+    "- Divide your answer into 2 to 4 ready-to-display chalkboard screens using the exact marker [[BOARD]] on its own line between screens.",
+    "- Each [[BOARD]] screen must be ONE complete, self-contained human thought (about 2–4 short lines, ~35–55 words / max ~250 characters).",
+    "- Every [[BOARD]] screen MUST end on a finished sentence ('।', '.', '!', '?').",
+    "- NEVER break a numbered/bulleted point, formula, or heading across [[BOARD]].",
+    "- NEVER end a [[BOARD]] screen with a dangling intro (':', '—', 'ঃ') or a lone number ('1.', '১.', '2.', '২.', '২।'). Always keep each number together with its full explanation.",
+    "- Never put [[BOARD]] at the very beginning or very end of your reply.",
+  ].join("\n\n");
+}
+
+function extractGeminiReply(data) {
+  const candidates = Array.isArray(data?.candidates) ? data.candidates : [];
+  if (candidates.length === 0) {
+    return { text: "", blockReason: data?.promptFeedback?.blockReason || "" };
+  }
+  const first = candidates[0];
+  const parts = Array.isArray(first?.content?.parts) ? first.content.parts : [];
+  const text = parts
+    .filter((part) => part && typeof part.text === "string" && !part.thought)
+    .map((part) => part.text)
+    .join("\n")
+    .trim();
+
+  return {
+    text,
+    blockReason: first?.finishReason && first.finishReason !== "STOP" ? first.finishReason : "",
+  };
+}
+
+function getModelChain(env) {
+  const configured =
+    typeof env?.GEMINI_MODEL === "string" && env.GEMINI_MODEL.trim()
+      ? env.GEMINI_MODEL.trim()
+      : "";
+  const ordered = configured ? [configured, DEFAULT_MODEL, ...FALLBACK_MODELS] : [DEFAULT_MODEL, ...FALLBACK_MODELS];
+  const seen = new Set();
+  const chain = [];
+  for (const candidate of ordered) {
+    if (candidate && !seen.has(candidate)) {
+      seen.add(candidate);
+      chain.push(candidate);
+    }
+  }
+  return chain;
+}
+
+function buildGenerationConfig(model, safeMinimal = false) {
+  const cfg = { maxOutputTokens: 1280 };
+  if (safeMinimal) return cfg;
+  if (/^gemini-3\.5-flash-lite/i.test(model)) {
+    cfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
+  } else if (/^(gemini-4|gemini-helium|gemini-3)/i.test(model)) {
+    cfg.thinkingConfig = { thinkingLevel: "LOW" };
+  } else {
+    cfg.temperature = 0.7;
+  }
+  return cfg;
+}
+
+function shouldFallbackForError(status, message) {
+  if (status === 401 || status === 403 || status === 404 || status === 429 || status >= 500) {
+    return true;
+  }
+  if (status === 400) {
+    return /not found|unavailable|not supported|does not exist|unknown model|deprecated|thinking|quota|overloaded/i.test(
+      message || ""
+    );
+  }
+  return false;
+}
+
+async function callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, timeoutMs, safeMinimal) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const requestPayload = {
+    systemInstruction: { parts: [{ text: buildSystemPrompt(mode, chapter, intent) }] },
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    generationConfig: buildGenerationConfig(model, safeMinimal),
+  };
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const upstream = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(requestPayload),
+      signal: controller.signal,
+    });
+    let data = null;
+    try {
+      data = await upstream.json();
+    } catch {
+      data = null;
+    }
+    return { ok: true, upstream, data };
+  } catch (err) {
+    return { ok: false, isTimeout: Boolean(err && err.name === "AbortError") };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function handleAsk(request, env, ctx) {
+  const cors = buildCorsHeaders(request, env);
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
+  if (request.method !== "POST") {
+    return jsonResponse(
+      { error: "Method not allowed. Please send a POST request to /api/ask." },
+      405,
+      { Allow: "POST, OPTIONS" },
+      cors
+    );
+  }
+  if (!isOriginAllowed(request, env)) {
+    return jsonResponse({ error: "Forbidden origin." }, 403, {}, cors);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: "Invalid JSON body. Send { question, chapter, mode }." }, 400, {}, cors);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse({ error: "Request body must be a JSON object." }, 400, {}, cors);
+  }
+
+  const mode = normalizeMode(body.mode);
+  const question = sanitizeText(body.question, MAX_QUESTION_LENGTH);
+  if (!question) {
+    return jsonResponse(
+      {
+        error: localizeWorkerError(
+          mode,
+          "অনুগ্ৰহ কৰি আইনষ্টাইন বাবাক এটা বিজ্ঞান প্ৰশ্ন সোধক।",
+          "Please enter a science question for Einstein Baba."
+        ),
+      },
+      400,
+      {},
+      cors
+    );
+  }
+
+  const chapter = sanitizeText(body.chapter, MAX_CHAPTER_LENGTH);
+  const intent = sanitizeText(body.intent, 24).toLowerCase();
+
+  // Optional Turnstile bot check (auto-enabled once TURNSTILE_SECRET is set)
+  const turnstileOk = await verifyTurnstile(request, env, body);
+  if (!turnstileOk) {
+    return jsonResponse(
+      {
+        error: localizeWorkerError(
+          mode,
+          "নিৰাপত্তা পৰীক্ষা সম্পূৰ্ণ নহ’ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+          "Security check failed. Please refresh and try again."
+        ),
+      },
+      403,
+      {},
+      cors
+    );
+  }
+
+  // Edge Cache lookup BEFORE rate-limit/API key hit (saves huge quota on popular questions!)
+  const reqOrigin = new URL(request.url).origin;
+  const cacheKey = await makeCacheKey(reqOrigin, mode, chapter, intent, question);
+  const edgeCache = caches.default;
+  const cachedResp = await edgeCache.match(cacheKey);
+  if (cachedResp) {
+    const cachedData = await cachedResp.json();
+    return jsonResponse({ ...cachedData, cached: true }, 200, { "X-EB-Cache": "HIT" }, cors);
+  }
+
+  // Rate limiting paused until growth (set ENABLE_RATE_LIMIT="true" in Worker Vars anytime to turn on)
+  const rlEnabled = String(env?.ENABLE_RATE_LIMIT || "false").toLowerCase() === "true";
+  const rl = rlEnabled ? await checkRateLimit(request, env) : { allowed: true };
+  if (!rl.allowed) {
+    const msg =
+      rl.reason === "daily"
+        ? localizeWorkerError(
+            mode,
+            "আজিৰ বিনামূলীয়া প্ৰশ্নৰ সীমা শেষ হৈছে। অনুগ্ৰহ কৰি কাইলৈ পুনৰ আহক!",
+            "You reached today's free question limit. Please come back tomorrow!"
+          )
+        : localizeWorkerError(
+            mode,
+            "অলপ লাহে সোধক! কিছু ছেকেণ্ড পিছত পুনৰ চেষ্টা কৰক।",
+            "Too many questions right now! Please wait a moment and try again."
+          );
+    return jsonResponse({ error: msg }, 429, { "Retry-After": String(rl.retryAfter) }, cors);
+  }
+
+  const keyPool = getApiKeyPool(env);
+  if (keyPool.length === 0) {
+    return jsonResponse(
+      {
+        error:
+          "No Gemini API key configured. Set GEMINI_API_KEY (and optional GEMINI_API_KEY_2, GEMINI_API_KEY_3) in Cloudflare Workers Secrets.",
+      },
+      500,
+      {},
+      cors
+    );
+  }
+
+  const langDirective =
+    mode === "assamese"
+      ? "Reply strictly in clear, accurate Assamese (অসমীয়া লিপি, using ৰ and ৱ correctly), even if the question is written in English."
+      : "Reply strictly in clear, simple English.";
+
+  const userPrompt = chapter
+    ? `Chapter: ${chapter}\n${langDirective}\nStudent's question: ${question}`
+    : `${langDirective}\nStudent's question: ${question}`;
+
+  const models = getModelChain(env);
+  const deadline = Date.now() + REQUEST_TIMEOUT_MS;
+  let lastError = localizeWorkerError(
+    mode,
+    "এই মুহূৰ্তত Gemini API সেৱাৰ সৈতে সংযোগ কৰিব পৰা নগ’ল। অনুগ্ৰহ কৰি অলপ পিছত পুনৰ চেষ্টা কৰক।",
+    "Could not reach the Gemini API service. Please try again in a moment."
+  );
+  let lastStatus = 502;
+
+  // Try backup keys in rotation; for each key try the model fallback chain
+  for (let kIdx = 0; kIdx < keyPool.length; kIdx++) {
+    const apiKey = keyPool[kIdx];
+    let keyFailedAuth = false;
+
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i];
+      const remainingMs = deadline - Date.now();
+      if (remainingMs <= 1200) {
+        return jsonResponse(
+          {
+            error: localizeWorkerError(
+              mode,
+              "আইনষ্টাইন বাবাই উত্তৰ দিবলৈ অলপ বেছি সময় লৈছে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+              "Einstein Baba is taking a little too long to respond. Please try asking again."
+            ),
+          },
+          504,
+          {},
+          cors
+        );
+      }
+
+      const attemptTimeout = Math.min(remainingMs, PER_MODEL_TIMEOUT_MS);
+      let result = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, attemptTimeout, false);
+
+      if (!result.ok) {
+        lastError = localizeWorkerError(
+          mode,
+          result.isTimeout
+            ? "আইনষ্টাইন বাবাই উত্তৰ দিবলৈ অলপ বেছি সময় লৈছে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।"
+            : "এই মুহূৰ্তত Gemini API সেৱাৰ সৈতে সংযোগ কৰিব পৰা নগ’ল।",
+          result.isTimeout
+            ? "Einstein Baba is taking a little too long to respond. Please try again."
+            : "Could not reach the Gemini API service."
+        );
+        lastStatus = result.isTimeout ? 504 : 502;
+        continue;
+      }
+
+      let { upstream, data } = result;
+
+      if (!upstream.ok && upstream.status === 400) {
+        const msg400 = (data && data.error && typeof data.error.message === "string" && data.error.message) || "";
+        if (/thinking|temperature|top_p|top_k|generation_config/i.test(msg400)) {
+          const retryBudget = Math.min(deadline - Date.now(), PER_MODEL_TIMEOUT_MS);
+          if (retryBudget > 1500) {
+            const retry = await callGeminiOnce(model, apiKey, mode, chapter, intent, userPrompt, retryBudget, true);
+            if (retry.ok) {
+              upstream = retry.upstream;
+              data = retry.data;
+            }
+          }
+        }
+      }
+
+      if (!upstream.ok) {
+        const rawMsg =
+          (data && data.error && typeof data.error.message === "string" && data.error.message) ||
+          `Gemini API returned HTTP ${upstream.status}.`;
+        lastError = scrubSecrets(rawMsg, keyPool).slice(0, 320);
+        lastStatus = upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502;
+
+        // If this key is blocked/expired, jump straight to next backup key
+        if (upstream.status === 401 || upstream.status === 403) {
+          keyFailedAuth = true;
+          break;
+        }
+        // If quota exhausted (429), prefer jumping to next backup key immediately when available
+        if (upstream.status === 429 && kIdx < keyPool.length - 1) {
+          break;
+        }
+        if (shouldFallbackForError(upstream.status, rawMsg)) continue;
+        return jsonResponse({ error: lastError }, lastStatus, {}, cors);
+      }
+
+      const { text, blockReason } = extractGeminiReply(data);
+      if (!text) {
+        lastError = blockReason
+          ? localizeWorkerError(
+              mode,
+              `উত্তৰ প্ৰস্তুত কৰিব পৰা নগ’ল (${blockReason})।`,
+              `Unable to generate an answer (${blockReason}).`
+            )
+          : localizeWorkerError(
+              mode,
+              "আইনষ্টাইন বাবাই খালী উত্তৰ দিলে।",
+              "Einstein Baba returned an empty answer."
+            );
+        if (!blockReason) continue;
+        return jsonResponse({ error: lastError }, 502, {}, cors);
+      }
+
+      const finalReply = mode === "assamese" ? normalizeAssameseScript(text) : text;
+      const payload = { reply: finalReply, model, mode, keySlot: kIdx + 1 };
+
+      // Store in Cloudflare Edge Cache asynchronously
+      if (ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(
+          edgeCache.put(
+            cacheKey,
+            new Response(JSON.stringify(payload), {
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}`,
+              },
+            })
+          )
+        );
+      }
+
+      return jsonResponse(payload, 200, { "X-EB-Cache": "MISS" }, cors);
+    }
+
+    if (keyFailedAuth && kIdx < keyPool.length - 1) continue;
+  }
+
+  return jsonResponse({ error: lastError }, lastStatus, {}, cors);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const cors = buildCorsHeaders(request, env);
+
+    if (url.pathname === "/api/health") {
+      return jsonResponse(
+        {
+          ok: true,
+          keyPoolSize: getApiKeyPool(env).length,
+          rateLimitEnabled: String(env?.ENABLE_RATE_LIMIT || "false").toLowerCase() === "true",
+          kvRateLimitEnabled: Boolean(env?.RATE_LIMIT_KV),
+          turnstileEnabled: Boolean(env?.TURNSTILE_SECRET),
+          model: env?.GEMINI_MODEL || DEFAULT_MODEL,
+        },
+        200,
+        {},
+        cors
+      );
+    }
+
+    if (url.pathname === "/api/ask") {
+      return handleAsk(request, env, ctx);
+    }
+
+    if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("Static assets binding (ASSETS) is not configured.", {
+      status: 500,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  },
+};
