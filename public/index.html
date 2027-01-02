@@ -4744,6 +4744,9 @@
       hologramType: "",
       hologramTimer: 0,
       hologramScale: 0,
+      fxShowcaseTimer: 0,
+      shownHoloForAsk: false,
+      shownMadForAsk: false,
       sfxChalkTimer: 0,
       chaiSeq: {
         active: false,
@@ -8073,7 +8076,7 @@
         spawnSmoke(babaRoot.position.x + 0.28, 1.9, babaRoot.position.z + 0.05, 3, 0.1, 0.6);
       }
       if (SFX && typeof SFX.madGenius === "function") SFX.madGenius();
-      showToast(isAs() ? "🔥🤯 আইনষ্টাইন বাবা চৰম উত্তেজিত!" : "🔥🤯 Einstein Baba is losing his mind with genius!");
+      showToast(isAs() ? "🔥🤩 আইনষ্টাইন বাবা এইটো দেখুৱাবলৈ বৰ উত্তেজিত!" : "🔥🤩 Einstein Baba is excited to show you this!");
     }
 
     function triggerHandHologram(type, duration = 14.0) {
@@ -8627,12 +8630,15 @@
             if (fMoved) fPos.needsUpdate = true;
           }
           if (handConjureGroup) {
-            const showHolo = Boolean(state.hologramType && state.hologramTimer > 0 && !atBoard && !state.chaiSeq.active && state.screen === "classroom");
+            if (state.fxShowcaseTimer > 0) state.fxShowcaseTimer = Math.max(0, state.fxShowcaseTimer - dt);
+            const billboardUp = Boolean(state.awaitingUnderstand || (babaBillboardGroup && babaBillboardGroup.visible));
+            const showHolo = Boolean(state.hologramType && state.hologramTimer > 0 && !atBoard && !state.chaiSeq.active && !billboardUp && state.screen === "classroom");
             if (state.hologramTimer > 0) {
               state.hologramTimer = Math.max(0, state.hologramTimer - dt);
               if (state.hologramTimer <= 0) state.hologramType = "";
             }
             const targetScale = showHolo ? 1.0 : 0.0;
+            if (billboardUp) { state.hologramScale = 0; handConjureGroup.visible = false; }
             state.hologramScale += (targetScale - (state.hologramScale || 0)) * Math.min(1, dt * 8.0);
             if (state.hologramScale > 0.015) {
               handConjureGroup.visible = true;
@@ -9275,16 +9281,52 @@
                   state.writingMood = "normal";
                   if (typeof showUnderstandPrompt === "function") {
                     const hasMore = Boolean(state.boardPages && state.boardPageIndex + 1 < state.boardPages.length);
-                    if (window._pendingBillboardTimer) clearTimeout(window._pendingBillboardTimer);
+                    const finishedPageText = (state.boardPages && state.boardPages[state.boardPageIndex]) || "";
+                    const pageMad = detectCrazyScienceTopic(finishedPageText) || (!hasMore && !state.shownMadForAsk && detectCrazyScienceTopic(state.lastQuestion || ""));
+                    const pageHolo = detectHologramTopic(finishedPageText) || (!hasMore && !state.shownHoloForAsk ? detectHologramTopic(state.lastQuestion || "") : "");
+                    if (window._pendingBillboardTimer) { clearTimeout(window._pendingBillboardTimer); window._pendingBillboardTimer = null; }
+                    if (window._pendingShowcaseTimer) { clearTimeout(window._pendingShowcaseTimer); window._pendingShowcaseTimer = null; }
                     state.boardFocus = true;
                     updateCameraGoal();
                     window._pendingBillboardTimer = setTimeout(() => {
                       window._pendingBillboardTimer = null;
-                      if (!state.boardWrite.active && state.screen === "classroom") {
+                      if (state.boardWrite.active || state.screen !== "classroom") return;
+                      if (pageMad || pageHolo) {
+                        // Standalone showcase phase — ZERO collision with understand-bar!
+                        state.awaitingUnderstand = false;
+                        state.boardFocus = false;
+                        state.fxShowcaseTimer = 4.6;
+                        updateCameraGoal();
+                        if (pageMad) {
+                          state.shownMadForAsk = true;
+                          triggerMadGenius(4.4);
+                        }
+                        if (pageHolo) {
+                          state.shownHoloForAsk = true;
+                          triggerHandHologram(pageHolo, 4.4);
+                          if (!pageMad) {
+                            showToast(isAs() ? "✨ আইনষ্টাইন বাবাই এতিয়া হাতত দেখুৱাইছে!" : "✨ Watch Einstein Baba conjure this in his hands!");
+                          }
+                        }
+                        window._pendingShowcaseTimer = setTimeout(() => {
+                          window._pendingShowcaseTimer = null;
+                          clearHandHologram();
+                          state.madGeniusTimer = 0;
+                          state.fxShowcaseTimer = 0;
+                          if (!state.boardWrite.active && state.screen === "classroom") {
+                            state.pendingAfterShowcase = setTimeout(() => {
+                              state.pendingAfterShowcase = null;
+                              if (!state.boardWrite.active && state.screen === "classroom") {
+                                showUnderstandPrompt(hasMore);
+                              }
+                            }, 350);
+                          }
+                        }, 4600);
+                      } else {
                         state.boardFocus = false;
                         showUnderstandPrompt(hasMore);
                       }
-                    }, 4500);
+                    }, 3000);
                   }
                   updateCameraGoal();
                   updateDockStatus();
@@ -9932,6 +9974,12 @@
     }
 
     function showUnderstandPrompt(hasMore = false) {
+      if (window._pendingShowcaseTimer) { clearTimeout(window._pendingShowcaseTimer); window._pendingShowcaseTimer = null; }
+      if (state.pendingAfterShowcase) { clearTimeout(state.pendingAfterShowcase); state.pendingAfterShowcase = null; }
+      clearHandHologram();
+      state.madGeniusTimer = 0;
+      state.fxShowcaseTimer = 0;
+      if (handConjureGroup) { handConjureGroup.visible = false; state.hologramScale = 0; }
       state.awaitingUnderstand = true;
       const bar = document.getElementById("understand-bar");
       const promptEl = document.getElementById("ub-prompt");
@@ -10019,8 +10067,12 @@
       }
       state.boardPages = [];
       state.boardPageIndex = 0;
+      if (window._pendingShowcaseTimer) { clearTimeout(window._pendingShowcaseTimer); window._pendingShowcaseTimer = null; }
+      if (state.pendingAfterShowcase) { clearTimeout(state.pendingAfterShowcase); state.pendingAfterShowcase = null; }
       state.madGeniusTimer = 0;
+      state.fxShowcaseTimer = 0;
       clearHandHologram();
+      if (handConjureGroup) { handConjureGroup.visible = false; state.hologramScale = 0; }
 
       if (animateWipe && hadBoardText && !wasWiping) {
         beginBoardWipe("", true, 0.56);
@@ -10628,14 +10680,15 @@
       state.boardFocus = true;
       syncCameraButtons();
       updateCameraGoal();
-      const holoType = detectHologramTopic(combined);
-      if (detectCrazyScienceTopic(combined)) {
-        triggerMadGenius(5.2);
+      state.shownHoloForAsk = false;
+      state.shownMadForAsk = false;
+      if (detectCrazyScienceTopic(combined) || detectHologramTopic(combined)) {
+        triggerBabaEmotion("epiphany", 2.8, true);
+        showToast(isAs()
+          ? "🤩 আইনষ্টাইন বাবা এই বিষয়ে বুজাবলৈ বৰ উত্তেজিত! প্ৰথমে ব’ৰ্ডত চাওক—"
+          : "🤩 Einstein Baba is excited to explain this! First on the board—");
       } else {
         triggerBabaEmotion(emotion, 3.8);
-      }
-      if (holoType) {
-        triggerHandHologram(holoType, 16.0);
       }
       startBoardWriting(combined);
       speakText(combined);
@@ -11170,14 +11223,15 @@
           updateCameraGoal();
           const emo = detectEmotionFromText(replyText);
           const combinedForFx = `${question} ${replyText}`;
-          const holoType = detectHologramTopic(combinedForFx);
-          if (detectCrazyScienceTopic(combinedForFx)) {
-            triggerMadGenius(5.2);
+          state.shownHoloForAsk = false;
+          state.shownMadForAsk = false;
+          if (detectCrazyScienceTopic(combinedForFx) || detectHologramTopic(combinedForFx)) {
+            triggerBabaEmotion("epiphany", 2.8, true);
+            showToast(isAs()
+              ? "🤩 আইনষ্টাইন বাবা এই বিষয়ে বুজাবলৈ বৰ উত্তেজিত! প্ৰথমে ব’ৰ্ডত চাওক—"
+              : "🤩 Einstein Baba is excited to explain this! First on the board—");
           } else {
             triggerBabaEmotion(emo, 4.0);
-          }
-          if (holoType) {
-            triggerHandHologram(holoType, 16.0);
           }
           startBoardWriting(rawReplyText);
           speakText(replyText);
