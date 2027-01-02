@@ -122,14 +122,25 @@ function normalizeAssameseScript(text) {
   let s = text.normalize("NFC");
   // Convert stray Bengali 'র' (U+09B0) to proper Assamese 'ৰ' (U+09F0)
   s = s.replace(/\u09B0/g, "\u09F0");
-  // Strip replacement characters & stray invisible BOM/ZWSP junk
-  s = s.replace(/[\uFFFD\u200B\uFEFF]/g, "");
-  // Repair occasional stray Greek/Latin lookalikes embedded inside Assamese words (e.g. ভθুৰ -> ভঙ্গুৰ, βািৰী -> ভাৰী)
+  // Strip replacement chars & zero-width joiner/non-joiner junk that triggers dotted circles (◌্) in canvas fonts
+  s = s.replace(/[\uFFFD\u200B\u200C\uFEFF]/g, "");
+  // Repair stray Greek/Latin lookalikes inside Assamese words (e.g. ভθুৰ -> ভঙ্গুৰ, βািৰী -> ভাৰী)
   s = s.replace(/([\u0980-\u09FF])θ([\u0980-\u09FF])/g, "$1ঙ্গ$2");
   s = s.replace(/([\u0980-\u09FF])β([\u0980-\u09FF])/g, "$1ভ$2");
   s = s.replace(/β([\u0980-\u09FF])/g, "ভ$1");
+  s = s.replace(/([\u0980-\u09FF])α([\u0980-\u09FF])/g, "$1অ$2");
+  // Fix stray spaces immediately before or after virama (্ U+09CD) or vowel signs (e.g. নাইট ্ৰজেন -> নাইট্ৰজেন)
+  s = s.replace(/[ \t]+([\u09BE-\u09CD\u0981-\u0983])/g, "$1");
+  s = s.replace(/(\u09CD)[ \t]+([\u0995-\u09B9\u09DC-\u09DF\u09F0\u09F1])/g, "$1$2");
   // Fix impossible stacked vowel signs (e.g. াি -> া)
   s = s.replace(/\u09BE\u09BF/g, "\u09BE");
+  s = s.replace(/\u09BF\u09BE/g, "\u09BF");
+  // Deduplicate repeated virama
+  s = s.replace(/\u09CD{2,}/g, "\u09CD");
+  // Common broken Assamese science terms safety net
+  s = s.replace(/নাইট্‌ৰজেন|নাইট্ৰ'জেন|নাইট্ৰ′জেন/g, "নাইট্ৰজেন");
+  s = s.replace(/ভθুৰ/g, "ভঙ্গুৰ");
+  s = s.replace(/βািৰী|βাৰী/g, "ভাৰী");
   return s;
 }
 
@@ -223,7 +234,7 @@ async function verifyTurnstile(request, env, body) {
 
 async function makeCacheKey(urlOrigin, mode, chapter, intent, question, currentConcept = "") {
   const normQ = question.toLowerCase().replace(/\s+/g, " ").trim();
-  const raw = `v3|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}|${(currentConcept || "").slice(0, 80).toLowerCase()}`;
+  const raw = `v4|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}|${(currentConcept || "").slice(0, 80).toLowerCase()}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
   const hex = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -253,7 +264,8 @@ function buildSystemPrompt(mode = "assamese", chapter = "", intent = "", current
           "- ALWAYS use Assamese 'ৰ' (U+09F0), NEVER Bengali 'র' (U+09B0).",
           "- ALWAYS use Assamese 'ৱ' (U+09F1) properly in Assamese words.",
           "- Use Assamese danda '।' (U+0964) for sentence endings.",
-          "- NEVER mix Hindi (Devanagari), Bengali grammar/vocabulary, or stray Greek/Latin symbols (like θ, β, α) inside Assamese words. Always write pure Unicode Assamese (U+0980–U+09FF) spelling.",
+          "- NEVER mix Hindi (Devanagari), Bengali grammar/vocabulary, or stray Greek/Latin symbols (like θ, β, α) inside Assamese words. Always write pure Unicode Assamese (U+0980–U+09FF) spelling.\n- HARD SPELLING CHECK (MANDATORY): Before outputting, silently proofread every single Assamese word and conjunct (especially ট্ৰ, প্ৰ, ক্ৰ, ঙ্গ, ভঙ্গুৰ, ভাৰী, নাইট্ৰজেন, অক্সিজেন, কাৰ্বন, বিদ্যুৎ, উত্তাপ, বিক্ৰিয়া, ৰাসায়নিক, পৰিবাহী). Never put spaces or invisible ZWNJ characters next to ্ (hasant/virama).",
+
           "- Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard international notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J, E = mc²).",
         ].join("\n")
       : [
