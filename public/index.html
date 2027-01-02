@@ -9305,43 +9305,211 @@
     }
 
     function splitReplyIntoBoardPages(rawText) {
-      const cleaned = String(rawText || "")
+      const rawStr = String(rawText || "");
+      // Honor explicit AI-planned [[BOARD]] screen breaks first!
+      if (/\[\[BOARD\]\]/i.test(rawStr)) {
+        const aiSections = rawStr
+          .split(/\[\[BOARD\]\]/i)
+          .map((s) => s.replace(/\*\*/g, "").replace(/[`#_*]/g, "").replace(/\r/g, "").replace(/[ \t]+/g, " ").trim())
+          .filter(Boolean);
+        if (aiSections.length > 0) {
+          const ctxAi = boardCanvas ? boardCanvas.getContext("2d") : null;
+          const outPages = [];
+          for (const sec of aiSections) {
+            const fitsOnOne = !ctxAi ? sec.length <= 360 : !wrapTextIntoSlots(sec, ctxAi, 14).overflow;
+            if (fitsOnOne) {
+              outPages.push(sec);
+            } else {
+              // If an AI section slightly exceeds one screen at 14px, safely split without breaking list items
+              outPages.push(...splitReplyIntoBoardPages(sec));
+            }
+          }
+          return outPages.filter(Boolean).slice(0, 8);
+        }
+      }
+      const cleaned = rawStr
         .replace(/\*\*/g, "")
         .replace(/[`#_*]/g, "")
         .replace(/\r/g, "")
         .replace(/[ \t]+/g, " ")
         .trim();
       if (!cleaned) return [];
-      const maxCharsPerPage = 230;
-      const sentences = cleaned.split(/(?<=[.!?।])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
-      const pages = [];
-      let current = "";
-      for (const sent of sentences) {
-        const candidate = current ? `${current} ${sent}` : sent;
-        if (candidate.length <= maxCharsPerPage) {
-          current = candidate;
+
+      // Move inline numbered/bulleted list starts onto their own lines so they stay intact
+      const normalized = cleaned
+        .replace(/([:\u0983—–\-।!?])\s+((?:[0-9০-৯]+[.)।]|[•●◦▪]|\([0-9০-৯a-zA-Z]+\))\s+)/g, "$1\n$2")
+        .replace(/\n{2,}/g, "\n");
+
+      const listMarkerRe = /^(?:[0-9০-৯]+[.)।]|[•●◦▪–—-]|\([0-9০-৯a-zA-Z]+\)|[কখগঘঙচছজঝঞa-zA-Z]\))\s+/;
+      const loneMarkerRe = /^(?:[0-9০-৯]+[.)।]?|[•●◦▪–—-]|\([0-9০-৯a-zA-Z]+\))$/;
+      const danglingIntroRe = /(?:[:\u0983—–-]|\b(?:are|follows|following|points|steps|rules|reasons|examples)\s*)$/i;
+      const abbrevRe = /(?:^|\s)(?:e\.g|i\.e|etc|vs|dr|mr|mrs|ms|prof|fig|no|eq|ref|ca|approx|ড|শ্ৰী|ডা|ইং)$/i;
+
+      // Safe sentence splitter that never splits after list numbers, abbreviations, or decimals
+      function splitSafeSentences(text) {
+        const out = [];
+        let buf = "";
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          buf += ch;
+          const isEndPunct = ch === "।" || ch === "?" || ch === "!" || ch === ".";
+          if (!isEndPunct) continue;
+
+          // Keep closing quotes/brackets attached
+          let j = i + 1;
+          while (j < text.length && /[\)"'”’\]]/.test(text[j])) {
+            buf += text[j];
+            j++;
+          }
+          // Must be followed by whitespace or end-of-string
+          if (j < text.length && !/\s/.test(text[j])) {
+            i = j - 1;
+            continue;
+          }
+
+          if (ch === "." || ch === "।") {
+            const beforeDot = buf.slice(0, -1 - (j - i - 1)).trimEnd();
+            const lastToken = (beforeDot.split(/\s+/).pop() || "");
+            // Skip numeric markers (1., ১., ২।), single letters (A.), or common abbreviations
+            if (/^[0-9০-৯]+$/.test(lastToken) || (ch === "." && (/^[a-zA-Z]$/.test(lastToken) || abbrevRe.test(beforeDot)))) {
+              i = j - 1;
+              continue;
+            }
+          }
+
+          const piece = buf.trim();
+          if (piece) out.push(piece);
+          buf = "";
+          while (j < text.length && /\s/.test(text[j])) j++;
+          i = j - 1;
+        }
+        const tail = buf.trim();
+        if (tail) out.push(tail);
+        return out;
+      }
+
+      // Build atomic units: list items stay complete; lone markers glue forward
+      const rawLines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
+      const rawUnits = [];
+      for (const line of rawLines) {
+        if (listMarkerRe.test(line) || loneMarkerRe.test(line)) {
+          rawUnits.push({ text: line, isListItem: true });
         } else {
-          if (current) pages.push(current);
-          if (sent.length <= maxCharsPerPage) {
-            current = sent;
-          } else {
-            const words = sent.split(" ");
-            let chunk = "";
-            for (const w of words) {
-              const nxt = chunk ? `${chunk} ${w}` : w;
-              if (nxt.length <= maxCharsPerPage) {
-                chunk = nxt;
+          const sents = splitSafeSentences(line);
+          for (const s of sents) rawUnits.push({ text: s, isListItem: false });
+        }
+      }
+
+      // Merge any lone marker ("১.") or dangling intro ("...লাগিব—") with the next unit
+      const units = [];
+      for (let i = 0; i < rawUnits.length; i++) {
+        let cur = rawUnits[i].text;
+        let isList = rawUnits[i].isListItem;
+        while (
+          i + 1 < rawUnits.length &&
+          (loneMarkerRe.test(cur) || danglingIntroRe.test(cur))
+        ) {
+          i++;
+          const joiner = loneMarkerRe.test(cur) ? " " : "\n";
+          cur = `${cur}${joiner}${rawUnits[i].text}`;
+          isList = isList || rawUnits[i].isListItem;
+        }
+        units.push({ text: cur, isListItem: isList });
+      }
+
+      const ctx = boardCanvas ? boardCanvas.getContext("2d") : null;
+      const fitsHard = (text) => {
+        if (!ctx) return text.length <= 360;
+        return !wrapTextIntoSlots(text, ctx, 14).overflow;
+      };
+      const fitsComfort = (text) => {
+        if (!ctx) return text.length <= 265;
+        return !wrapTextIntoSlots(text, ctx, 16).overflow;
+      };
+
+      // Subdivide ONLY if a single unit literally exceeds the whole chalkboard at 14px
+      const packedUnits = [];
+      for (const u of units) {
+        if (fitsHard(u.text)) {
+          packedUnits.push(u.text);
+        } else {
+          const sents = splitSafeSentences(u.text);
+          if (sents.length > 1) {
+            let sub = "";
+            for (const s of sents) {
+              const cand = sub ? `${sub} ${s}` : s;
+              if (fitsHard(cand)) {
+                sub = cand;
               } else {
-                if (chunk) pages.push(chunk);
-                chunk = w;
+                if (sub) packedUnits.push(sub);
+                sub = s;
               }
             }
-            current = chunk;
+            if (sub) packedUnits.push(sub);
+          } else {
+            // Last-resort clause boundary split (;, ,, —), never mid-word
+            const clauses = u.text.split(/(?<=[;,—–])\s+/).filter(Boolean);
+            let sub = "";
+            for (const c of clauses) {
+              const cand = sub ? `${sub} ${c}` : c;
+              if (fitsHard(cand)) {
+                sub = cand;
+              } else {
+                if (sub) packedUnits.push(sub);
+                sub = c;
+              }
+            }
+            if (sub) packedUnits.push(sub);
           }
         }
       }
+
+      // Group complete units onto pages so every board ends on a finished thought
+      const pages = [];
+      let current = "";
+      for (let i = 0; i < packedUnits.length; i++) {
+        const u = packedUnits[i];
+        const sep = (current && (listMarkerRe.test(u) || danglingIntroRe.test(current))) ? "\n" : " ";
+        const candidate = current ? `${current}${sep}${u}` : u;
+        const canFit = current ? (fitsComfort(candidate) || (danglingIntroRe.test(current) && fitsHard(candidate))) : true;
+        if (canFit) {
+          current = candidate;
+        } else {
+          pages.push(current);
+          current = u;
+        }
+      }
       if (current) pages.push(current);
-      return pages.slice(0, 6);
+
+      // Final guard: never leave a trailing dangling marker ("1.", "১.", "a)") or intro ("—", ":") on any non-last page
+      const trailingMarkerRe = /(?:^|\s)((?:[0-9০-৯]+[.)।]|\([0-9০-৯a-zA-Z]+\)|[কখগঘঙচছজঝঞa-zA-Z]\)))$/;
+      for (let i = 0; i < pages.length - 1; i++) {
+        let moved = true;
+        let safety = 0;
+        while (moved && safety < 4) {
+          moved = false;
+          safety++;
+          const cur = pages[i].trimEnd();
+          const tMatch = cur.match(trailingMarkerRe);
+          if (tMatch && cur.length > tMatch[1].length + 2) {
+            const marker = tMatch[1];
+            pages[i] = cur.slice(0, cur.length - marker.length).trimEnd();
+            pages[i + 1] = `${marker} ${pages[i + 1]}`.trim();
+            moved = true;
+            continue;
+          }
+          const parts = cur.split(/\n/);
+          const lastLine = parts[parts.length - 1].trim();
+          if (parts.length > 1 && (loneMarkerRe.test(lastLine) || danglingIntroRe.test(lastLine))) {
+            const popped = parts.pop().trim();
+            pages[i] = parts.join("\n").trim();
+            pages[i + 1] = `${popped}\n${pages[i + 1]}`.trim();
+            moved = true;
+          }
+        }
+      }
+
+      return pages.map((p) => p.trim()).filter(Boolean).slice(0, 8);
     }
 
     function launchBoardPage(pages, pageIndex = 0) {
@@ -10610,7 +10778,8 @@
           pushMessage("baba", errMsg, true);
           state.encourageTimer = 0.8;
         } else {
-          const replyText = isAs() ? normalizeAssameseClient(data.reply) : data.reply;
+          const rawReplyText = isAs() ? normalizeAssameseClient(data.reply) : data.reply;
+          const replyText = rawReplyText.replace(/\s*\[\[BOARD\]\]\s*/gi, "\n\n").trim();
           pushMessage("baba", replyText);
           state.lastBabaReply = replyText;
           state.nodTimer = 1.2;
@@ -10621,7 +10790,7 @@
           updateCameraGoal();
           const emo = detectEmotionFromText(replyText);
           triggerBabaEmotion(emo, 4.0);
-          startBoardWriting(replyText);
+          startBoardWriting(rawReplyText);
           speakText(replyText);
         }
       } catch (err) {
