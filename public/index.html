@@ -4845,11 +4845,19 @@
     function normalizeAssameseClient(text) {
       let s = String(text || "").normalize("NFC");
       s = s.replace(/\u09B0/g, "\u09F0");
-      s = s.replace(/[\uFFFD\u200B\uFEFF]/g, "");
+      s = s.replace(/[\uFFFD\u200B\u200C\uFEFF]/g, "");
       s = s.replace(/([\u0980-\u09FF])θ([\u0980-\u09FF])/g, "$1ঙ্গ$2");
       s = s.replace(/([\u0980-\u09FF])β([\u0980-\u09FF])/g, "$1ভ$2");
       s = s.replace(/β([\u0980-\u09FF])/g, "ভ$1");
+      s = s.replace(/([\u0980-\u09FF])α([\u0980-\u09FF])/g, "$1অ$2");
+      s = s.replace(/[ \t]+([\u09BE-\u09CD\u0981-\u0983])/g, "$1");
+      s = s.replace(/(\u09CD)[ \t]+([\u0995-\u09B9\u09DC-\u09DF\u09F0\u09F1])/g, "$1$2");
       s = s.replace(/\u09BE\u09BF/g, "\u09BE");
+      s = s.replace(/\u09BF\u09BE/g, "\u09BF");
+      s = s.replace(/\u09CD{2,}/g, "\u09CD");
+      s = s.replace(/নাইট্‌ৰজেন|নাইট্ৰ'জেন|নাইট্ৰ′জেন/g, "নাইট্ৰজেন");
+      s = s.replace(/ভθুৰ/g, "ভঙ্গুৰ");
+      s = s.replace(/βািৰী|βাৰী/g, "ভাৰী");
       return s;
     }
 
@@ -5723,14 +5731,16 @@
         const sp = window._landingMysterySpark;
         const headerTxt = showMystery
           ? (isAs() ? "✦ আইনষ্টাইন বাবা • আজিৰ ৰহস্য" : "✦ Einstein Baba • Today's Mystery")
-          : (isAs() ? `আইনষ্টাইন বাবা • অধ্যায় ${toAssameseDigits(ch.num)}` : `Einstein Baba • Ch ${ch.num}`);
+          : state.userChoseChapter
+            ? (isAs() ? `আইনষ্টাইন বাবা • অধ্যায় ${toAssameseDigits(ch.num)}` : `Einstein Baba • Ch ${ch.num}`)
+            : (isAs() ? "আইনষ্টাইন বাবা • মুকলি বিজ্ঞান" : "Einstein Baba • Open Science");
         ctx.fillText(headerTxt, w * 0.5, 72);
 
         // Left formula area
         ctx.textAlign = "left";
         ctx.fillStyle = "rgba(248, 244, 232, 0.94)";
         ctx.font = "700 28px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-        const titleLine = showMystery ? (isAs() ? sp.titleAs : sp.titleEn) : chapterTitle(ch);
+        const titleLine = showMystery ? (isAs() ? sp.titleAs : sp.titleEn) : (state.userChoseChapter ? chapterTitle(ch) : (isAs() ? "যিকোনো বিজ্ঞানৰ প্ৰশ্ন সোধক!" : "Ask Any Science Question!"));
         ctx.fillText(titleLine, 54, 150, 900);
 
         ctx.fillStyle = "rgba(214, 238, 226, 0.84)";
@@ -5738,7 +5748,7 @@
         ctx.fillText(
           showMystery
             ? (isAs() ? sp.subAs : sp.subEn)
-            : (isAs() ? `দশম শ্ৰেণীৰ সাধাৰণ বিজ্ঞান • ${ch.en}` : "Class 10 General Science"),
+            : (state.userChoseChapter ? (isAs() ? `দশম শ্ৰেণীৰ সাধাৰণ বিজ্ঞান • ${ch.en}` : "Class 10 General Science") : (isAs() ? "বিজ্ঞান • মহাকাশ • গণিত • AI • ৰহস্য" : "Science • Space • Math • AI • Mysteries")),
           54, 188, 660
         );
 
@@ -9659,7 +9669,7 @@
     function segmentGraphemes(str) {
       if (typeof Intl !== "undefined" && Intl.Segmenter) {
         try {
-          const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+          const seg = new Intl.Segmenter(isAs() ? "as" : "en", { granularity: "grapheme" });
           return Array.from(seg.segment(str), (s) => s.segment);
         } catch {}
       }
@@ -11918,6 +11928,7 @@
         state.userChoseChapter = false;
         applyChapterRoomTheme(state.chapterNum);
         syncAllUI();
+        updateChalkboardTexture();
         updateDockStatus();
         showToast(isAs()
           ? "অধ্যায়ৰ পৰা বাহিৰ ওলালোঁ — এতিয়া যিকোনো প্ৰশ্ন সোধক!"
