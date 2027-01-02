@@ -4739,6 +4739,11 @@
       writingMoodNextSwitch: 3.2,
       boardShakeAmount: 0,
       madSteamTimer: 0,
+      madGeniusTimer: 0,
+      madGeniusBurstCooldown: 0,
+      hologramType: "",
+      hologramTimer: 0,
+      hologramScale: 0,
       sfxChalkTimer: 0,
       chaiSeq: {
         active: false,
@@ -5120,6 +5125,22 @@
           tone(523.25, 0.14, "sine", 0.08, 0.05);
           tone(659.25, 0.20, "sine", 0.07, 0.12);
         },
+        madGenius() {
+          noiseBurst(0.28, 1600, 1.4, 0.11, "bandpass", 0.00, 3800);
+          noiseBurst(0.36, 520, 0.9, 0.09, "lowpass", 0.08, 1400);
+          tone(180, 0.22, "sawtooth", 0.055, 0.00, 620);
+          tone(320, 0.18, "triangle", 0.07, 0.10, 980);
+          tone(523.25, 0.14, "sine", 0.08, 0.16, 1046.5);
+          tone(659.25, 0.16, "triangle", 0.07, 0.22, 1318.5);
+          tone(880.0, 0.28, "sine", 0.075, 0.28, 1760.0);
+        },
+        conjure() {
+          tone(146.83, 0.55, "sine", 0.075, 0.00, 220.0);
+          tone(293.66, 0.45, "triangle", 0.05, 0.04, 440.0);
+          noiseBurst(0.30, 2600, 2.2, 0.06, "bandpass", 0.02, 4200);
+          tone(880.0, 0.22, "sine", 0.05, 0.08, 1174.66);
+          tone(1318.51, 0.28, "sine", 0.045, 0.16, 1760.0);
+        },
         correct() {
           tone(523.25, 0.14, "triangle", 0.09, 0.00);
           tone(659.25, 0.14, "triangle", 0.09, 0.09);
@@ -5333,6 +5354,13 @@
     let fxSolutionGroup = null;
     let fxLaughGroup = null;
     let fxMadGroup = null;
+    let handConjureGroup = null;
+    let conjureRuneOuter = null;
+    let conjureRuneInner = null;
+    let conjureCores = {};
+    let madFireSystem = null;
+    let madFireArr = [];
+    let madFireSpawnIdx = 0;
     let fxTiredGroup = null;
     let babaBillboardGroup = null;
     let bbSlateMeshRef = null;
@@ -6648,6 +6676,173 @@
       babaBillboardGroup.add(bbPole, bbFrame, bbSlate);
       torsoPivot.add(babaBillboardGroup);
 
+      // Doctor Strange-style 3D Hand Hologram Conjuration Orb (hidden until triggered)
+      {
+        const runeCanvas = document.createElement("canvas");
+        runeCanvas.width = 512; runeCanvas.height = 512;
+        const rctx = runeCanvas.getContext("2d");
+        rctx.clearRect(0, 0, 512, 512);
+        const cx = 256, cy = 256;
+        rctx.strokeStyle = "#ffae33";
+        rctx.shadowColor = "#ff6a00";
+        rctx.shadowBlur = 16;
+        [232, 212, 168, 124].forEach((rad, idx) => {
+          rctx.lineWidth = idx === 0 ? 6 : (idx === 2 ? 4 : 2.5);
+          rctx.beginPath();
+          rctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          rctx.stroke();
+        });
+        for (let rot = 0; rot < 2; rot++) {
+          rctx.save();
+          rctx.translate(cx, cy);
+          rctx.rotate(rot * Math.PI / 4);
+          rctx.lineWidth = 3.5;
+          rctx.strokeRect(-118, -118, 236, 236);
+          rctx.restore();
+        }
+        rctx.lineWidth = 3;
+        for (let i = 0; i < 24; i++) {
+          const ang = (i / 24) * Math.PI * 2;
+          const r1 = i % 2 === 0 ? 174 : 182;
+          const r2 = 206;
+          rctx.beginPath();
+          rctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          rctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+          rctx.stroke();
+        }
+        const runeTex = new THREE.CanvasTexture(runeCanvas);
+        runeTex.colorSpace = THREE.SRGBColorSpace;
+        const runeMat = new THREE.MeshBasicMaterial({
+          map: runeTex,
+          transparent: true,
+          opacity: 0.92,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        handConjureGroup = new THREE.Group();
+        handConjureGroup.position.set(0.0, 0.34, 0.56);
+        handConjureGroup.visible = false;
+        handConjureGroup.scale.setScalar(0.001);
+
+        conjureRuneOuter = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), runeMat);
+        conjureRuneOuter.position.z = -0.02;
+        conjureRuneInner = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.50), runeMat.clone());
+        conjureRuneInner.position.z = 0.02;
+        handConjureGroup.add(conjureRuneOuter, conjureRuneInner);
+
+        // Core 1: BLACK HOLE
+        const bhCore = new THREE.Group();
+        bhCore.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24), new THREE.MeshBasicMaterial({ color: 0x050307 })));
+        bhCore.add(new THREE.Mesh(
+          new THREE.TorusGeometry(0.125, 0.012, 12, 48),
+          new THREE.MeshBasicMaterial({ color: 0xffd27a, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.95 })
+        ));
+        const bhDisk = new THREE.Mesh(
+          new THREE.RingGeometry(0.135, 0.27, 48),
+          new THREE.MeshBasicMaterial({ color: 0xff6e1a, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.85, depthWrite: false })
+        );
+        bhDisk.rotation.x = Math.PI * 0.42;
+        const bhDiskOuter = new THREE.Mesh(
+          new THREE.RingGeometry(0.24, 0.32, 48),
+          new THREE.MeshBasicMaterial({ color: 0xffb347, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.45, depthWrite: false })
+        );
+        bhDiskOuter.rotation.x = Math.PI * 0.42;
+        bhCore.add(bhDisk, bhDiskOuter);
+        bhCore.visible = false;
+        handConjureGroup.add(bhCore);
+
+        // Core 2: QUANTUM / ATOM
+        const qCore = new THREE.Group();
+        qCore.add(new THREE.Mesh(new THREE.SphereGeometry(0.065, 18, 18), new THREE.MeshBasicMaterial({ color: 0x5ef2ff })));
+        [
+          { rx: 0.4, ry: 0.2, rz: 0.0, col: 0x00e5ff },
+          { rx: 1.1, ry: 0.8, rz: 0.5, col: 0xa855f7 },
+          { rx: -0.6, ry: 1.2, rz: 0.9, col: 0xffe066 }
+        ].forEach((o) => {
+          const orbit = new THREE.Group();
+          orbit.rotation.set(o.rx, o.ry, o.rz);
+          orbit.add(new THREE.Mesh(
+            new THREE.TorusGeometry(0.19, 0.008, 8, 40),
+            new THREE.MeshBasicMaterial({ color: o.col, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.88 })
+          ));
+          const elec = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          elec.position.x = 0.19;
+          orbit.add(elec);
+          qCore.add(orbit);
+        });
+        qCore.visible = false;
+        handConjureGroup.add(qCore);
+
+        // Core 3: RELATIVITY / SPACETIME
+        const relCore = new THREE.Group();
+        relCore.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 1), new THREE.MeshBasicMaterial({ color: 0xffe082 })));
+        [0.16, 0.23, 0.29].forEach((rad, i) => {
+          const r = new THREE.Mesh(
+            new THREE.TorusGeometry(rad, 0.007, 8, 40),
+            new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffb300 : 0x4fc3f7, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.82 })
+          );
+          r.rotation.x = Math.PI * (0.35 + i * 0.15);
+          r.rotation.y = i * 0.7;
+          relCore.add(r);
+        });
+        relCore.visible = false;
+        handConjureGroup.add(relCore);
+
+        // Core 4: COSMOS / SOLAR SYSTEM / GALAXY
+        const cosCore = new THREE.Group();
+        cosCore.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffd54f })));
+        [
+          { r: 0.13, col: 0x4fc3f7, sz: 0.018 },
+          { r: 0.19, col: 0xff7043, sz: 0.022 },
+          { r: 0.25, col: 0xaed581, sz: 0.020 }
+        ].forEach((pl, i) => {
+          const og = new THREE.Group();
+          og.rotation.x = 0.45 + i * 0.12;
+          const tr = new THREE.Mesh(
+            new THREE.TorusGeometry(pl.r, 0.004, 6, 36),
+            new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.4 })
+          );
+          tr.rotation.x = Math.PI / 2;
+          const p = new THREE.Mesh(new THREE.SphereGeometry(pl.sz, 10, 10), new THREE.MeshBasicMaterial({ color: pl.col }));
+          p.position.x = pl.r;
+          og.add(tr, p);
+          cosCore.add(og);
+        });
+        cosCore.visible = false;
+        handConjureGroup.add(cosCore);
+
+        // Core 5: FIRE / PLASMA / ENERGY / REACTION
+        const fCore = new THREE.Group();
+        fCore.add(new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.11, 2),
+          new THREE.MeshBasicMaterial({ color: 0xff5722, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.9 })
+        ));
+        fCore.add(new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 14, 14),
+          new THREE.MeshBasicMaterial({ color: 0xffca28, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.45, depthWrite: false })
+        ));
+        fCore.visible = false;
+        handConjureGroup.add(fCore);
+
+        // Core 6: BIO / DNA / BRAIN
+        const bCore = new THREE.Group();
+        for (let i = 0; i < 10; i++) {
+          const y = -0.16 + i * 0.036;
+          const ang = i * 0.65;
+          const d1 = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00e676 }));
+          d1.position.set(Math.cos(ang) * 0.09, y, Math.sin(ang) * 0.09);
+          const d2 = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00b0ff }));
+          d2.position.set(-Math.cos(ang) * 0.09, y, -Math.sin(ang) * 0.09);
+          bCore.add(d1, d2);
+        }
+        bCore.visible = false;
+        handConjureGroup.add(bCore);
+
+        conjureCores = { blackhole: bhCore, quantum: qCore, relativity: relCore, cosmos: cosCore, fire: fCore, bio: bCore };
+        torsoPivot.add(handConjureGroup);
+      }
+
       // Gentle initial idle arm pose
       leftArmPivot.rotation.set(-0.22, 0, -0.2);
       leftForearmPivot.rotation.set(-0.52, 0, 0.12);
@@ -6830,13 +7025,16 @@
       scene.add(backWall);
 
       const wainscot = new THREE.Mesh(new THREE.BoxGeometry(13, 1.02, 0.06), darkWoodMat);
-      wainscot.position.set(0, 0.51, -2.16);
+      wainscot.position.set(0, 0.51, -2.19);
       wainscot.receiveShadow = true;
       scene.add(wainscot);
 
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(13, 0.07, 0.10), woodMat);
-      rail.position.set(0, 1.04, -2.14);
-      scene.add(rail);
+      // Split wooden chair-rail left & right outside the chalkboard frame so zero wood clips through the board
+      const railL = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.07, 0.10), woodMat);
+      railL.position.set(-4.34, 1.04, -2.15);
+      const railR = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.07, 0.10), woodMat);
+      railR.position.set(4.34, 1.04, -2.15);
+      scene.add(railL, railR);
 
       // Ceiling & timber beam
       const ceiling = new THREE.Mesh(
@@ -6903,6 +7101,35 @@
       boardGroupRef = boardGroup;
 
       scene.add(boardGroup);
+
+      // Glowing Fire / Spark / Ember Burst particle system for Mad Genius mode
+      {
+        const fCount = 120;
+        const fGeo = new THREE.BufferGeometry();
+        const fPos = new Float32Array(fCount * 3);
+        const fCol = new Float32Array(fCount * 3);
+        madFireArr = [];
+        for (let i = 0; i < fCount; i++) {
+          fPos[i * 3] = 0; fPos[i * 3 + 1] = -99; fPos[i * 3 + 2] = 0;
+          fCol[i * 3] = 1; fCol[i * 3 + 1] = 0.55; fCol[i * 3 + 2] = 0.12;
+          madFireArr.push({ life: 0, maxLife: 1, vx: 0, vy: 0, vz: 0 });
+        }
+        fGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
+        fGeo.setAttribute("color", new THREE.BufferAttribute(fCol, 3));
+        madFireSystem = new THREE.Points(
+          fGeo,
+          new THREE.PointsMaterial({
+            size: 0.11,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.92,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        madFireSystem.frustumCulled = false;
+        scene.add(madFireSystem);
+      }
 
       // Volumetric 3D Chalk Smoke / Anger Steam particle system
       const smokeGeo = new THREE.BufferGeometry();
@@ -7794,6 +8021,79 @@
       pos.needsUpdate = true;
     }
 
+    function spawnMadBurst(wx, wy, wz, count = 18, palette = "fire") {
+      if (!madFireSystem || !madFireArr.length) return;
+      const pos = madFireSystem.geometry.attributes.position;
+      const col = madFireSystem.geometry.attributes.color;
+      const fireColors = [[1, 0.28, 0.06], [1, 0.62, 0.10], [1, 0.90, 0.30], [1, 0.18, 0.12]];
+      const mysticColors = [[1, 0.72, 0.16], [1, 0.45, 0.05], [0.25, 0.90, 1.0], [1, 0.92, 0.55]];
+      const cols = palette === "mystic" ? mysticColors : fireColors;
+      for (let k = 0; k < count; k++) {
+        const i = madFireSpawnIdx % madFireArr.length;
+        madFireSpawnIdx += 1;
+        const c = cols[i % cols.length];
+        col.setXYZ(i, c[0], c[1], c[2]);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 0.55 + Math.random() * 1.45;
+        pos.setXYZ(i, wx + Math.cos(ang) * 0.12, wy + (Math.random() - 0.5) * 0.18, wz + 0.18 + Math.sin(ang) * 0.12);
+        madFireArr[i].life = 0.55 + Math.random() * 0.55;
+        madFireArr[i].maxLife = madFireArr[i].life;
+        madFireArr[i].vx = Math.cos(ang) * spd * 0.65;
+        madFireArr[i].vy = 0.8 + Math.random() * 1.6;
+        madFireArr[i].vz = Math.sin(ang) * spd * 0.45 + 0.18;
+      }
+      pos.needsUpdate = true;
+      col.needsUpdate = true;
+    }
+
+    function detectCrazyScienceTopic(text) {
+      const s = String(text || "").toLowerCase();
+      return /quantum|relativity|e\s*=\s*mc|black\s*hole|wormhole|time\s*travel|speed\s*of\s*light|paradox|entanglement|superposition|wave[\s-]*particle|nuclear|fission|fusion|big\s*bang|supernova|neutron\s*star|dark\s*matter|dark\s*energy|string\s*theory|research|mind[\s-]*blow|shocking|crazy|discovery|einstein|কোৱাণ্টাম|আপেক্ষিকতা|কৃষ্ণগহ্বৰ|ব্লেক\s*হোল|ৱৰ্মহোল|পোহৰৰ\s*বেগ|সময়\s*ভ্ৰমণ|গৱেষণা|আৱিষ্কাৰ|মহাবিস্ফোৰণ|ছুপাৰনোভা|ডাৰ্ক\s*মেটাৰ|পাৰমাণৱিক|নিউক্লিয়াৰ|আইনষ্টাইন/.test(s);
+    }
+
+    function detectHologramTopic(text) {
+      const s = String(text || "").toLowerCase();
+      if (/black\s*hole|event\s*horizon|singularity|wormhole|accretion|কৃষ্ণগহ্বৰ|ব্লেক\s*হোল|ৱৰ্মহোল/.test(s)) return "blackhole";
+      if (/quantum|atom|electron|proton|neutron|qubit|entanglement|superposition|schr[oö]dinger|কোৱাণ্টাম|পৰমাণু|ইলেক্ট্ৰন|প্ৰটন|নিউট্ৰন/.test(s)) return "quantum";
+      if (/relativity|e\s*=\s*mc|time\s*travel|spacetime|space[\s-]*time|speed\s*of\s*light|আপেক্ষিকতা|সময়\s*ভ্ৰমণ|পোহৰৰ\s*বেগ|মহাকৰ্ষণ/.test(s)) return "relativity";
+      if (/solar\s*system|galaxy|milky\s*way|planet|supernova|big\s*bang|universe|star|cosmos|orbit|সূৰ্য|গ্ৰহ|তাৰকাৰাজ্য|মহাবিশ্ব|তৰা|ছুপাৰনোভা|মহাবিস্ফোৰণ/.test(s)) return "cosmos";
+      if (/dna|gene|chromosome|brain|neuron|cell|helix|ডিএনএ|জিন|মস্তিষ্ক|কোষ/.test(s)) return "bio";
+      if (/fire|flame|volcano|explosion|plasma|combustion|acid|reaction|lava|heat|energy|জুই|অগ্নি|আগ্নেয়গিৰি|বিস্ফোৰণ|বিক্ৰিয়া|দহন|তাপ/.test(s)) return "fire";
+      return "";
+    }
+
+    function triggerMadGenius(duration = 5.0) {
+      state.madGeniusTimer = Math.max(state.madGeniusTimer || 0, duration);
+      state.writingMood = "mad";
+      state.writingMoodTimer = Math.max(state.writingMoodTimer || 0, duration);
+      state.boardShakeAmount = 1.0;
+      if (babaRoot) {
+        spawnMadBurst(babaRoot.position.x, 1.48, babaRoot.position.z + 0.15, 36, "fire");
+        spawnSmoke(babaRoot.position.x - 0.28, 1.9, babaRoot.position.z + 0.05, 3, 0.1, 0.6);
+        spawnSmoke(babaRoot.position.x + 0.28, 1.9, babaRoot.position.z + 0.05, 3, 0.1, 0.6);
+      }
+      if (SFX && typeof SFX.madGenius === "function") SFX.madGenius();
+      showToast(isAs() ? "🔥🤯 আইনষ্টাইন বাবা চৰম উত্তেজিত!" : "🔥🤯 Einstein Baba is losing his mind with genius!");
+    }
+
+    function triggerHandHologram(type, duration = 14.0) {
+      if (!type || !conjureCores || !conjureCores[type]) return;
+      state.hologramType = type;
+      state.hologramTimer = Math.max(duration, 4.0);
+      Object.keys(conjureCores).forEach((k) => {
+        if (conjureCores[k]) conjureCores[k].visible = (k === type);
+      });
+      if (babaRoot) {
+        spawnMadBurst(babaRoot.position.x, 1.35, babaRoot.position.z + 0.45, 22, "mystic");
+      }
+      if (SFX && typeof SFX.conjure === "function") SFX.conjure();
+    }
+
+    function clearHandHologram() {
+      state.hologramType = "";
+      state.hologramTimer = 0;
+    }
+
     const EMOTION_LABELS = {
       iq: { as: "🧠 বিগ-ব্ৰেইন অভাৰলোড (∇²ψ)!", en: "🧠 Big Brain Overload (∇²ψ)!" },
       epiphany: { as: "☕ চাহ চুমুক! নতুন ধাৰণা!", en: "☕ Chai Sip Break! Big Idea!" },
@@ -8295,6 +8595,63 @@
           const isMad = emo === "mad" || state.writingMood === "mad";
           const isTired = emo === "tired" || state.writingMood === "tired" || quirk === "tired_sigh";
 
+          if (state.madGeniusTimer > 0) {
+            state.madGeniusTimer = Math.max(0, state.madGeniusTimer - dt);
+            state.madGeniusBurstCooldown = Math.max(0, (state.madGeniusBurstCooldown || 0) - dt);
+            torsoBounce += Math.abs(Math.sin(t * 20.0)) * 0.045;
+            torsoPitch = 0.12 + Math.sin(t * 26.0) * 0.08;
+            if (headPivot) {
+              headPivot.rotation.z += Math.sin(t * 30.0) * 0.12;
+            }
+            if (state.madGeniusBurstCooldown <= 0 && babaRoot) {
+              state.madGeniusBurstCooldown = 0.34;
+              spawnMadBurst(babaRoot.position.x, 1.55, babaRoot.position.z + 0.15, 14, "fire");
+            }
+          }
+          if (madFireSystem && madFireArr.length) {
+            const fPos = madFireSystem.geometry.attributes.position;
+            let fMoved = false;
+            for (let i = 0; i < madFireArr.length; i++) {
+              const p = madFireArr[i];
+              if (p.life > 0) {
+                p.life = Math.max(0, p.life - dt);
+                const x = fPos.getX(i) + p.vx * dt;
+                const y = fPos.getY(i) + p.vy * dt;
+                const z = fPos.getZ(i) + p.vz * dt;
+                p.vy -= 1.65 * dt;
+                if (p.life <= 0) fPos.setXYZ(i, 0, -99, 0);
+                else fPos.setXYZ(i, x, y, z);
+                fMoved = true;
+              }
+            }
+            if (fMoved) fPos.needsUpdate = true;
+          }
+          if (handConjureGroup) {
+            const showHolo = Boolean(state.hologramType && state.hologramTimer > 0 && !atBoard && !state.chaiSeq.active && state.screen === "classroom");
+            if (state.hologramTimer > 0) {
+              state.hologramTimer = Math.max(0, state.hologramTimer - dt);
+              if (state.hologramTimer <= 0) state.hologramType = "";
+            }
+            const targetScale = showHolo ? 1.0 : 0.0;
+            state.hologramScale += (targetScale - (state.hologramScale || 0)) * Math.min(1, dt * 8.0);
+            if (state.hologramScale > 0.015) {
+              handConjureGroup.visible = true;
+              handConjureGroup.scale.setScalar(state.hologramScale * (0.94 + Math.sin(t * 5.0) * 0.06));
+              handConjureGroup.position.y = 0.34 + Math.sin(t * 3.4) * 0.03;
+              if (conjureRuneOuter) conjureRuneOuter.rotation.z = t * 1.1;
+              if (conjureRuneInner) conjureRuneInner.rotation.z = -t * 1.9;
+              const activeCore = conjureCores[state.hologramType];
+              if (activeCore) {
+                activeCore.rotation.y = t * 1.45;
+                activeCore.rotation.x = Math.sin(t * 0.9) * 0.22;
+                if (state.hologramType === "fire") {
+                  activeCore.scale.setScalar(0.9 + Math.sin(t * 18.0) * 0.14);
+                }
+              }
+            } else {
+              handConjureGroup.visible = false;
+            }
+          }
           if (isMad) {
             torsoBounce += Math.sin(t * 36.0) * 0.016;
             torsoPitch = 0.14;
@@ -8732,6 +9089,16 @@
             // Left hand rests thoughtfully against chest/waist while sipping chai
             leftArmPivot.rotation.set(-0.34, 0, -0.18);
             leftForearmPivot.rotation.set(-0.88, 0, 0.26);
+          } else if (handConjureGroup && handConjureGroup.visible && state.hologramType) {
+            rightArmPivot.rotation.set(-0.92 + Math.sin(t * 4.0) * 0.05, -0.22, 0.34);
+            rightForearmPivot.rotation.set(-1.12 + Math.cos(t * 5.0) * 0.06, 0, -0.25);
+            leftArmPivot.rotation.set(-0.92 + Math.cos(t * 4.0) * 0.05, 0.22, -0.34);
+            leftForearmPivot.rotation.set(-1.12 + Math.sin(t * 5.0) * 0.06, 0, 0.25);
+          } else if (state.madGeniusTimer > 0) {
+            rightArmPivot.rotation.set(-1.45 + Math.sin(t * 16.0) * 0.25, 0.15, 0.55 + Math.cos(t * 14.0) * 0.2);
+            rightForearmPivot.rotation.set(-0.65 + Math.sin(t * 18.0) * 0.22, 0, 0);
+            leftArmPivot.rotation.set(-1.45 + Math.cos(t * 16.0) * 0.25, -0.15, -0.55 + Math.sin(t * 14.0) * 0.2);
+            leftForearmPivot.rotation.set(-0.65 + Math.cos(t * 18.0) * 0.22, 0, 0);
           } else if (emo === "idea") {
             rightArmPivot.rotation.set(-0.98, 0, 0.72);
             rightForearmPivot.rotation.set(-1.35 + Math.sin(t * 6) * 0.08, 0, 0.25);
@@ -9199,11 +9566,26 @@
 
       const lines = [];
       const usedSlots = [];
-      const paragraphs = cleaned.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+      const rawLines = cleaned
+        .replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]+/g, " ")
+        .split(/\n+/)
+        .map((p) => p.replace(/[ \t]+/g, " ").trim())
+        .filter(Boolean);
+      const paragraphs = [];
+      const newBlockStartRe = /^(?:[0-9০-৯]+[.)।]|[•●◦▪–—-]|\([0-9০-৯a-zA-Z]+\)|ধাৰণা|Concept\b)/i;
+      for (const ln of rawLines) {
+        const prev = paragraphs.length ? paragraphs[paragraphs.length - 1] : "";
+        const prevDone = !prev || /[।.!?:ঃ]$/.test(prev);
+        if (prev && !prevDone && !newBlockStartRe.test(ln) && !newBlockStartRe.test(prev)) {
+          paragraphs[paragraphs.length - 1] = `${prev} ${ln}`;
+        } else {
+          paragraphs.push(ln);
+        }
+      }
       let overflow = false;
 
       for (const para of paragraphs) {
-        const words = para.split(" ");
+        const words = para.split(/\s+/).filter(Boolean);
         let current = "";
         let slot = slots[lines.length];
         if (!slot) { overflow = true; break; }
@@ -9637,6 +10019,8 @@
       }
       state.boardPages = [];
       state.boardPageIndex = 0;
+      state.madGeniusTimer = 0;
+      clearHandHologram();
 
       if (animateWipe && hadBoardText && !wasWiping) {
         beginBoardWipe("", true, 0.56);
@@ -10244,7 +10628,15 @@
       state.boardFocus = true;
       syncCameraButtons();
       updateCameraGoal();
-      triggerBabaEmotion(emotion, 3.8);
+      const holoType = detectHologramTopic(combined);
+      if (detectCrazyScienceTopic(combined)) {
+        triggerMadGenius(5.2);
+      } else {
+        triggerBabaEmotion(emotion, 3.8);
+      }
+      if (holoType) {
+        triggerHandHologram(holoType, 16.0);
+      }
       startBoardWriting(combined);
       speakText(combined);
     }
@@ -10777,7 +11169,16 @@
           syncCameraButtons();
           updateCameraGoal();
           const emo = detectEmotionFromText(replyText);
-          triggerBabaEmotion(emo, 4.0);
+          const combinedForFx = `${question} ${replyText}`;
+          const holoType = detectHologramTopic(combinedForFx);
+          if (detectCrazyScienceTopic(combinedForFx)) {
+            triggerMadGenius(5.2);
+          } else {
+            triggerBabaEmotion(emo, 4.0);
+          }
+          if (holoType) {
+            triggerHandHologram(holoType, 16.0);
+          }
           startBoardWriting(rawReplyText);
           speakText(replyText);
         }
