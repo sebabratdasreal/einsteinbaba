@@ -3310,6 +3310,7 @@
           <button type="button" data-mode="english" class="mode-btn">English</button>
         </div>
         <button id="btn-hud-mysteries" class="hud-pill hide-xs" type="button" title="Science Mysteries">✨ ৰহস্য</button>
+        <button id="btn-hud-time" class="hud-pill" type="button" title="Cycle Day / Sunset / Night lighting">☀️</button>
         <button id="btn-hud-quality" class="hud-pill hide-xs" type="button" title="Toggle 3D quality">HQ</button>
         <button id="fullscreenBtn" class="hud-pill" type="button" aria-pressed="false" aria-label="Toggle Fullscreen Focus mode" title="Fullscreen / Focus mode">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
@@ -3413,7 +3414,7 @@
       <button type="button" class="drawer-tab" data-dtab="notes" role="tab" aria-selected="false" id="dtab-notes">নোটছ</button>
       <button type="button" class="drawer-tab" data-dtab="concepts" role="tab" aria-selected="false" id="dtab-concepts">ধাৰণা</button>
       <button type="button" class="drawer-tab" data-dtab="mysteries" role="tab" aria-selected="false" id="dtab-mysteries">ৰহস্য</button>
-      <button type="button" class="drawer-tab" id="dtab-chapters" type="button" title="Select any Class 10 Chapter">অধ্যায়</button>
+      <button type="button" class="drawer-tab" id="dtab-chapters" title="Select any Class 10 Chapter">অধ্যায়</button>
     </div>
 
     <div class="voice-soon-banner">
@@ -4762,6 +4763,7 @@
       cameraMode: "normal", // 'normal' | 'board' | 'closeup'
       boardFocus: false,
       userChoseChapter: false,
+      timeOfDay: "day",
       awaitingUnderstand: false,
       peekBoard: false,
       camHoldUntil: 0,
@@ -7157,11 +7159,13 @@
         return grp;
       };
       const posterMath = makeMiniPoster("MATH & COSMOS", ["a² + b² = c²", "Pythagoras", "φ ≈ 1.618", "Golden Ratio", "e^(iπ) + 1 = 0", "Euler's Identity"], "#f6eed9", "#241911", "#8c2328");
-      posterMath.position.set(-4.35, 2.38, -2.08);
+      posterMath.scale.setScalar(0.56);
+      posterMath.position.set(-3.72, 2.22, -2.08);
       scene.add(posterMath);
 
       const posterPhysics = makeMiniPoster("PHYSICS LAB", ["F = m × a", "Newton's 2nd", "E = h × ν", "Photon Energy", "∇ · E = ρ / ε₀", "Gauss's Law"], "#19303f", "#eef6ff", "#f2cb66");
-      posterPhysics.position.set(4.15, 2.52, -2.08);
+      posterPhysics.scale.setScalar(0.62);
+      posterPhysics.position.set(3.64, 2.36, -2.08);
       scene.add(posterPhysics);
 
       // v18 Flying Drifting 3D Paper Notes (subtle magical classroom ambience!)
@@ -8952,6 +8956,31 @@
             pm.rotation.x = Math.sin(ft * 1.7 + ph) * 0.45;
             pm.rotation.y = ft * 0.65 + ph;
             pm.rotation.z = Math.cos(ft * 1.2 + ph) * 0.28;
+          }
+        }
+        if (scene && scene.background && scene.background.isColor) {
+          const tod = state.timeOfDay || "day";
+          const targetBg = tod === "night" ? 0x101628 : (tod === "sunset" ? 0x3b241c : 0x262119);
+          const lerpAmt = Math.min(1, (dt || 0.016) * 2.2);
+          if (!window._todBgCol) window._todBgCol = new THREE.Color(targetBg);
+          window._todBgCol.setHex(targetBg);
+          scene.background.lerp(window._todBgCol, lerpAmt);
+          if (scene.fog && scene.fog.color) scene.fog.color.lerp(window._todBgCol, lerpAmt);
+          if (typeof ambientLight !== "undefined" && ambientLight) {
+            const targetAmb = tod === "night" ? 0.34 : (tod === "sunset" ? 0.58 : 0.78);
+            ambientLight.intensity += (targetAmb - ambientLight.intensity) * lerpAmt;
+          }
+          if (typeof hemiLight !== "undefined" && hemiLight) {
+            const targetHemi = tod === "night" ? 0.28 : (tod === "sunset" ? 0.48 : 0.65);
+            hemiLight.intensity += (targetHemi - hemiLight.intensity) * lerpAmt;
+          }
+          if (typeof keyLight !== "undefined" && keyLight) {
+            const targetKey = tod === "night" ? 0.48 : (tod === "sunset" ? 0.95 : 1.15);
+            keyLight.intensity += (targetKey - keyLight.intensity) * lerpAmt;
+          }
+          if (typeof renderer !== "undefined" && renderer) {
+            const targetExp = tod === "night" ? 0.78 : (tod === "sunset" ? 0.94 : 1.04);
+            renderer.toneMappingExposure += (targetExp - renderer.toneMappingExposure) * lerpAmt;
           }
         }
         if (state.screen === "menu" && typeof updateCameraGoal === "function") {
@@ -11141,6 +11170,17 @@
     const dtabChapters = document.getElementById("dtab-chapters");
     if (dtabChapters) dtabChapters.addEventListener("click", () => openModal("chapters"));
     document.getElementById("btn-hud-mysteries").addEventListener("click", () => openModal("mysteries"));
+    const timeBtn = document.getElementById("btn-hud-time");
+    if (timeBtn) {
+      const order = ["day", "sunset", "night"];
+      const icons = { day: "☀️", sunset: "🌅", night: "🌙" };
+      timeBtn.addEventListener("click", () => {
+        const idx = (order.indexOf(state.timeOfDay) + 1) % order.length;
+        state.timeOfDay = order[idx];
+        timeBtn.textContent = icons[state.timeOfDay];
+        if (typeof SFX !== "undefined" && SFX.whoosh) SFX.whoosh();
+      });
+    }
     document.getElementById("btn-hud-quality").addEventListener("click", () => applyQuality(state.quality === "high" ? "low" : "high"));
     btnToggleDrawer.addEventListener("click", () => { SFX.whoosh(); setDrawerOpen(!state.drawerOpen); });
     document.getElementById("btn-close-drawer").addEventListener("click", () => setDrawerOpen(false));
@@ -11263,7 +11303,10 @@
       btn.addEventListener("click", () => applyQuality(btn.dataset.quality));
     });
     document.querySelectorAll(".drawer-tab").forEach((tab) => {
-      tab.addEventListener("click", () => switchDrawerTab(tab.dataset.dtab));
+      tab.addEventListener("click", () => {
+        if (!tab.dataset.dtab) return;
+        switchDrawerTab(tab.dataset.dtab);
+      });
     });
 
     document.getElementById("btn-notes-read").addEventListener("click", () => {
