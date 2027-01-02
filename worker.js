@@ -223,7 +223,7 @@ async function verifyTurnstile(request, env, body) {
 
 async function makeCacheKey(urlOrigin, mode, chapter, intent, question, currentConcept = "") {
   const normQ = question.toLowerCase().replace(/\s+/g, " ").trim();
-  const raw = `v2|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}|${(currentConcept || "").slice(0, 80).toLowerCase()}`;
+  const raw = `v3|${mode}|${chapter.toLowerCase()}|${intent}|${normQ}|${(currentConcept || "").slice(0, 80).toLowerCase()}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
   const hex = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -270,8 +270,9 @@ function buildSystemPrompt(mode = "assamese", chapter = "", intent = "", current
     `- ${intentHint}`,
     "- ALWAYS split your answer into 2 to 4 concise chalkboard screens using [[BOARD]] on its own line BETWEEN concepts (for 'simpler', 1 or 2 short screens are perfect).",
     "- EACH [[BOARD]] screen teaches EXACTLY ONE complete concept. Never dump everything onto one board.",
-    "- Put a short, clear heading on line 1 of every concept (e.g. 'ধাৰণা ১: ওমৰ সূত্ৰ' or 'Concept 1: Ohm\'s Law').",
-    "- Below the heading, write ONLY 2 to 4 short, easy-to-read lines (max ~220 characters total per board) so EVERY single word fits big and clearly on the chalkboard for everyone.",
+    "- EVERY [[BOARD]] screen MUST contain BOTH a short heading on line 1 AND 2 to 3 complete explanation sentences directly below it (about 160–260 characters total per board).",
+    "- NEVER output a heading without its full explanation underneath. NEVER put [[BOARD]] right after a heading line. NEVER list two headings in a row.",
+    "- Exact format example:\nধাৰণা ১: ওমৰ সূত্ৰ\nস্থিৰ উষ্ণতাত কোনো পৰিবাহীৰ মাজেৰে যোৱা বিদ্যুৎ প্ৰবাহ (I) বিভৱ পাৰ্থক্যৰ (V) সমানুপাতিক।\nইয়াক V = I × R ৰূপে লিখা হয়, য'ত R হ'ল ৰোধ (একক: ওম Ω)।\n[[BOARD]]\nধাৰণা ২: দৈনন্দিন উদাহৰণ\nএটা টৰ্চ লাইটত বেটাৰীয়ে ভল্টেজ দিয়ে আৰু বাল্বটোৱে ৰোধ সৃষ্টি কৰে।\nভল্টেজ বেছি হ'লে বাল্ব বেছি উজ্জ্বলকৈ জ্বলে।",
     "- NEVER truncate, trail off, or leave a sentence incomplete. EVERY [[BOARD]] screen MUST end on a finished sentence ('।', '.', '!', '?').",
     "- NEVER leave a dangling colon (':'), dash ('—'), or lone number ('1.', '১.') at the end of a screen.",
     "- Always make the FINAL concept end with a complete wrap-up/takeaway sentence (e.g. a quick summary or 'জানো নে? / Fun Fact') so the lesson never ends abruptly.",
@@ -615,9 +616,9 @@ async function handleAsk(request, env, ctx) {
         .replace(/\s*\[\[BOARD\]\]\s*$/i, "")
         .replace(/(\[\[BOARD\]\]\s*){2,}/gi, "[[BOARD]]\n")
         .trim();
-      // Never allow [[BOARD]] right after a lone heading line (keeps heading + body together on the same board)
+      // Only merge a heading forward when the text after [[BOARD]] is actual body (not another heading!)
       cleanedReply = cleanedReply.replace(
-        /((?:^|\n)\s*(?:ধাৰণা|Concept)\s*[0-9০-৯]+[^\n]{0,90})\s*\[\[BOARD\]\]\s*/gi,
+        /((?:^|\n)\s*(?:ধাৰণা|Concept)\s*[0-9০-৯]+[^\n]{0,90})\s*\[\[BOARD\]\]\s*(?!(?:ধাৰণা|Concept)\s*[0-9০-৯])/gi,
         "$1\n"
       );
       const finalReply = trimToCompleteEnding(mode === "assamese" ? normalizeAssameseScript(cleanedReply) : cleanedReply);
