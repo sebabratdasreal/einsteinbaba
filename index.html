@@ -9385,7 +9385,7 @@
         let isList = rawUnits[i].isListItem;
         while (
           i + 1 < rawUnits.length &&
-          (loneMarkerRe.test(cur) || (danglingIntroRe.test(cur) && rawUnits[i + 1].isListItem))
+          (loneMarkerRe.test(cur) || danglingIntroRe.test(cur))
         ) {
           i++;
           const joiner = loneMarkerRe.test(cur) ? " " : "\n";
@@ -9459,18 +9459,35 @@
       }
       if (current) pages.push(current);
 
-      // Final guard: never leave a trailing dangling marker or intro on any non-last page
+      // Final guard: never leave a trailing dangling marker ("1.", "১.", "a)") or intro ("—", ":") on any non-last page
+      const trailingMarkerRe = /(?:^|\s)((?:[0-9০-৯]+[.)।]|\([0-9০-৯a-zA-Z]+\)|[কখগঘঙচছজঝঞa-zA-Z]\)))$/;
       for (let i = 0; i < pages.length - 1; i++) {
-        const parts = pages[i].split(/\n/);
-        const lastLine = parts[parts.length - 1].trim();
-        if (parts.length > 1 && (loneMarkerRe.test(lastLine) || danglingIntroRe.test(lastLine))) {
-          const moved = parts.pop().trim();
-          pages[i] = parts.join("\n").trim();
-          pages[i + 1] = `${moved}\n${pages[i + 1]}`.trim();
+        let moved = true;
+        let safety = 0;
+        while (moved && safety < 4) {
+          moved = false;
+          safety++;
+          const cur = pages[i].trimEnd();
+          const tMatch = cur.match(trailingMarkerRe);
+          if (tMatch && cur.length > tMatch[1].length + 2) {
+            const marker = tMatch[1];
+            pages[i] = cur.slice(0, cur.length - marker.length).trimEnd();
+            pages[i + 1] = `${marker} ${pages[i + 1]}`.trim();
+            moved = true;
+            continue;
+          }
+          const parts = cur.split(/\n/);
+          const lastLine = parts[parts.length - 1].trim();
+          if (parts.length > 1 && (loneMarkerRe.test(lastLine) || danglingIntroRe.test(lastLine))) {
+            const popped = parts.pop().trim();
+            pages[i] = parts.join("\n").trim();
+            pages[i + 1] = `${popped}\n${pages[i + 1]}`.trim();
+            moved = true;
+          }
         }
       }
 
-      return pages.filter(Boolean).slice(0, 8);
+      return pages.map((p) => p.trim()).filter(Boolean).slice(0, 8);
     }
 
     function launchBoardPage(pages, pageIndex = 0) {
