@@ -119,8 +119,18 @@ function normalizeMode(rawMode) {
 
 function normalizeAssameseScript(text) {
   if (typeof text !== "string") return "";
-  // Safety net: convert stray Bengali 'র' (U+09B0) to proper Assamese 'ৰ' (U+09F0)
-  return text.replace(/\u09B0/g, "\u09F0");
+  let s = text.normalize("NFC");
+  // Convert stray Bengali 'র' (U+09B0) to proper Assamese 'ৰ' (U+09F0)
+  s = s.replace(/\u09B0/g, "\u09F0");
+  // Strip replacement characters & stray invisible BOM/ZWSP junk
+  s = s.replace(/[\uFFFD\u200B\uFEFF]/g, "");
+  // Repair occasional stray Greek/Latin lookalikes embedded inside Assamese words (e.g. ভθুৰ -> ভঙ্গুৰ, βািৰী -> ভাৰী)
+  s = s.replace(/([\u0980-\u09FF])θ([\u0980-\u09FF])/g, "$1ঙ্গ$2");
+  s = s.replace(/([\u0980-\u09FF])β([\u0980-\u09FF])/g, "$1ভ$2");
+  s = s.replace(/β([\u0980-\u09FF])/g, "ভ$1");
+  // Fix impossible stacked vowel signs (e.g. াি -> া)
+  s = s.replace(/\u09BE\u09BF/g, "\u09BE");
+  return s;
 }
 
 function localizeWorkerError(mode, asMsg, enMsg) {
@@ -243,7 +253,7 @@ function buildSystemPrompt(mode = "assamese", chapter = "", intent = "", current
           "- ALWAYS use Assamese 'ৰ' (U+09F0), NEVER Bengali 'র' (U+09B0).",
           "- ALWAYS use Assamese 'ৱ' (U+09F1) properly in Assamese words.",
           "- Use Assamese danda '।' (U+0964) for sentence endings.",
-          "- NEVER mix Hindi (Devanagari) or Bengali grammar/vocabulary.",
+          "- NEVER mix Hindi (Devanagari), Bengali grammar/vocabulary, or stray Greek/Latin symbols (like θ, β, α) inside Assamese words. Always write pure Unicode Assamese (U+0980–U+09FF) spelling.",
           "- Keep scientific formulas, balanced chemical equations, symbols, and SI units crisp in standard international notation (e.g., V = I × R, H₂O, CO₂, pH = 7, m/s², Ω, J, E = mc²).",
         ].join("\n")
       : [
