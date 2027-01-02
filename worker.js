@@ -610,11 +610,16 @@ async function handleAsk(request, env, ctx) {
         return jsonResponse({ error: lastError }, 502, {}, cors);
       }
 
-      const cleanedReply = text
+      let cleanedReply = text
         .replace(/^\s*\[\[BOARD\]\]\s*/i, "")
         .replace(/\s*\[\[BOARD\]\]\s*$/i, "")
         .replace(/(\[\[BOARD\]\]\s*){2,}/gi, "[[BOARD]]\n")
         .trim();
+      // Never allow [[BOARD]] right after a lone heading line (keeps heading + body together on the same board)
+      cleanedReply = cleanedReply.replace(
+        /((?:^|\n)\s*(?:ধাৰণা|Concept)\s*[0-9০-৯]+[^\n]{0,90})\s*\[\[BOARD\]\]\s*/gi,
+        "$1\n"
+      );
       const finalReply = trimToCompleteEnding(mode === "assamese" ? normalizeAssameseScript(cleanedReply) : cleanedReply);
       const payload = { reply: finalReply, model, mode, keySlot: kIdx + 1 };
 
