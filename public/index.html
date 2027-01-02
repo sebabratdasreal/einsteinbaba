@@ -10582,8 +10582,9 @@
       updateDockStatus();
       renderMessages();
 
-      const ch = getActiveChapter();
-      const chapterLabel = `Chapter ${ch.num}: ${ch.en} (${ch.as})`;
+      const chapterLabel = state.userChoseChapter
+        ? (() => { const ch = getActiveChapter(); return `Chapter ${ch.num}: ${ch.en} (${ch.as})`; })()
+        : "";
 
       try {
         const resp = await fetch("/api/ask", {
