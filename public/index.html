@@ -2531,7 +2531,7 @@
     }
     #understand-bar.pinned .ub-title {
       font-family: 'Noto Sans Bengali', 'Comic Sans MS', 'Bradley Hand', cursive, sans-serif !important;
-      font-size: clamp(9.2px, 1.28vw, 12.2px) !important;
+      font-size: clamp(8.2px, 1.08vw, 11px) !important;
       line-height: 1.24 !important;
       font-weight: 700 !important;
       color: rgba(255, 252, 240, 0.96) !important;
@@ -2558,9 +2558,9 @@
     #understand-bar.pinned .ub-btn {
       flex: 0 1 auto !important;
       min-width: 0 !important;
-      padding: 4px 10px !important;
+      padding: 3px 7px !important;
       font-family: 'Noto Sans Bengali', 'Comic Sans MS', 'Bradley Hand', cursive, sans-serif !important;
-      font-size: clamp(8px, 1.05vw, 10.2px) !important;
+      font-size: clamp(7.2px, 0.94vw, 9.5px) !important;
       font-weight: 800 !important;
       line-height: 1.15 !important;
       border-radius: 11px 14px 10px 13px / 13px 10px 12px 11px !important;
@@ -7133,6 +7133,48 @@
       creditsPlaquePivotRef = creditsPlaque;
       scene.add(creditsPlaque);
 
+      // v18 Extra Framed Math/Physics Wall Posters (Bohr Atom + Golden Ratio / Calculus)
+      const makeMiniPoster = (title, linesArr, bgCol, inkCol, accentCol) => {
+        const c = document.createElement("canvas"); c.width = 320; c.height = 400;
+        const g = c.getContext("2d");
+        g.fillStyle = bgCol; g.fillRect(0, 0, 320, 400);
+        g.strokeStyle = accentCol; g.lineWidth = 8; g.strokeRect(10, 10, 300, 380);
+        g.fillStyle = inkCol; g.textAlign = "center";
+        g.font = "800 24px Georgia, serif"; g.fillText(title, 160, 58);
+        g.strokeStyle = accentCol; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(44, 74); g.lineTo(276, 74); g.stroke();
+        linesArr.forEach((ln, idx) => {
+          g.font = idx % 2 === 0 ? "700 28px Georgia, serif" : "600 18px 'Plus Jakarta Sans', sans-serif";
+          g.fillStyle = idx % 2 === 0 ? accentCol : inkCol;
+          g.fillText(ln, 160, 128 + idx * 52, 260);
+        });
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+        const grp = new THREE.Group();
+        const frm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.94, 0.04), darkWoodMat);
+        const fc = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.84), new THREE.MeshBasicMaterial({ map: t }));
+        fc.position.z = 0.024;
+        grp.add(frm, fc);
+        return grp;
+      };
+      const posterMath = makeMiniPoster("MATH & COSMOS", ["a² + b² = c²", "Pythagoras", "φ ≈ 1.618", "Golden Ratio", "e^(iπ) + 1 = 0", "Euler's Identity"], "#f6eed9", "#241911", "#8c2328");
+      posterMath.position.set(-4.35, 2.38, -2.08);
+      scene.add(posterMath);
+
+      const posterPhysics = makeMiniPoster("PHYSICS LAB", ["F = m × a", "Newton's 2nd", "E = h × ν", "Photon Energy", "∇ · E = ρ / ε₀", "Gauss's Law"], "#19303f", "#eef6ff", "#f2cb66");
+      posterPhysics.position.set(4.15, 2.52, -2.08);
+      scene.add(posterPhysics);
+
+      // v18 Flying Drifting 3D Paper Notes (subtle magical classroom ambience!)
+      window._flyingPapers = [];
+      const paperMat = new THREE.MeshStandardMaterial({ color: 0xfbf5e6, side: THREE.DoubleSide, roughness: 0.92 });
+      for (let i = 0; i < 3; i++) {
+        const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.28), paperMat);
+        pm.position.set(-3.2 + i * 2.8, 2.6 + i * 0.3, -0.6 - i * 0.45);
+        pm.userData = { speed: 0.22 + i * 0.07, phase: i * 2.1, baseY: 2.35 + i * 0.28 };
+        scene.add(pm);
+        window._flyingPapers.push(pm);
+      }
+
       // 1b) COLORFUL PERIODIC TABLE POSTER (Back wall left, beside chalkboard)
       const ptCanvas = document.createElement("canvas");
       ptCanvas.width = 512; ptCanvas.height = 360;
@@ -8144,7 +8186,11 @@
                   "Should I take a chai break or solve Chemistry? 🤔",
                   "Newton waited under a tree — I'm waiting at this board! 🍎",
                   "Psst... check the Periodic Table before the quiz! 🧪",
-                  "Silence in the lab! Either genius thinking... or nap time! 😴"
+                  "Silence in the lab! Either genius thinking... or nap time! 😴",
+                  "Fun fact: I hated wearing socks — my toes poked holes in them! 🧦",
+                  "At age 5, a magnetic compass amazed me so much I became a physicist! 🧭",
+                  "Myth busted: I never failed math in school! 📐",
+                  "Whenever I got stuck on physics, I played my violin! 🎻"
                 ];
                 const linesAs = [
                   "হেল্ল’! সময় ৰৈ গ’ল নেকি, নে টোপনি গ’ল? 🕰️",
@@ -8156,7 +8202,11 @@
                   "চাহ খাওঁ নে ৰসায়ন পঢ়াওঁ? 🤔",
                   "নিউটন গছৰ তলত ৰৈছিল, মই ব’ৰ্ডৰ আগত ৰৈ আছোঁ! 🍎",
                   "চুপচাপ ক্লাছ! গৱেষণা চলিছে নেকি… নে বিশ্ৰাম? 😴",
-                  "পৰীক্ষাৰ আগত পৰ্যাবৃত্ত তালিকাখন চাবা দেই! 🧪"
+                  "পৰীক্ষাৰ আগত পৰ্যাবৃত্ত তালিকাখন চাবা দেই! 🧪",
+                  "মজাৰ তথ্য: মই মোজা পিন্ধিবলৈ একেবাৰে ভাল নাপাইছিলোঁ! 🧦",
+                  "৫ বছৰ বয়সত এটা কম্পাছ দেখি মই বিজ্ঞানী হ’বলৈ ভাবিছিলোঁ! 🧭",
+                  "ভুল ধাৰণা: মই স্কুলত গণিতত কেতিয়াও ফেইল কৰা নাছিলোঁ! 📐",
+                  "যেতিয়াই জটিল সূত্ৰত আবদ্ধ হৈছিলোঁ, মই ভায়োলিন বজাইছিলোঁ! 🎻"
                 ];
                 const pool = isAs() ? linesAs : linesEn;
                 let idx = Math.floor(Math.random() * pool.length);
@@ -8893,6 +8943,17 @@
           }
         }
 
+        if (window._flyingPapers) {
+          const ft = performance.now() * 0.001;
+          for (const pm of window._flyingPapers) {
+            const ph = pm.userData.phase;
+            pm.position.x = -3.8 + (((ft * pm.userData.speed + ph) % 7.6));
+            pm.position.y = pm.userData.baseY + Math.sin(ft * 1.4 + ph) * 0.22;
+            pm.rotation.x = Math.sin(ft * 1.7 + ph) * 0.45;
+            pm.rotation.y = ft * 0.65 + ph;
+            pm.rotation.z = Math.cos(ft * 1.2 + ph) * 0.28;
+          }
+        }
         if (state.screen === "menu" && typeof updateCameraGoal === "function") {
           updateCameraGoal();
         }
@@ -8925,8 +8986,8 @@
             }
             const centerX = (minX + maxX) * 0.5;
             const centerY = (minY + maxY) * 0.5;
-            const projW = Math.max(170, (maxX - minX) * 0.90);
-            const projH = Math.max(76, (maxY - minY) * 0.87);
+            const projW = Math.max(162, (maxX - minX) * 0.80);
+            const projH = Math.max(72, (maxY - minY) * 0.78);
             bar.classList.add("pinned");
             bar.style.left = `${centerX.toFixed(1)}px`;
             bar.style.top = `${centerY.toFixed(1)}px`;
@@ -10078,11 +10139,11 @@
         menuChapterPreview.textContent = isAs() ? "মুকলি বিজ্ঞান • ১–১৬ অধ্যায়" : "Open Lab • Ch 1–16";
         drawerChapterTitle.textContent = isAs() ? "আইনষ্টাইন বাবা • মুকলি ক্লাছ" : "Einstein Baba • Open Lab";
         drawerChapterSub.textContent = isAs()
-          ? "যিকোনো বিজ্ঞান প্ৰশ্ন সোধা বা অধ্যায় বাছা"
-          : "Ask any science topic or pick a chapter";
+          ? "যিকোনো কথা সোধা — বিজ্ঞান, মহাকাশ, গণিত, AI আদি"
+          : "Ask anything — Science, Space, Math, AI & more";
         chatInput.placeholder = isAs()
-          ? "যিকোনো প্ৰশ্ন সোধক (যেনে: Black hole কি?)..."
-          : "Ask anything (e.g., How do black holes work?)...";
+          ? "যিকোনো প্ৰশ্ন সোধক..."
+          : "Ask me anything...";
         return;
       }
       const ch = getActiveChapter();
@@ -10296,8 +10357,37 @@
     }
 
     function renderNotesPane() {
-      const ch = getActiveChapter();
       const as = isAs();
+      if (!state.userChoseChapter) {
+        document.getElementById("notes-title").textContent = as
+          ? "✨ আইনষ্টাইন বাবাৰ মুকলি লেব"
+          : "✨ Einstein Baba Open Lab";
+        document.getElementById("notes-en").textContent = as
+          ? "এতিয়াও কোনো অধ্যায় বাছি লোৱা হোৱা নাই"
+          : "No chapter selected yet — ask anything!";
+        document.getElementById("notes-formula").textContent = "E = mc²  •  F = ma  •  V = I × R  •  a² + b² = c²";
+        const ul0 = document.getElementById("notes-bullets");
+        if (ul0) {
+          const tips = as
+            ? [
+                "যিকোনো বিষয়—বিজ্ঞান, মহাকাশ, গণিত, AI বা জীৱনৰ প্ৰশ্ন সোধক!",
+                "Class 10-ৰ নিৰ্দিষ্ট নোটছ লাগে যদি 'অধ্যায়' টেবত টিপক।",
+                "চাহ খাই খাই আইনষ্টাইন বাবাৰ লগত মজাৰ বৈজ্ঞানিক ৰহস্য জানক!"
+              ]
+            : [
+                "Ask about anything — Science, Space, Math, AI, History, or fun trivia!",
+                "Tap the Chapters tab anytime to load Class 10 notes (Ch 1–16).",
+                "Click Baba's emotes or wait a moment for random Einstein fun facts!"
+              ];
+          ul0.innerHTML = tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+        }
+        const uText = document.getElementById("notes-understand-text");
+        if (uText) uText.textContent = as ? "চকব’ৰ্ডত যিকোনো প্ৰশ্নৰ উত্তৰ লিখি বুজাই দিম।" : "I will write and explain your answers live on the chalkboard!";
+        const mText = document.getElementById("notes-mystery-text");
+        if (mText) mText.textContent = as ? "আইনষ্টাইনৰ আপেক্ষিকতা সূত্ৰ অবিহনে আপোনাৰ ফোনৰ GPS-এ ভুল দেখুৱালেহেঁতেন!" : "Without Einstein's Relativity, GPS maps on your phone would drift by ~10 km every day!";
+        return;
+      }
+      const ch = getActiveChapter();
       document.getElementById("notes-title").textContent = as
         ? `অধ্যায় ${toAssameseDigits(ch.num)}: ${ch.as}`
         : `Chapter ${ch.num}: ${ch.en}`;
@@ -10326,8 +10416,35 @@
     function renderConceptsPane() {
       const el = document.getElementById("concepts-list");
       if (!el) return;
-      const ch = getActiveChapter();
       const as = isAs();
+      if (!state.userChoseChapter) {
+        const ideas = as
+          ? [
+              { title: "আপেক্ষিকতা (Relativity)", desc: "বেগ আৰু মাধ্যাকৰ্ষণৰ লগত সময়ো সলনি হয়!" },
+              { title: "কোৱাণ্টাম জগত (Quantum)", desc: "পৰমাণুৰ ভিতৰত কণিকাবোৰে আচৰিত নিয়ম মানি চলে।" },
+              { title: "কৃত্ৰিম বুদ্ধিমত্তা (AI)", desc: "গণিত আৰু ডাটাৰ সহায়ত কম্পিউটাৰে কেনেকৈ শিকে।" },
+              { title: "কৃষ্ণগহ্বৰ (Black Holes)", desc: "ইমান মাধ্যাকৰ্ষণ যে পোহৰো বাহিৰ হ'ব নোৱাৰে!" }
+            ]
+          : [
+              { title: "Relativity (E = mc²)", desc: "Time slows down near extreme gravity and high speed!" },
+              { title: "Quantum Weirdness", desc: "At atomic scales, particles behave like both waves and matter." },
+              { title: "Artificial Intelligence", desc: "How math, patterns, and neural networks power smart tools." },
+              { title: "Black Holes & Space", desc: "Cosmic regions where gravity traps even beams of light." }
+            ];
+        el.innerHTML = `<div style="font-size:12px;color:var(--ink-dim);padding:2px 2px 4px;font-weight:700;">${as ? "✨ মুকলি ধাৰণাসমূহ (যিকোনো টিপক)" : "✨ Explore Universal Concepts"}</div>`;
+        ideas.forEach((c) => {
+          const card = document.createElement("div");
+          card.className = "concept-card";
+          card.innerHTML = `<h3>🧩 ${escapeHtml(c.title)}</h3><p>${escapeHtml(c.desc)}</p><div class="card-actions"><button type="button" class="mini-action-btn primary">${as ? "✎ ব’ৰ্ডত দেখুৱাওক" : "✎ Explain on Board"}</button></div>`;
+          card.querySelector("button").addEventListener("click", () => {
+            switchDrawerTab("chat");
+            askBaba(`${c.title}: ${c.desc}`, "explain");
+          });
+          el.appendChild(card);
+        });
+        return;
+      }
+      const ch = getActiveChapter();
       const concepts = as ? (ch.conceptsAs || []) : (ch.conceptsEn || []);
       el.innerHTML = `
         <div style="font-size:12px;color:var(--ink-dim);padding:2px 2px 0;font-weight:700;">
@@ -10380,8 +10497,8 @@
       const as = isAs();
       el.innerHTML = `
         <div class="chapter-mystery-box" style="margin-top:0">
-          <strong>${as ? `✨ অধ্যায় ${toAssameseDigits(ch.num)}-ৰ ৰহস্য` : `✨ Ch ${ch.num} Mystery`}</strong>
-          <div class="selectable">${escapeHtml(as ? ch.mysteryAs : ch.mysteryEn)}</div>
+          <strong>${!state.userChoseChapter ? (as ? "✨ আজিৰ মহাবিশ্বৰ ৰহস্য" : "✨ Today's Cosmic Mystery") : (as ? `✨ অধ্যায় ${toAssameseDigits(ch.num)}-ৰ ৰহস্য` : `✨ Ch ${ch.num} Mystery`)}</strong>
+          <div class="selectable">${escapeHtml(!state.userChoseChapter ? (as ? "আমাৰ মহাবিশ্বৰ ৯৫% অংশই অদৃশ্য ডাৰ্ক মেটাৰ আৰু ডাৰ্ক এনাৰ্জী! তৰা আৰু গ্ৰহবোৰ কেৱল ৫%হে।" : "About 95% of the entire universe is invisible dark matter and dark energy — stars & planets are only 5%!") : (as ? ch.mysteryAs : ch.mysteryEn))}</div>
           <div class="card-actions" style="margin-top:7px">
             <button type="button" class="mini-action-btn primary" id="btn-ch-mys-board">${as ? "✎ ব’ৰ্ডত দেখুৱাওক" : "✎ Show on Board"}</button>
             <button type="button" class="mini-action-btn" id="btn-all-mys-modal">${as ? "সকলো ২০টা ৰহস্য চাওক" : "Explore All 20"}</button>
