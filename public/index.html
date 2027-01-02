@@ -3187,6 +3187,142 @@
       align-items: center;
       gap: 4px;
     }
+
+    /* === SYNCED CONCEPT-BY-CONCEPT + FULL BOARD VISIBILITY + CAMERA ZOOM CSS === */
+    .cam-btn.cam-icon {
+      min-width: 28px !important;
+      padding: 0 7px !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+    }
+    .cam-zoom-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde3a1;
+      padding: 0 4px;
+      min-width: 30px;
+      text-align: center;
+      user-select: none;
+    }
+    .cam-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 242, 212, 0.22);
+      margin: 0 2px;
+    }
+    /* Docked bottom comprehension bar: 100% of the chalkboard ALWAYS stays clear & visible! */
+    #understand-bar.board-clear-dock {
+      left: 50% !important;
+      top: auto !important;
+      bottom: calc(max(8px, var(--safe-bottom)) + 54px) !important;
+      width: min(560px, calc(100vw - 24px)) !important;
+      height: auto !important;
+      max-width: min(560px, calc(100vw - 24px)) !important;
+      padding: 10px 16px !important;
+      border-radius: 14px !important;
+      border: 2px solid rgba(247, 212, 124, 0.65) !important;
+      background: rgba(16, 36, 28, 0.94) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46), 0 0 18px rgba(244, 190, 89, 0.14) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      transform: translateX(-50%) translateY(0) scale(1) rotate(0deg) !important;
+      gap: 6px !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    #understand-bar.board-clear-dock::before,
+    #understand-bar.board-clear-dock::after,
+    #understand-bar.board-clear-dock .ub-rivet {
+      display: none !important;
+    }
+    #understand-bar.board-clear-dock .ub-title {
+      font-size: 13px !important;
+      text-align: center !important;
+    }
+    #understand-bar.board-clear-dock .ub-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      gap: 6px !important;
+    }
+    #understand-bar.board-clear-dock .ub-btn {
+      padding: 6px 12px !important;
+      font-size: 12px !important;
+    }
+    body.drawer-open #understand-bar.board-clear-dock {
+      left: calc((100vw - min(340px, 44vw)) * 0.5) !important;
+      width: min(460px, calc(100vw - min(340px, 44vw) - 24px)) !important;
+    }
+    .ub-btn.prev {
+      background: rgba(255, 246, 224, 0.12);
+      border-color: rgba(255, 242, 212, 0.36);
+      color: var(--ink);
+    }
+    /* Concept cards inside chat drawer (synced 1:1 with the chalkboard!) */
+    .concept-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .concept-step-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 242, 212, 0.16);
+      font-size: 12.4px;
+      line-height: 1.45;
+    }
+    .concept-step-card.active {
+      background: rgba(44, 110, 85, 0.36);
+      border-color: rgba(244, 190, 89, 0.65);
+      box-shadow: 0 0 12px rgba(244, 190, 89, 0.14);
+    }
+    .concept-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffe596;
+    }
+    .concept-step-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(244, 190, 89, 0.2);
+      border: 1px solid rgba(244, 190, 89, 0.45);
+      font-size: 10px;
+      color: #fff3c4;
+    }
+    .concept-locked-hint {
+      font-size: 11px;
+      color: var(--ink-dim);
+      font-style: italic;
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    #scene-canvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    #scene-canvas.dragging {
+      cursor: grabbing;
+    }
+    @media (max-height: 460px) {
+      #understand-bar.board-clear-dock {
+        bottom: calc(max(4px, var(--safe-bottom)) + 36px) !important;
+        padding: 6px 10px !important;
+        gap: 4px !important;
+      }
+      #understand-bar.board-clear-dock .ub-title { font-size: 11.5px !important; }
+      #understand-bar.board-clear-dock .ub-btn { padding: 4px 9px !important; font-size: 10.5px !important; }
+    }
   </style>
 </head>
 <body>
@@ -3346,10 +3482,15 @@
           <span id="mute-label">শব্দ</span>
         </button>
 
-        <div class="cam-group" role="group" aria-label="Camera views">
+        <div class="cam-group" role="group" aria-label="Camera views and zoom">
           <button type="button" class="cam-btn active" data-cam="normal" id="cam-btn-normal">স্বাভাৱিক</button>
           <button type="button" class="cam-btn" data-cam="board" id="cam-btn-board">ব’ৰ্ড</button>
           <button type="button" class="cam-btn" data-cam="closeup" id="cam-btn-closeup">বাবা</button>
+          <span class="cam-divider" aria-hidden="true"></span>
+          <button type="button" class="cam-btn cam-icon" id="cam-btn-zoom-out" title="Zoom Out">−</button>
+          <span id="cam-zoom-badge" class="cam-zoom-badge">1.0×</span>
+          <button type="button" class="cam-btn cam-icon" id="cam-btn-zoom-in" title="Zoom In near Board">+</button>
+          <button type="button" class="cam-btn cam-icon" id="cam-btn-reset" title="Reset Camera & Zoom">↺</button>
         </div>
 
         <button id="btn-stop-reset" class="dock-btn stop-reset" type="button" aria-label="Stop answer and return to normal camera" title="Stop answer & return to normal camera">
@@ -3373,6 +3514,7 @@
       <div class="ub-tag" id="ub-tag">📌 আইনষ্টাইন বাবাই সুধিছে</div>
       <div class="ub-title" id="ub-prompt">এইটো স্পষ্টকৈ বুজিলা নে?</div>
       <div class="ub-actions">
+        <button id="btn-ub-prev" type="button" class="ub-btn prev" style="display:none">◀ আগৰ</button>
         <button id="btn-ub-yes" type="button" class="ub-btn yes">✅ হয়, বুজিলোঁ!</button>
         <button id="btn-ub-no" type="button" class="ub-btn no">🤔 আৰু সহজকৈ</button>
         <button id="btn-ub-stop" type="button" class="ub-btn stop">⏹ বন্ধ</button>
@@ -4759,9 +4901,15 @@
       fullscreenRequestedNative: false,
       askAbortController: null,
       lastQuestion: "",
-      // Camera state (glitch-free single source of truth)
+      // Camera state (glitch-free single source of truth + Zoom/Pan)
       cameraMode: "normal", // 'normal' | 'board' | 'closeup'
       boardFocus: false,
+      camZoom: 0.0, // -0.5 (zoomed out) .. +1.5 (close-up near board)
+      camPanX: 0.0,
+      camPanY: 0.0,
+      userAdjustedCam: false,
+      activeLessonMsgId: null,
+      lessonComplete: false,
       userChoseChapter: false,
       timeOfDay: "day",
       awaitingUnderstand: false,
@@ -5030,72 +5178,72 @@
           noiseBurst(0.45, 3200, 1.8, 0.085, "highpass", 0, 1800);
         },
         ehh() {
-        if (this.muted || !this.ensure()) return;
-        try {
-          const ctx = this.ctx, t = ctx.currentTime;
-          const osc = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(175, t);
-          osc.frequency.exponentialRampToValueAtTime(255, t + 0.19);
-          osc.frequency.exponentialRampToValueAtTime(215, t + 0.34);
-          f.type = "bandpass"; f.frequency.setValueAtTime(620, t); f.Q.value = 3.2;
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(0.085, t + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-          osc.connect(f); f.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.38);
-        } catch {}
-      },
-      hmm() {
-        if (this.muted || !this.ensure()) return;
-        try {
-          const ctx = this.ctx, t = ctx.currentTime;
-          const osc = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(148, t);
-          osc.frequency.linearRampToValueAtTime(132, t + 0.32);
-          osc.frequency.linearRampToValueAtTime(140, t + 0.48);
-          f.type = "lowpass"; f.frequency.setValueAtTime(420, t);
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(0.095, t + 0.07);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
-          osc.connect(f); f.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.52);
-        } catch {}
-      },
-      aha() {
-        if (this.muted || !this.ensure()) return;
-        try {
-          const ctx = this.ctx, t = ctx.currentTime;
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(280, t);
-          osc.frequency.exponentialRampToValueAtTime(520, t + 0.14);
-          osc.frequency.exponentialRampToValueAtTime(440, t + 0.28);
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(0.11, t + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.32);
-        } catch {}
-      },
-      giggle() {
-        if (this.muted || !this.ensure()) return;
-        try {
-          const ctx = this.ctx, t = ctx.currentTime;
-          [0, 0.11, 0.22].forEach((d, idx) => {
-            const osc = ctx.createOscillator(), g = ctx.createGain();
+          const c = ensureCtx(); if (!c) return;
+          try {
+            const t = c.currentTime;
+            const osc = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(175, t);
+            osc.frequency.exponentialRampToValueAtTime(255, t + 0.19);
+            osc.frequency.exponentialRampToValueAtTime(215, t + 0.34);
+            f.type = "bandpass"; f.frequency.setValueAtTime(620, t); f.Q.value = 3.2;
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.085, t + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+            osc.connect(f); f.connect(g); g.connect(c.destination);
+            osc.start(t); osc.stop(t + 0.38);
+          } catch {}
+        },
+        hmm() {
+          const c = ensureCtx(); if (!c) return;
+          try {
+            const t = c.currentTime;
+            const osc = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
             osc.type = "triangle";
-            osc.frequency.setValueAtTime(260 + idx * 32, t + d);
-            osc.frequency.exponentialRampToValueAtTime(340 + idx * 24, t + d + 0.08);
-            g.gain.setValueAtTime(0.001, t + d);
-            g.gain.linearRampToValueAtTime(0.065, t + d + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.095);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(t + d); osc.stop(t + d + 0.105);
-          });
-        } catch {}
-      },
+            osc.frequency.setValueAtTime(148, t);
+            osc.frequency.linearRampToValueAtTime(132, t + 0.32);
+            osc.frequency.linearRampToValueAtTime(140, t + 0.48);
+            f.type = "lowpass"; f.frequency.setValueAtTime(420, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.095, t + 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+            osc.connect(f); f.connect(g); g.connect(c.destination);
+            osc.start(t); osc.stop(t + 0.52);
+          } catch {}
+        },
+        aha() {
+          const c = ensureCtx(); if (!c) return;
+          try {
+            const t = c.currentTime;
+            const osc = c.createOscillator(), g = c.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(280, t);
+            osc.frequency.exponentialRampToValueAtTime(520, t + 0.14);
+            osc.frequency.exponentialRampToValueAtTime(440, t + 0.28);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.11, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t); osc.stop(t + 0.32);
+          } catch {}
+        },
+        giggle() {
+          const c = ensureCtx(); if (!c) return;
+          try {
+            const t = c.currentTime;
+            [0, 0.11, 0.22].forEach((d, idx) => {
+              const osc = c.createOscillator(), g = c.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(260 + idx * 32, t + d);
+              osc.frequency.exponentialRampToValueAtTime(340 + idx * 24, t + d + 0.08);
+              g.gain.setValueAtTime(0.001, t + d);
+              g.gain.linearRampToValueAtTime(0.065, t + d + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.095);
+              osc.connect(g); g.connect(c.destination);
+              osc.start(t + d); osc.stop(t + d + 0.105);
+            });
+          } catch {}
+        },
       tiredSigh() {
           noiseBurst(0.62, 920, 2.0, 0.06, "bandpass", 0, 360);
           tone(220, 0.45, "sine", 0.025, 0.05, 145);
@@ -5630,13 +5778,16 @@
       if (!boardCanvas || !boardTex) return;
       const ch = getActiveChapter();
       const ctx = boardCanvas.getContext("2d");
-      const w = boardCanvas.width, h = boardCanvas.height;
+      const scaleX = boardCanvas.width / 1024;
+      const scaleY = boardCanvas.height / 512;
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      const w = 1024, h = 512;
       const baseKey = `${ch.num}|${state.mode}`;
 
       if (!boardBaseCanvas || boardBaseCanvas.width !== w || boardBaseCanvas.height !== h) {
         boardBaseCanvas = document.createElement("canvas");
-        boardBaseCanvas.width = w;
-        boardBaseCanvas.height = h;
+        boardBaseCanvas.width = boardCanvas.width;
+        boardBaseCanvas.height = boardCanvas.height;
         boardBaseKey = "";
       }
 
@@ -5722,12 +5873,15 @@
         ctx.fillText(isAs() ? "দশম শ্ৰেণী বিজ্ঞান • অসমীয়া মাধ্যম" : "Class 10 Science • English", 54, h - 38);
 
         const baseCtx = boardBaseCanvas.getContext("2d");
-        baseCtx.clearRect(0, 0, w, h);
+        baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+        baseCtx.clearRect(0, 0, boardBaseCanvas.width, boardBaseCanvas.height);
         baseCtx.drawImage(boardCanvas, 0, 0);
         boardBaseKey = baseKey;
       } else {
-        ctx.clearRect(0, 0, w, h);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
         ctx.drawImage(boardBaseCanvas, 0, 0);
+        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       }
 
       const drawFullSlateSurface = () => {
@@ -5747,26 +5901,52 @@
         if (!bw || !bw.lines || bw.lines.length === 0) return;
         const slots = bw.slots || [];
         ctx.save();
+        const totalP = (state.boardPages && state.boardPages.length) ? state.boardPages.length : 1;
+        const currP = Math.min(totalP, (state.boardPageIndex || 0) + 1);
+        const statusLabel = bw.active
+          ? (isAs() ? `✎ ধাৰণা ${toAssameseDigits(currP)}/${toAssameseDigits(totalP)} — বাবাই লিখি আছে...` : `✎ CONCEPT ${currP}/${totalP} — WRITING...`)
+          : state.lessonComplete
+            ? (isAs() ? `🎉 পাঠ সম্পূৰ্ণ! (${toAssameseDigits(totalP)}/${toAssameseDigits(totalP)})` : `🎉 LESSON COMPLETE! (${totalP}/${totalP})`)
+            : (isAs() ? `✅ ধাৰণা ${toAssameseDigits(currP)}/${toAssameseDigits(totalP)}` : `✅ CONCEPT ${currP}/${totalP}`);
+
         ctx.textAlign = "left";
-        ctx.fillStyle = "rgba(247, 212, 124, 0.85)";
-        ctx.font = "700 13px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText(
-          bw.active
-            ? (isAs() ? "✎ আইনষ্টাইন বাবাই লিখি আছে..." : "✎ EINSTEIN BABA WRITING...")
-            : (isAs() ? "✎ চকব’ৰ্ড নোটছ" : "✎ CHALKBOARD NOTES"),
-          48,
-          96
-        );
+        ctx.fillStyle = "#ffd972";
+        ctx.font = "700 17px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(statusLabel, 48, 102);
+
+        // Progress dots top-right of chalkboard
+        if (totalP > 1) {
+          const dotGap = 20;
+          const startX = w - 58 - (totalP - 1) * dotGap;
+          for (let d = 0; d < totalP; d++) {
+            ctx.beginPath();
+            ctx.arc(startX + d * dotGap, 96, d === currP - 1 ? 6 : 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = d < currP - 1
+              ? "#6ef2b0"
+              : d === currP - 1
+                ? "#ffe066"
+                : "rgba(255, 246, 224, 0.28)";
+            ctx.fill();
+          }
+        }
+
+        // Subtle divider line beneath concept header
+        ctx.strokeStyle = "rgba(247, 212, 124, 0.30)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(48, 114);
+        ctx.lineTo(w - 48, 114);
+        ctx.stroke();
 
         let tipX = BOARD_SAFE_X;
         let tipY = BOARD_SAFE_Y;
 
         for (let i = 0; i < bw.lines.length; i++) {
           const slot = slots[i] || { x: 48, y: 112 + i * 24, maxW: 356, fontSize: 18, lineH: 24 };
-          ctx.font = `600 ${slot.fontSize}px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif`;
-          ctx.fillStyle = i === 0 ? "#ffe596" : "#fff8e1";
-          ctx.shadowColor = "rgba(255, 248, 220, 0.22)";
-          ctx.shadowBlur = 3.5;
+          ctx.font = `${i === 0 ? 700 : 600} ${slot.fontSize}px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif`;
+          ctx.fillStyle = i === 0 ? "#ffe88a" : "#fffbf0";
+          ctx.shadowColor = "rgba(255, 248, 220, 0.28)";
+          ctx.shadowBlur = 2.5;
 
           if (i < bw.visibleCount) {
             ctx.fillText(bw.lines[i], slot.x, slot.y, slot.maxW);
@@ -6853,7 +7033,7 @@
 
       // Glowing Green Chalkboard (dynamic canvas texture!)
       boardCanvas = document.createElement("canvas");
-      boardCanvas.width = 1024; boardCanvas.height = 512;
+      boardCanvas.width = 1536; boardCanvas.height = 768;
       boardTex = new THREE.CanvasTexture(boardCanvas);
       boardTex.colorSpace = THREE.SRGBColorSpace;
       boardTex.generateMipmaps = false;
@@ -7667,25 +7847,64 @@
       }
     }
 
+    function updateZoomBadge() {
+      const el = document.getElementById("cam-zoom-badge");
+      if (!el) return;
+      const mult = Math.max(0.6, Math.min(2.6, 1.0 + state.camZoom * 0.95));
+      el.textContent = `${mult.toFixed(1)}×`;
+    }
+
     function syncCameraButtons() {
-      document.querySelectorAll(".cam-btn").forEach((b) => {
+      document.querySelectorAll(".cam-btn[data-cam]").forEach((b) => {
         const active = b.dataset.cam === state.cameraMode;
         b.classList.toggle("active", active);
         b.setAttribute("aria-pressed", String(active));
       });
+      updateZoomBadge();
+    }
+
+    function adjustCameraZoom(delta) {
+      state.camZoom = Math.max(-0.45, Math.min(1.55, state.camZoom + delta));
+      if (state.camZoom > 0.25 && state.cameraMode === "normal") {
+        state.cameraMode = "board";
+        state.boardFocus = true;
+      }
+      state.userAdjustedCam = true;
+      if (Math.abs(state.camZoom) < 0.05) {
+        state.camPanX = 0;
+        state.camPanY = 0;
+      }
+      syncCameraButtons();
+      updateCameraGoal();
+    }
+
+    function resetCameraZoomPan(opts = {}) {
+      state.camZoom = 0.0;
+      state.camPanX = 0.0;
+      state.camPanY = 0.0;
+      state.userAdjustedCam = false;
+      syncCameraButtons();
+      updateCameraGoal();
+      if (!opts.silent) {
+        showToast(isAs() ? "কেমেৰা জুম স্বাভাৱিক হ’ল।" : "Camera zoom reset.", 1600);
+      }
     }
 
     function setCameraMode(mode, opts = {}) {
       const valid = mode === "board" || mode === "closeup" ? mode : "normal";
       state.cameraMode = valid;
       state.boardFocus = valid === "board";
+      state.camZoom = 0.0;
+      state.camPanX = 0.0;
+      state.camPanY = 0.0;
+      state.userAdjustedCam = false;
       state.camHoldUntil = performance.now() + 260;
       syncCameraButtons();
       updateCameraGoal();
       if (!opts.silent) {
         const msg = isAs()
-          ? (valid === "board" ? "ব’ৰ্ড ভিউ — সম্পূৰ্ণ চকব’ৰ্ড স্পষ্টকৈ দেখক!" : valid === "closeup" ? "বাবা ক্ল’জ-আপ ভিউ।" : "স্বাভাৱিক শ্ৰেণীকোঠা ভিউ।")
-          : (valid === "board" ? "Board View — full chalkboard focused!" : valid === "closeup" ? "Baba close-up view." : "Normal classroom view.");
+          ? (valid === "board" ? "ব’ৰ্ড ভিউ — +/- বা চুই জুম কৰক!" : valid === "closeup" ? "বাবা ক্ল’জ-আপ ভিউ।" : "স্বাভাৱিক শ্ৰেণীকোঠা ভিউ।")
+          : (valid === "board" ? "Board View — use +/−, wheel, or pinch to zoom!" : valid === "closeup" ? "Baba close-up view." : "Normal classroom view.");
         showToast(msg, 2200);
       }
       if (typeof updateDockStatus === "function") updateDockStatus();
@@ -7703,25 +7922,10 @@
               ? "board"
               : "normal");
 
-      if (state.screen === "classroom" && state.awaitingUnderstand) {
-        if (state.peekBoard) {
-          // Straight-on full-width razor-sharp chalkboard view while Baba waits off to the side!
-          if (state.drawerOpen) {
-            camPosTarget.set(0.32, 1.78, isNarrow ? 2.95 : 2.65);
-            camLookTarget.set(0.52, 1.76, -2.12);
-          } else {
-            camPosTarget.set(0.0, 1.78, isNarrow ? 3.15 : 2.52);
-            camLookTarget.set(0.0, 1.78, -2.12);
-          }
-        } else if (state.drawerOpen) {
-          // Close-up Death Stare framed right behind the desk with zero clipping!
-          camPosTarget.set(0.12, 1.66, isNarrow ? 2.75 : 2.48);
-          camLookTarget.set(0.42, 1.48, -0.28);
-        } else {
-          camPosTarget.set(0.0, 1.66, isNarrow ? 2.45 : 2.16);
-          camLookTarget.set(0.0, 1.48, -0.28);
-        }
-      } else if (effectiveMode === "menu") {
+      let baseX = 0, baseY = 1.60, baseZ = isNarrow ? 3.80 : 3.28;
+      let lookX = 0, lookY = 1.56, lookZ = -0.55;
+
+      if (effectiveMode === "menu") {
         const mt = performance.now() * 0.001;
         camPosTarget.set(
           0.12 + Math.sin(mt * 0.34) * 0.56,
@@ -7733,22 +7937,43 @@
           1.52 + Math.cos(mt * 0.35) * 0.04,
           -0.48
         );
-      } else if (effectiveMode === "closeup") {
-        camPosTarget.set(0.0, 1.72, isNarrow ? 2.15 : 1.85);
-        camLookTarget.set(0.0, 1.66, -0.25);
-      } else if (effectiveMode === "board" && state.drawerOpen) {
-        camPosTarget.set(0.28, 1.76, isNarrow ? 3.28 : 2.96);
-        camLookTarget.set(0.60, 1.74, -2.08);
-      } else if (effectiveMode === "board") {
-        camPosTarget.set(0.0, 1.76, isNarrow ? 2.68 : 2.30);
-        camLookTarget.set(0.0, 1.75, -2.10);
-      } else if (state.drawerOpen) {
-        camPosTarget.set(0.05, 1.62, isNarrow ? 4.05 : 3.55);
-        camLookTarget.set(0.78, 1.56, -0.35);
-      } else {
-        camPosTarget.set(0.0, 1.60, isNarrow ? 3.80 : 3.28);
-        camLookTarget.set(0.0, 1.56, -0.55);
+        return;
       }
+
+      if (state.screen === "classroom" && state.awaitingUnderstand && !state.peekBoard && state.cameraMode !== "board" && !state.userAdjustedCam) {
+        // Always keep the chalkboard 100% readable while Baba stands right beside it asking!
+        if (state.drawerOpen) {
+          baseX = 0.34; baseY = 1.76; baseZ = isNarrow ? 3.15 : 2.86;
+          lookX = 0.54; lookY = 1.76; lookZ = -2.12;
+        } else {
+          baseX = 0.0; baseY = 1.76; baseZ = isNarrow ? 2.86 : 2.38;
+          lookX = 0.0; lookY = 1.75; lookZ = -2.12;
+        }
+      } else if (effectiveMode === "closeup") {
+        baseX = 0.0; baseY = 1.72; baseZ = isNarrow ? 2.15 : 1.85;
+        lookX = 0.0; lookY = 1.66; lookZ = -0.25;
+      } else if (effectiveMode === "board" && state.drawerOpen) {
+        baseX = 0.28; baseY = 1.76; baseZ = isNarrow ? 3.22 : 2.92;
+        lookX = 0.58; lookY = 1.74; lookZ = -2.10;
+      } else if (effectiveMode === "board") {
+        baseX = 0.0; baseY = 1.76; baseZ = isNarrow ? 2.74 : 2.32;
+        lookX = 0.0; lookY = 1.75; lookZ = -2.12;
+      } else if (state.drawerOpen) {
+        baseX = 0.05; baseY = 1.62; baseZ = isNarrow ? 4.05 : 3.55;
+        lookX = 0.78; lookY = 1.56; lookZ = -0.35;
+      }
+
+      // Apply user Zoom & Pan smoothly and safely inside classroom walls
+      const zShift = state.camZoom * (effectiveMode === "board" ? 1.18 : 1.25);
+      const minZ = effectiveMode === "board" ? -0.45 : 0.75;
+      const finalZ = Math.max(minZ, Math.min(4.65, baseZ - zShift));
+      const panLimitX = effectiveMode === "board" ? 1.55 : 0.95;
+      const panLimitY = effectiveMode === "board" ? 0.68 : 0.45;
+      const px = Math.max(-panLimitX, Math.min(panLimitX, state.camPanX));
+      const py = Math.max(-panLimitY, Math.min(panLimitY, state.camPanY));
+
+      camPosTarget.set(baseX + px, Math.max(1.05, Math.min(2.75, baseY + py)), finalZ);
+      camLookTarget.set(lookX + px, Math.max(1.05, Math.min(2.75, lookY + py)), lookZ);
     }
 
     let rafId = null;
@@ -8049,9 +8274,15 @@
           }
         }
 
-        // Floating open 3D textbook gentle bobbing
+        // Floating open 3D textbook gentle bobbing (moves out of sight in Board View so every board word is 100% visible!)
         if (bookGroup) {
-          bookGroup.position.y = 1.56 + Math.sin(t * 1.45) * 0.048;
+          const hideBookForBoard = state.screen === "classroom" && (state.boardFocus || state.cameraMode === "board" || state.boardWrite.active || state.boardWipe.active || state.awaitingUnderstand);
+          const targetBookX = hideBookForBoard ? 2.45 : 1.08;
+          const targetBookY = (hideBookForBoard ? 0.72 : 1.56) + Math.sin(t * 1.45) * 0.038;
+          const targetBookScale = hideBookForBoard ? 0.45 : 1.0;
+          bookGroup.position.x += (targetBookX - bookGroup.position.x) * Math.min(1, dt * 4.5);
+          bookGroup.position.y += (targetBookY - bookGroup.position.y) * Math.min(1, dt * 4.5);
+          bookGroup.scale.setScalar(bookGroup.scale.x + (targetBookScale - bookGroup.scale.x) * Math.min(1, dt * 4.5));
           bookGroup.rotation.z = 0.04 + Math.sin(t * 0.95) * 0.032;
           bookGroup.rotation.y = -0.42 + Math.cos(t * 0.55) * 0.06;
           if (sparklePoints && sparklePoints.visible) {
@@ -8239,25 +8470,26 @@
             const p = Math.min(1, state.boardWipe.progress);
             const sweep = getDusterPose(p);
             activeBoardWorld = boardCanvasToWorld(sweep.x, sweep.y);
-            targetRootX = Math.max(-1.68, Math.min(1.75, activeBoardWorld.x + 0.28));
-            targetRootZ = -1.76;
-            targetRootYaw = Math.PI * 0.86;
+            targetRootX = Math.max(-1.72, Math.min(1.88, activeBoardWorld.x + 0.42));
+            targetRootZ = -1.74;
+            targetRootYaw = Math.PI * 0.82;
           } else if (isWriting) {
             activeBoardWorld = boardCanvasToWorld(state.boardWrite.tipX, state.boardWrite.tipY);
-            targetRootX = Math.max(-1.68, Math.min(1.75, activeBoardWorld.x + 0.28));
-            targetRootZ = -1.76;
-            targetRootYaw = Math.PI * 0.86;
+            // Stand neatly to the right of the active chalk tip so written words stay visible!
+            targetRootX = Math.max(-1.72, Math.min(1.92, activeBoardWorld.x + 0.46));
+            targetRootZ = -1.74;
+            targetRootYaw = Math.PI * 0.82;
           } else if (state.awaitingUnderstand) {
             if (state.peekBoard) {
-              // Slide cleanly aside so the ENTIRE chalkboard is 100% readable!
-              targetRootX = -1.90;
-              targetRootZ = -1.05;
-              targetRootYaw = 0.52;
-            } else {
-              // Stand cleanly right BEHIND the teacher's desk (desk at z=0.52) with ZERO clipping + intense Death Stare!
+              // Bring Baba front-and-center only when student toggles "Focus Baba"
               targetRootX = state.drawerOpen ? -0.16 : 0.0;
               targetRootZ = -0.28;
               targetRootYaw = 0.0;
+            } else {
+              // Default: step neatly to the LEFT side so 100% of EVERY SINGLE chalkboard word is visible!
+              targetRootX = -2.26;
+              targetRootZ = -1.14;
+              targetRootYaw = 0.56;
             }
           } else if (state.boardFocus || state.cameraMode === "board") {
             // Step cleanly far left so 100% of the chalkboard is razor-sharp & unobstructed!
@@ -8644,10 +8876,10 @@
           }
 
           if (babaBillboardGroup) {
-            babaBillboardGroup.visible = Boolean(state.awaitingUnderstand && !state.peekBoard && state.screen === "classroom");
+            // Never cover the chalkboard! Show 3D billboard only if user explicitly toggled Focus Baba.
+            babaBillboardGroup.visible = Boolean(state.awaitingUnderstand && state.peekBoard && state.screen === "classroom");
             if (babaBillboardGroup.visible) {
               babaBillboardGroup.rotation.z = Math.sin(t * 1.6) * 0.018;
-              // Projected post-render right after renderer.render() for ZERO frame lag!
             }
           }
           if (fxIqGroup) {
@@ -8914,10 +9146,9 @@
                     window._pendingBillboardTimer = setTimeout(() => {
                       window._pendingBillboardTimer = null;
                       if (!state.boardWrite.active && state.screen === "classroom") {
-                        state.boardFocus = false;
                         showUnderstandPrompt(hasMore);
                       }
-                    }, 4500);
+                    }, 900);
                   }
                   updateCameraGoal();
                   updateDockStatus();
@@ -8966,17 +9197,15 @@
           window._todBgCol.setHex(targetBg);
           scene.background.lerp(window._todBgCol, lerpAmt);
           if (scene.fog && scene.fog.color) scene.fog.color.lerp(window._todBgCol, lerpAmt);
-          if (typeof ambientLight !== "undefined" && ambientLight) {
-            const targetAmb = tod === "night" ? 0.34 : (tod === "sunset" ? 0.58 : 0.78);
-            ambientLight.intensity += (targetAmb - ambientLight.intensity) * lerpAmt;
+          if (sunLight) {
+            const targetSun = tod === "night" ? 0.42 : (tod === "sunset" ? 1.45 : 2.25);
+            sunLight.intensity += (targetSun - sunLight.intensity) * lerpAmt;
+            const sunHex = tod === "night" ? 0x6f96d8 : (tod === "sunset" ? 0xff9f68 : 0xffe09d);
+            sunLight.color.lerp(new THREE.Color(sunHex), lerpAmt);
           }
-          if (typeof hemiLight !== "undefined" && hemiLight) {
-            const targetHemi = tod === "night" ? 0.28 : (tod === "sunset" ? 0.48 : 0.65);
-            hemiLight.intensity += (targetHemi - hemiLight.intensity) * lerpAmt;
-          }
-          if (typeof keyLight !== "undefined" && keyLight) {
-            const targetKey = tod === "night" ? 0.48 : (tod === "sunset" ? 0.95 : 1.15);
-            keyLight.intensity += (targetKey - keyLight.intensity) * lerpAmt;
+          if (lampLight) {
+            const targetLamp = tod === "night" ? 16.0 : (tod === "sunset" ? 12.5 : 10.0);
+            lampLight.intensity += (targetLamp - lampLight.intensity) * lerpAmt;
           }
           if (typeof renderer !== "undefined" && renderer) {
             const targetExp = tod === "night" ? 0.78 : (tod === "sunset" ? 0.94 : 1.04);
@@ -8991,7 +9220,7 @@
         // Post-render pixel-locked projection of #understand-bar directly onto 3D bbSlate (ZERO lag!)
         if (babaBillboardGroup && babaBillboardGroup.visible && bbSlateMeshRef && camera) {
           const bar = document.getElementById("understand-bar");
-          if (bar && !state.peekBoard) {
+          if (bar && state.peekBoard) {
             babaRoot.updateMatrixWorld(true);
             camera.updateMatrixWorld();
             const hw = 0.44, hh = 0.21, cz = 0.024;
@@ -9180,11 +9409,11 @@
     }
 
     function buildBoardSlots(fontSize) {
-      const lineH = Math.round(fontSize * 1.42);
+      const lineH = Math.round(fontSize * 1.44);
       const slots = [];
-      // Clean full-width teacher chalkboard lines right inside grounded Baba's reach (y=128..446)
-      for (let y = 128; y <= 446; y += lineH) {
-        slots.push({ x: 48, y, maxW: 926, fontSize, lineH });
+      // Clean full-width chalkboard zone below Concept X/Y header (y=154..456)
+      for (let y = 154; y <= 456; y += lineH) {
+        slots.push({ x: 52, y, maxW: 920, fontSize, lineH });
       }
       return slots;
     }
@@ -9271,7 +9500,13 @@
       if (!cleaned) return { lines: [], slots: [] };
 
       const ctx = boardCanvas ? boardCanvas.getContext("2d") : null;
-      const fontSizes = [21, 19, 17, 15, 14];
+      // Scale-safe logical measurement so text wraps accurately on HiDPI chalkboard
+      if (ctx) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      // Larger, classroom-readable font sizes — every single concept fits completely without cutting off!
+      const fontSizes = [27, 24, 22, 20, 18, 16, 15, 14];
       let chosen = null;
 
       for (const size of fontSizes) {
@@ -9279,23 +9514,7 @@
         chosen = res;
         if (!res.overflow) break;
       }
-
-      if (chosen && chosen.overflow && chosen.lines.length > 0) {
-        const idx = chosen.lines.length - 1;
-        const slot = chosen.slots[idx];
-        const parts = segmentGraphemes(chosen.lines[idx]);
-        if (ctx) {
-          ctx.save();
-          ctx.font = `600 ${slot.fontSize}px 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif`;
-          while (parts.length > 3 && ctx.measureText(parts.join("") + "…").width > slot.maxW) {
-            parts.pop();
-          }
-          ctx.restore();
-        } else if (parts.length > 3) {
-          parts.pop();
-        }
-        chosen.lines[idx] = parts.join("").trimEnd() + "…";
-      }
+      if (ctx) ctx.restore();
 
       return chosen || { lines: [], slots: [] };
     }
@@ -9419,12 +9638,12 @@
 
       const ctx = boardCanvas ? boardCanvas.getContext("2d") : null;
       const fitsHard = (text) => {
-        if (!ctx) return text.length <= 360;
-        return !wrapTextIntoSlots(text, ctx, 14).overflow;
+        if (!ctx) return text.length <= 260;
+        return !wrapTextIntoSlots(text, ctx, 15).overflow;
       };
       const fitsComfort = (text) => {
-        if (!ctx) return text.length <= 265;
-        return !wrapTextIntoSlots(text, ctx, 16).overflow;
+        if (!ctx) return text.length <= 190;
+        return !wrapTextIntoSlots(text, ctx, 19).overflow;
       };
 
       // Subdivide ONLY if a single unit literally exceeds the whole chalkboard at 14px
@@ -9566,28 +9785,42 @@
 
     function showUnderstandPrompt(hasMore = false) {
       state.awaitingUnderstand = true;
+      state.lessonComplete = false;
+      const totalP = (state.boardPages && state.boardPages.length) ? state.boardPages.length : 1;
+      const currP = Math.min(totalP, (state.boardPageIndex || 0) + 1);
       const bar = document.getElementById("understand-bar");
       const promptEl = document.getElementById("ub-prompt");
+      const prevBtn = document.getElementById("btn-ub-prev");
       const yesBtn = document.getElementById("btn-ub-yes");
       const noBtn = document.getElementById("btn-ub-no");
       const stopBtn = document.getElementById("btn-ub-stop");
       document.body.classList.add("awaiting-billboard");
       const ubTag = document.getElementById("ub-tag");
       if (ubTag) {
-        ubTag.textContent = isAs() ? "📌 আইনষ্টাইন বাবাই সুধিছে" : "📌 EINSTEIN BABA ASKS";
+        ubTag.textContent = isAs()
+          ? `📌 ধাৰণা ${toAssameseDigits(currP)}/${toAssameseDigits(totalP)} • আইনষ্টাইন বাবাই সুধিছে`
+          : `📌 CONCEPT ${currP}/${totalP} • EINSTEIN BABA ASKS`;
       }
       if (promptEl) {
         promptEl.textContent = hasMore
-          ? (isAs() ? "এই অংশটো বুজিলা নে? পৰৱৰ্তী ব’ৰ্ড লিখিম নে? 🤔" : "Did you understand this part? Ready for the next board? 🤔")
-          : (isAs() ? "এই বিষয়টো স্পষ্টকৈ বুজিলা নে? 🤔" : "Did you understand that clearly? 🤔");
+          ? (isAs()
+              ? `ধাৰণা ${toAssameseDigits(currP)} বুজিলা নে? পৰৱৰ্তী ধাৰণাটো (${toAssameseDigits(currP + 1)}/${toAssameseDigits(totalP)}) লিখিম নে?`
+              : `Did you understand Concept ${currP}? Ready for Concept ${currP + 1} of ${totalP}?`)
+          : (isAs()
+              ? `শেষৰ ধাৰণা (${toAssameseDigits(currP)}/${toAssameseDigits(totalP)}) স্পষ্টকৈ বুজিলা নে?`
+              : `Did you understand the final concept (${currP}/${totalP})?`);
+      }
+      if (prevBtn) {
+        prevBtn.style.display = currP > 1 ? "inline-flex" : "none";
+        prevBtn.textContent = isAs() ? "◀ আগৰ" : "◀ Prev";
       }
       if (yesBtn) {
         yesBtn.textContent = hasMore
-          ? (isAs() ? "✅ পৰৱৰ্তী অংশ" : "✅ Yes, next!")
-          : (isAs() ? "✅ হয়, বুজিলোঁ" : "✅ Got it!");
+          ? (isAs() ? "✅ বুজিলোঁ! পৰৱৰ্তী" : "✅ Yes, next concept!")
+          : (isAs() ? "🎉 বুজিলোঁ! শেষ কৰক" : "🎉 Got it! Finish");
       }
       if (noBtn) {
-        noBtn.textContent = isAs() ? "🤔 আৰু সহজকৈ" : "🤔 Simpler";
+        noBtn.textContent = isAs() ? "🤔 এইটো আৰু সহজকৈ" : "🤔 Explain simpler";
       }
       if (stopBtn) {
         stopBtn.textContent = isAs() ? "⏹ বন্ধ" : "⏹ Stop";
@@ -9596,13 +9829,22 @@
       document.body.classList.remove("peeking-board");
       const peekBtn = document.getElementById("btn-peek-board");
       if (peekBtn) {
-        peekBtn.textContent = isAs() ? "👀 ব’ৰ্ড চাওক" : "👀 Peek Board";
+        peekBtn.textContent = isAs() ? "🧑‍🏫 বাবাক চাওক" : "🧑‍🏫 Focus Baba";
       }
       if (bar) {
-        bar.classList.add("show");
+        bar.classList.remove("pinned");
+        bar.classList.add("show", "board-clear-dock");
+        bar.style.left = "";
+        bar.style.top = "";
+        bar.style.width = "";
+        bar.style.height = "";
+        bar.style.transform = "";
+        bar.style.opacity = "";
+        bar.style.pointerEvents = "";
         bar.setAttribute("aria-hidden", "false");
       }
       SFX.billboardPop();
+      updateChalkboardTexture();
       updateCameraGoal();
       updateDockStatus();
     }
@@ -9615,8 +9857,7 @@
       document.body.classList.remove("peeking-board");
       const bar = document.getElementById("understand-bar");
       if (bar) {
-        bar.classList.remove("show");
-        bar.classList.remove("pinned");
+        bar.classList.remove("show", "pinned", "board-clear-dock");
         bar.style.width = "";
         bar.style.height = "";
         bar.style.transform = "";
@@ -9689,6 +9930,10 @@
         document.querySelectorAll(".emo-btn").forEach((b) => b.classList.remove("active"));
         state.cameraMode = "normal";
         state.boardFocus = false;
+        state.camZoom = 0.0;
+        state.camPanX = 0.0;
+        state.camPanY = 0.0;
+        state.userAdjustedCam = false;
         syncCameraButtons();
       }
       updateChalkboardTexture();
@@ -10252,11 +10497,15 @@
     function presentOnBoard(titleText, bodyText, emotion = "idea") {
       const combined = titleText ? `${titleText}\n${bodyText}` : bodyText;
       state.lastBabaReply = combined;
+      state.lessonComplete = false;
       if (state.screen !== "classroom") enterClassroom();
       if (state.activeModal) closeModal();
       setDrawerOpen(false);
       state.cameraMode = "board";
       state.boardFocus = true;
+      state.camZoom = 0.0;
+      state.camPanX = 0.0;
+      state.camPanY = 0.0;
       syncCameraButtons();
       updateCameraGoal();
       triggerBabaEmotion(emotion, 3.8);
@@ -10481,7 +10730,61 @@
         }
 
         const content = document.createElement("div");
-        content.innerHTML = formatReplySafe(m.text);
+        if (m.concepts && m.concepts.length > 1) {
+          const listWrap = document.createElement("div");
+          listWrap.className = "concept-step-list";
+          const shownCount = m.showAll ? m.concepts.length : Math.min(m.concepts.length, (m.revealedCount || 1));
+          for (let ci = 0; ci < shownCount; ci++) {
+            const card = document.createElement("div");
+            const isCurr = (m.id === state.activeLessonMsgId && ci === state.boardPageIndex);
+            card.className = `concept-step-card${isCurr ? " active" : ""}`;
+            const head = document.createElement("div");
+            head.className = "concept-step-head";
+            head.innerHTML = `<span>${isAs() ? `ধাৰণা ${toAssameseDigits(ci + 1)}/${toAssameseDigits(m.concepts.length)}` : `Concept ${ci + 1}/${m.concepts.length}`}</span>`;
+            const badge = document.createElement("button");
+            badge.type = "button";
+            badge.className = "concept-step-badge";
+            badge.textContent = isCurr
+              ? (isAs() ? "✎ ব’ৰ্ডত আছে" : "✎ On Board")
+              : (isAs() ? "ব’ৰ্ডত চাওক" : "Show");
+            badge.addEventListener("click", () => {
+              state.activeLessonMsgId = m.id;
+              state.boardPages = m.concepts;
+              state.boardPageIndex = ci;
+              hideUnderstandPrompt();
+              setDrawerOpen(false);
+              state.cameraMode = "board";
+              state.boardFocus = true;
+              syncCameraButtons();
+              updateCameraGoal();
+              beginBoardWipe("", false, 0.72, m.concepts, ci);
+            });
+            head.appendChild(badge);
+            const body = document.createElement("div");
+            body.innerHTML = formatReplySafe(m.concepts[ci]);
+            card.append(head, body);
+            listWrap.appendChild(card);
+          }
+          if (shownCount < m.concepts.length) {
+            const hint = document.createElement("div");
+            hint.className = "concept-locked-hint";
+            const rem = m.concepts.length - shownCount;
+            hint.innerHTML = `<span>${isAs() ? `🔒 আৰু ${toAssameseDigits(rem)}টা ধাৰণা বাকী আছে` : `🔒 ${rem} more concept${rem > 1 ? "s" : ""} next`}</span>`;
+            const showAllBtn = document.createElement("button");
+            showAllBtn.type = "button";
+            showAllBtn.className = "speak-mini";
+            showAllBtn.textContent = isAs() ? "সকলো চাওক" : "Show all";
+            showAllBtn.addEventListener("click", () => {
+              m.showAll = true;
+              renderMessages();
+            });
+            hint.appendChild(showAllBtn);
+            listWrap.appendChild(hint);
+          }
+          content.appendChild(listWrap);
+        } else {
+          content.innerHTML = formatReplySafe(m.text);
+        }
 
         box.append(meta, content);
         chatMessagesEl.appendChild(box);
@@ -10763,7 +11066,8 @@
             question,
             chapter: chapterLabel,
             mode: state.mode,
-            intent
+            intent,
+            currentConcept: intent === "simpler" ? ((state.boardPages && state.boardPages[state.boardPageIndex]) || "") : ""
           })
         });
 
@@ -10780,18 +11084,34 @@
         } else {
           const rawReplyText = isAs() ? normalizeAssameseClient(data.reply) : data.reply;
           const replyText = rawReplyText.replace(/\s*\[\[BOARD\]\]\s*/gi, "\n\n").trim();
-          pushMessage("baba", replyText);
+          const conceptPages = splitReplyIntoBoardPages(rawReplyText);
+          const msgObj = {
+            role: "baba",
+            text: replyText,
+            concepts: conceptPages,
+            revealedCount: 1,
+            showAll: false,
+            isError: false,
+            id: Date.now() + Math.random()
+          };
+          state.messages.push(msgObj);
+          state.activeLessonMsgId = msgObj.id;
+          state.lessonComplete = false;
+          renderMessages();
           state.lastBabaReply = replyText;
           state.nodTimer = 1.2;
-          // Sync camera, emotion, board writing, and narration together!
+          // Sync camera, emotion, board writing (ONE concept at a time!), and narration together!
           state.cameraMode = "board";
           state.boardFocus = true;
+          state.camZoom = 0.0;
+          state.camPanX = 0.0;
+          state.camPanY = 0.0;
           syncCameraButtons();
           updateCameraGoal();
-          const emo = detectEmotionFromText(replyText);
-          triggerBabaEmotion(emo, 4.0);
+          const emo = detectEmotionFromText(conceptPages[0] || replyText);
+          triggerBabaEmotion(emo, 3.8);
           startBoardWriting(rawReplyText);
-          speakText(replyText);
+          speakText(conceptPages[0] || replyText);
         }
       } catch (err) {
         if ((err && err.name === "AbortError") || controller.signal.aborted) return;
@@ -11393,6 +11713,65 @@
       }, { passive: true });
     });
 
+    // Camera Zoom In / Zoom Out / Reset buttons
+    const camZoomInBtn = document.getElementById("cam-btn-zoom-in");
+    if (camZoomInBtn) camZoomInBtn.addEventListener("click", () => { SFX.click(); adjustCameraZoom(0.28); });
+    const camZoomOutBtn = document.getElementById("cam-btn-zoom-out");
+    if (camZoomOutBtn) camZoomOutBtn.addEventListener("click", () => { SFX.click(); adjustCameraZoom(-0.28); });
+    const camResetBtn = document.getElementById("cam-btn-reset");
+    if (camResetBtn) camResetBtn.addEventListener("click", () => { SFX.whoosh(); resetCameraZoomPan(); });
+
+    // Mouse wheel zoom on 3D canvas
+    canvas.addEventListener("wheel", (e) => {
+      if (state.screen !== "classroom") return;
+      e.preventDefault();
+      adjustCameraZoom(e.deltaY < 0 ? 0.14 : -0.14);
+    }, { passive: false });
+
+    // Drag-to-pan (1 finger / mouse) + Pinch-to-zoom (2 fingers) on 3D canvas
+    let camDrag = { active: false, lastX: 0, lastY: 0, pinchDist: 0 };
+    canvas.addEventListener("pointerdown", (e) => {
+      if (state.screen !== "classroom" || e.button !== 0) return;
+      camDrag.active = true;
+      camDrag.lastX = e.clientX;
+      camDrag.lastY = e.clientY;
+      canvas.classList.add("dragging");
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!camDrag.active || state.screen !== "classroom") return;
+      const dx = e.clientX - camDrag.lastX;
+      const dy = e.clientY - camDrag.lastY;
+      camDrag.lastX = e.clientX;
+      camDrag.lastY = e.clientY;
+      if (state.cameraMode === "board" || state.boardFocus || state.camZoom > 0.15) {
+        const sens = 0.0032 / Math.max(0.7, 1.0 + state.camZoom * 0.45);
+        state.camPanX = Math.max(-1.55, Math.min(1.55, state.camPanX - dx * sens));
+        state.camPanY = Math.max(-0.68, Math.min(0.68, state.camPanY + dy * sens));
+        state.userAdjustedCam = true;
+        updateCameraGoal();
+      }
+    }, { passive: true });
+    window.addEventListener("pointerup", () => {
+      camDrag.active = false;
+      canvas.classList.remove("dragging");
+    });
+    canvas.addEventListener("touchstart", (e) => {
+      if (state.screen !== "classroom" || e.touches.length !== 2) return;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      camDrag.pinchDist = Math.hypot(dx, dy);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      if (state.screen !== "classroom" || e.touches.length !== 2 || !camDrag.pinchDist) return;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const delta = (dist - camDrag.pinchDist) * 0.0055;
+      camDrag.pinchDist = dist;
+      adjustCameraZoom(delta);
+    }, { passive: true });
+    canvas.addEventListener("touchend", () => { camDrag.pinchDist = 0; }, { passive: true });
+
     const btnPeekBoard = document.getElementById("btn-peek-board");
     if (btnPeekBoard) {
       btnPeekBoard.addEventListener("click", (e) => {
@@ -11401,18 +11780,37 @@
         state.peekBoard = !state.peekBoard;
         document.body.classList.toggle("peeking-board", state.peekBoard);
         const bar = document.getElementById("understand-bar");
-        if (bar && state.peekBoard) {
-          bar.style.left = "";
-          bar.style.top = "";
-          bar.style.width = "";
-          bar.style.height = "";
-          bar.style.transform = "";
+        if (bar) {
+          if (state.peekBoard) {
+            bar.classList.remove("board-clear-dock");
+          } else {
+            bar.classList.remove("pinned");
+            bar.classList.add("board-clear-dock");
+            bar.style.left = "";
+            bar.style.top = "";
+            bar.style.width = "";
+            bar.style.height = "";
+            bar.style.transform = "";
+            bar.style.opacity = "";
+            bar.style.pointerEvents = "";
+          }
         }
         btnPeekBoard.textContent = state.peekBoard
-          ? (isAs() ? "↩ বাবাক চাওক" : "↩ Show Baba")
-          : (isAs() ? "👀 ব’ৰ্ড চাওক" : "👀 Peek Board");
+          ? (isAs() ? "👀 ব’ৰ্ড চাওক" : "👀 Back to Board")
+          : (isAs() ? "🧑‍🏫 বাবাক চাওক" : "🧑‍🏫 Focus Baba");
         SFX.whoosh();
         updateCameraGoal();
+      });
+    }
+
+    const btnUbPrev = document.getElementById("btn-ub-prev");
+    if (btnUbPrev) {
+      btnUbPrev.addEventListener("click", () => {
+        if (!state.boardPages || state.boardPageIndex <= 0) return;
+        hideUnderstandPrompt();
+        const prevIdx = state.boardPageIndex - 1;
+        triggerBabaEmotion("think", 1.6, true);
+        beginBoardWipe("", false, 0.72, state.boardPages, prevIdx);
       });
     }
 
@@ -11422,11 +11820,24 @@
         hideUnderstandPrompt();
         const hasMore = Boolean(state.boardPages && state.boardPageIndex + 1 < state.boardPages.length);
         if (hasMore) {
-          triggerBabaEmotion("clap", 2.0, false);
-          beginBoardWipe("", false, 0.96, state.boardPages, state.boardPageIndex + 1);
+          const nextIdx = state.boardPageIndex + 1;
+          const activeMsg = state.messages.find((m) => m.id === state.activeLessonMsgId);
+          if (activeMsg) {
+            activeMsg.revealedCount = Math.max(activeMsg.revealedCount || 1, nextIdx + 1);
+            renderMessages();
+          }
+          triggerBabaEmotion("clap", 1.8, false);
+          beginBoardWipe("", false, 0.88, state.boardPages, nextIdx);
         } else {
-          triggerBabaEmotion("clap", 2.8, false);
-          showToast(isAs() ? "🙌 চাব্বাছ! খুব ধুনীয়া!" : "🙌 Bravo! You nailed it!");
+          state.lessonComplete = true;
+          updateChalkboardTexture();
+          triggerBabaEmotion("solution", 3.0, false);
+          showToast(
+            isAs()
+              ? "🎉 পাঠ সম্পূৰ্ণ! চাব্বাছ, তুমি সকলো ধাৰণা বুজি পালা!"
+              : "🎉 Lesson complete! Bravo — you mastered every concept!",
+            3400
+          );
           updateCameraGoal();
           updateDockStatus();
         }
