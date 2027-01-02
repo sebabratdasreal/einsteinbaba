@@ -9819,7 +9819,8 @@
             const isHeadingOrTiny =
               (!cur.includes("\n") && headingOnlyRe.test(cur)) ||
               (cur.length < 72 && !/[।!?]$/.test(cur));
-            if (isHeadingOrTiny && i + 1 < outPages.length) {
+            const nextIsHeading = i + 1 < outPages.length && headingOnlyRe.test(outPages[i + 1].trim());
+            if (isHeadingOrTiny && !nextIsHeading && i + 1 < outPages.length) {
               const combined = `${cur}\n${outPages[i + 1]}`;
               const fitsCombined = !ctxAi ? combined.length <= 380 : !wrapTextIntoSlots(combined, ctxAi, 14).overflow;
               if (fitsCombined) {
